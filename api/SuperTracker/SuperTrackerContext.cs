@@ -4,9 +4,10 @@ namespace VeggieBook.Api.SuperTracker;
 
 // Database context for SuperTracker2 data only, kept apart from
 // AccountsContext. Same rules: no EF migrations, snake_case names, and
-// db/migrations is the source of truth. Hidden food entries (deleted_at
-// set) are filtered out of every query. The Vb* sets map VeggieBook tables
-// for reading only; they are never saved through this context.
+// db/migrations is the source of truth. Hidden food and activity entries
+// (deleted_at set) are filtered out of every query. The Vb* sets map
+// VeggieBook tables for reading only; they are never saved through this
+// context.
 
 public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) : DbContext(options)
 {
@@ -24,6 +25,8 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
     public DbSet<St2CustomFood> CustomFoods => Set<St2CustomFood>();
     public DbSet<St2RecipeEstimate> RecipeEstimates => Set<St2RecipeEstimate>();
     public DbSet<St2RecipeLine> RecipeLines => Set<St2RecipeLine>();
+    public DbSet<St2Activity> Activities => Set<St2Activity>();
+    public DbSet<St2ActivityEntry> ActivityEntries => Set<St2ActivityEntry>();
     public DbSet<VbRecipe> VbRecipes => Set<VbRecipe>();
     public DbSet<VbRecipePhoto> VbRecipePhotos => Set<VbRecipePhoto>();
     public DbSet<VbVegetable> VbVegetables => Set<VbVegetable>();
@@ -234,6 +237,37 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.Counted).HasColumnName("counted");
             e.Property(x => x.Status).HasColumnName("status");
             e.Property(x => x.Note).HasColumnName("note");
+        });
+
+        // See db/migrations/043_supertracker_activities.sql.
+        b.Entity<St2Activity>(e =>
+        {
+            e.ToTable("st2_activity");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.Category).HasColumnName("category");
+            e.Property(x => x.Mets).HasColumnName("mets");
+            e.Property(x => x.Intensity).HasColumnName("intensity");
+            e.Property(x => x.Muscle).HasColumnName("muscle");
+            e.Property(x => x.Bone).HasColumnName("bone");
+            e.Property(x => x.Position).HasColumnName("position");
+            e.Property(x => x.Active).HasColumnName("active");
+        });
+
+        b.Entity<St2ActivityEntry>(e =>
+        {
+            e.ToTable("st2_activity_entry");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.UserId).HasColumnName("user_id");
+            e.Property(x => x.DoneOn).HasColumnName("done_on");
+            e.Property(x => x.ActivityId).HasColumnName("activity_id");
+            e.Property(x => x.Minutes).HasColumnName("minutes");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.DeletedAt).HasColumnName("deleted_at");
+
+            e.HasQueryFilter(x => x.DeletedAt == null);
         });
 
         // VeggieBook tables, read only.
