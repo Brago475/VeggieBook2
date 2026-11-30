@@ -10,6 +10,7 @@ import { AddVegetables } from './AddVegetables'
 import { EditEntry } from './EditEntry'
 import { FoodLookup } from './FoodLookup'
 import { MyPlan } from './MyPlan'
+import { RecipeBrowser } from './RecipeBrowser'
 import { TabBar, type Tab } from './TabBar'
 import { Today } from './Today'
 import '../styles/today.css'
@@ -17,8 +18,9 @@ import '../styles/tools.css'
 import '../styles/combos.css'
 import '../styles/lookup.css'
 
-// SuperTracker2 after setup: the Today, Look up and My plan tabs, Add food,
-// Edit food and the quick vegetables shortcut, for the day being viewed.
+// SuperTracker2 after setup: the Today, Look up, Recipes and My plan tabs,
+// Add food, Edit food and the quick vegetables shortcut, for the day being
+// viewed.
 
 type Props = {
   profile: Profile
@@ -98,6 +100,14 @@ export function TrackerHome({ profile, plan, onEdit }: Props) {
         />
       ) : tab === 'lookup' ? (
         <FoodLookup date={date} dayName={dayName} onAdded={() => void day.reload()} />
+      ) : tab === 'recipes' ? (
+        <RecipeBrowser
+          date={date}
+          dayName={dayName}
+          plan={plan}
+          totals={day.day?.totals ?? null}
+          onAdded={() => void day.reload()}
+        />
       ) : (
         <MyPlan profile={profile} plan={plan} onEdit={onEdit} />
       )}

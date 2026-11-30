@@ -13,7 +13,8 @@ namespace VeggieBook.Api.SuperTracker;
 //   POST   /api/supertracker/combos/{id}/add              { date, meal }
 //   DELETE /api/supertracker/combos/{id}                  hides the combo (removed_at)
 //
-// Combos are never erased.
+// Combos are never erased. Items can be USDA foods, custom foods or
+// VeggieBook recipes.
 
 public record ComboFromMealRequest(string? Date, string? Meal, string? Name);
 
@@ -95,6 +96,7 @@ public class CombosController(SuperTrackerContext db, AccountsContext accounts) 
                 Position = position++,
                 FoodId = e.FoodId,
                 CustomFoodId = e.CustomFoodId,
+                RecipeId = e.RecipeId,
                 VegetableKey = e.VegetableKey,
                 Portion = e.Portion,
                 Quantity = e.Quantity,
@@ -132,6 +134,7 @@ public class CombosController(SuperTrackerContext db, AccountsContext accounts) 
                 Meal = req.Meal,
                 FoodId = i.FoodId,
                 CustomFoodId = i.CustomFoodId,
+                RecipeId = i.RecipeId,
                 VegetableKey = i.VegetableKey,
                 Portion = i.Portion,
                 Quantity = i.Quantity,
@@ -163,6 +166,7 @@ public class CombosController(SuperTrackerContext db, AccountsContext accounts) 
     {
         FoodId = i.FoodId,
         CustomFoodId = i.CustomFoodId,
+        RecipeId = i.RecipeId,
         VegetableKey = i.VegetableKey,
         Portion = i.Portion,
         Quantity = i.Quantity,

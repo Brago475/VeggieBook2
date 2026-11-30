@@ -41,11 +41,13 @@ export type VegetableChoice = {
   perCup: PerAmount
 }
 
-// foodId is set for USDA foods, customFoodId for the account's own foods.
+// foodId is set for USDA foods, customFoodId for the account's own foods,
+// recipeId for VeggieBook recipes (quantity is servings).
 export type DayEntry = {
   id: number
   foodId: number | null
   customFoodId: number | null
+  recipeId: number | null
   name: string
   vegetableKey: string | null
   meal: Meal | null

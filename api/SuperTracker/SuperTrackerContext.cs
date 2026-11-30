@@ -156,7 +156,7 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.RemovedAt).HasColumnName("removed_at");
         });
 
-        // See db/migrations/038 and 039.
+        // See db/migrations/038, 039 and 042.
         b.Entity<St2Combo>(e =>
         {
             e.ToTable("st2_combo");
@@ -179,6 +179,7 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.Position).HasColumnName("position");
             e.Property(x => x.FoodId).HasColumnName("food_id");
             e.Property(x => x.CustomFoodId).HasColumnName("custom_food_id");    // 039
+            e.Property(x => x.RecipeId).HasColumnName("recipe_id");             // 042
             e.Property(x => x.VegetableKey).HasColumnName("vegetable_key");
             e.Property(x => x.Portion).HasColumnName("portion");
             e.Property(x => x.Quantity).HasColumnName("quantity");
