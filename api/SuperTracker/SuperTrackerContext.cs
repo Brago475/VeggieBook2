@@ -5,7 +5,8 @@ namespace VeggieBook.Api.SuperTracker;
 // Database context for SuperTracker2 data only, kept apart from
 // AccountsContext. Same rules: no EF migrations, snake_case names, and
 // db/migrations is the source of truth. Hidden food entries (deleted_at
-// set) are filtered out of every query.
+// set) are filtered out of every query. The Vb* sets map VeggieBook tables
+// for reading only; they are never saved through this context.
 
 public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) : DbContext(options)
 {
@@ -21,6 +22,11 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
     public DbSet<St2Combo> Combos => Set<St2Combo>();
     public DbSet<St2ComboItem> ComboItems => Set<St2ComboItem>();
     public DbSet<St2CustomFood> CustomFoods => Set<St2CustomFood>();
+    public DbSet<St2RecipeEstimate> RecipeEstimates => Set<St2RecipeEstimate>();
+    public DbSet<St2RecipeLine> RecipeLines => Set<St2RecipeLine>();
+    public DbSet<VbRecipe> VbRecipes => Set<VbRecipe>();
+    public DbSet<VbRecipePhoto> VbRecipePhotos => Set<VbRecipePhoto>();
+    public DbSet<VbVegetable> VbVegetables => Set<VbVegetable>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -128,6 +134,7 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.Meal).HasColumnName("meal");
             e.Property(x => x.FoodId).HasColumnName("food_id");
             e.Property(x => x.CustomFoodId).HasColumnName("custom_food_id");    // 039
+            e.Property(x => x.RecipeId).HasColumnName("recipe_id");             // 041
             e.Property(x => x.VegetableKey).HasColumnName("vegetable_key");
             e.Property(x => x.Portion).HasColumnName("portion");
             e.Property(x => x.Quantity).HasColumnName("quantity");
@@ -202,6 +209,65 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
             e.Property(x => x.RemovedAt).HasColumnName("removed_at");
+        });
+
+        // See db/migrations/040_supertracker_recipe_estimates.sql.
+        b.Entity<St2RecipeEstimate>(e =>
+        {
+            e.ToTable("st2_recipe_estimate");
+            e.HasKey(x => x.RecipeId);
+            e.Property(x => x.RecipeId).HasColumnName("recipe_id").ValueGeneratedNever();
+            e.Property(x => x.Servings).HasColumnName("servings");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.Note).HasColumnName("note");
+        });
+
+        b.Entity<St2RecipeLine>(e =>
+        {
+            e.ToTable("st2_recipe_line");
+            e.HasKey(x => new { x.RecipeId, x.Position });
+            e.Property(x => x.RecipeId).HasColumnName("recipe_id");
+            e.Property(x => x.Position).HasColumnName("position");
+            e.Property(x => x.FoodId).HasColumnName("food_id");
+            e.Property(x => x.Grams).HasColumnName("grams");
+            e.Property(x => x.Counted).HasColumnName("counted");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.Note).HasColumnName("note");
+        });
+
+        // VeggieBook tables, read only.
+        b.Entity<VbRecipe>(e =>
+        {
+            e.ToTable("recipe");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.VegetableCode).HasColumnName("vegetable_code");
+            e.Property(x => x.Active).HasColumnName("active");
+            e.Property(x => x.TitleEn).HasColumnName("title_en");
+            e.Property(x => x.TitleEs).HasColumnName("title_es");
+            e.Property(x => x.ServingsEn).HasColumnName("servings_en");
+            e.Property(x => x.ServingsEs).HasColumnName("servings_es");
+        });
+
+        b.Entity<VbRecipePhoto>(e =>
+        {
+            e.ToTable("recipe_photo");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.RecipeId).HasColumnName("recipe_id");
+            e.Property(x => x.Position).HasColumnName("position");
+            e.Property(x => x.ImagePath).HasColumnName("image_path");
+        });
+
+        b.Entity<VbVegetable>(e =>
+        {
+            e.ToTable("vegetable");
+            e.HasKey(x => x.Code);
+            e.Property(x => x.Code).HasColumnName("code");
+            e.Property(x => x.NameEn).HasColumnName("name_en");
+            e.Property(x => x.NameEs).HasColumnName("name_es");
+            e.Property(x => x.Active).HasColumnName("active");
+            e.Property(x => x.SortOrder).HasColumnName("sort_order");
         });
     }
 }

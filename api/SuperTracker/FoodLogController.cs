@@ -14,6 +14,7 @@ namespace VeggieBook.Api.SuperTracker;
 //   GET    /api/supertracker/days/{yyyy-MM-dd}?lang=         one day's entries and totals
 //   POST   /api/supertracker/days/{yyyy-MM-dd}/foods         { foodId, portionId, quantity, meal }
 //   POST   /api/supertracker/days/{yyyy-MM-dd}/vegetables    { key, cups, meal }
+//   POST   /api/supertracker/days/{yyyy-MM-dd}/recipes       { recipeId, servings, meal }
 //   POST   /api/supertracker/days/{yyyy-MM-dd}/copy          { fromDate, meal }
 //   PUT    /api/supertracker/entries/{id}                    { quantity, portionId, meal }
 //   DELETE /api/supertracker/entries/{id}                    hides the entry (deleted_at)
@@ -25,6 +26,8 @@ namespace VeggieBook.Api.SuperTracker;
 public record AddFoodRequest(int? FoodId, int? PortionId, decimal? Quantity, string? Meal);
 
 public record AddVegetableRequest(string? Key, decimal? Cups, string? Meal);
+
+public record AddRecipeRequest(int? RecipeId, decimal? Servings, string? Meal);
 
 public record CopyMealRequest(string? FromDate, string? Meal);
 
@@ -100,6 +103,7 @@ public class FoodLogController(SuperTrackerContext db, AccountsContext accounts)
                 id = r.e.Id,
                 foodId = r.e.FoodId,
                 customFoodId = r.e.CustomFoodId,
+                recipeId = r.e.RecipeId,
                 name = lookup.NameOf(r.e),
                 vegetableKey = r.e.VegetableKey,
                 meal = r.e.Meal,
@@ -180,6 +184,44 @@ public class FoodLogController(SuperTrackerContext db, AccountsContext accounts)
         return Ok(new { id = entry.Id });
     }
 
+    // Logs servings of a VeggieBook recipe, counted from its estimate.
+    [HttpPost("days/{date}/recipes")]
+    public async Task<IActionResult> AddRecipe(string date, [FromBody] AddRecipeRequest req)
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+        if (!St2Dates.TryDay(date, out var day)) return BadDate();
+
+        if (req.Meal is null || !Meals.Contains(req.Meal))
+            return BadRequest(new { error = "Choose a meal.", code = "invalidMeal" });
+        if (req.Servings is not decimal servings || servings < MinQuantity || servings > MaxQuantity)
+            return BadRequest(new { error = "Choose an amount from 0.1 to 50.", code = "invalidAmount" });
+        if (req.RecipeId is not int recipeId)
+            return BadRequest(new { error = "Choose a recipe.", code = "invalidRecipe" });
+
+        var estimates = await RecipeEstimates.LoadAsync(db, [recipeId]);
+        var active = await db.VbRecipes.AsNoTracking().AnyAsync(r => r.Id == recipeId && r.Active);
+        if (!active || !estimates.TryGetValue(recipeId, out var estimate))
+            return BadRequest(new { error = "This recipe has no estimate.", code = "invalidRecipe" });
+
+        servings = Math.Round(servings, 2);
+        var entry = new St2FoodEntry
+        {
+            UserId = uid,
+            EatenOn = day,
+            Meal = req.Meal,
+            RecipeId = recipeId,
+            Portion = "serving",
+            Quantity = servings,
+            Grams = Math.Max(0.01m, Math.Round(estimate.GramsPerServing * servings, 2)),
+            CreatedAt = DateTime.UtcNow
+        };
+        db.FoodEntries.Add(entry);
+        await db.SaveChangesAsync();
+
+        return Ok(new { id = entry.Id });
+    }
+
     // Copies one meal's entries from another day into this day.
     [HttpPost("days/{date}/copy")]
     public async Task<IActionResult> CopyMeal(string date, [FromBody] CopyMealRequest req)
@@ -206,6 +248,7 @@ public class FoodLogController(SuperTrackerContext db, AccountsContext accounts)
                 Meal = e.Meal,
                 FoodId = e.FoodId,
                 CustomFoodId = e.CustomFoodId,
+                RecipeId = e.RecipeId,
                 VegetableKey = e.VegetableKey,
                 Portion = e.Portion,
                 Quantity = e.Quantity,
@@ -219,6 +262,7 @@ public class FoodLogController(SuperTrackerContext db, AccountsContext accounts)
     }
 
     // Changes the amount, portion (USDA foods only) or meal of one entry.
+    // For a recipe the amount is servings.
     [HttpPut("entries/{id:long}")]
     public async Task<IActionResult> EditEntry(long id, [FromBody] EditEntryRequest req)
     {

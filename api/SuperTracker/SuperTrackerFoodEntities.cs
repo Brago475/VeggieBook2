@@ -1,6 +1,6 @@
 namespace VeggieBook.Api.SuperTracker;
 
-// Food tables. See db/migrations/034 to 039. Values are per 100 g.
+// Food tables. See db/migrations/034 to 041. Values are per 100 g.
 
 public sealed class St2Food
 {
@@ -58,9 +58,10 @@ public sealed class St2Vegetable
     public bool Active { get; set; }
 }
 
-// Either FoodId (USDA food) or CustomFoodId is set, never both. For a
-// custom food, Quantity is servings and Grams is the serving weight times
-// servings (or the servings when no weight was given).
+// Exactly one of FoodId (USDA food), CustomFoodId or RecipeId is set. For a
+// custom food or a recipe, Quantity is servings. For a custom food, Grams is
+// the serving weight times servings (or the servings when no weight was
+// given); for a recipe, the counted ingredient weight for those servings.
 public sealed class St2FoodEntry
 {
     public long Id { get; set; }
@@ -69,6 +70,7 @@ public sealed class St2FoodEntry
     public string? Meal { get; set; }
     public int? FoodId { get; set; }
     public long? CustomFoodId { get; set; }
+    public int? RecipeId { get; set; }
     public string? VegetableKey { get; set; }
     public string Portion { get; set; } = "";
     public decimal Quantity { get; set; }
