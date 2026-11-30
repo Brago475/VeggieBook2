@@ -1,0 +1,146 @@
+/* SuperTracker2 activity on Today and Add activity. Uses only the
+   VeggieBook tokens. */
+
+/* --- weekly ring ------------------------------------------------------ */
+
+.st2-act-week {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.st2-act-ring {
+  --pct: 0;
+  position: relative;
+  display: grid;
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+  background: conic-gradient(var(--green-action) calc(var(--pct) * 1%), var(--line) 0);
+  border-radius: 50%;
+}
+
+.st2-act-ring::before {
+  position: absolute;
+  inset: 10px;
+  content: '';
+  background: var(--surface);
+  border-radius: 50%;
+}
+
+.st2-act-ring.is-met::before {
+  background: var(--green-tint);
+}
+
+.st2-act-ring-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.st2-act-ring-num {
+  font-size: var(--font-section);
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
+
+.st2-act-ring-of {
+  font-size: var(--font-label);
+  color: var(--text-muted);
+}
+
+.st2-act-week-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.st2-act-week-title {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2-act-week-title.is-met {
+  color: var(--green-action);
+}
+
+/* --- tags ------------------------------------------------------------- */
+
+.st2-act-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+}
+
+.st2-act-tag {
+  display: inline-block;
+  padding: 2px var(--sp-2);
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: var(--r-pill);
+}
+
+.st2-act-tag.is-vigorous {
+  color: var(--surface);
+  background: var(--green-action);
+}
+
+.st2-act-tag.is-light {
+  color: var(--text-muted);
+  background: var(--page);
+  border: 1px solid var(--line);
+}
+
+.st2-act-tag.is-muscle {
+  color: var(--green-deep);
+  background: var(--surface);
+  border: 1px solid var(--green-light);
+}
+
+/* --- editing minutes -------------------------------------------------- */
+
+.st2-act-edit {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.st2-act-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.st2-act-minutes {
+  width: 90px;
+}
+
+.st2-act-message {
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+
+/* --- add activity ----------------------------------------------------- */
+
+.st2-act-count {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: var(--r-md);
+}

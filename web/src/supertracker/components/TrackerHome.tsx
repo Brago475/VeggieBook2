@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { DayEntry, Meal } from '../api/foodLogApi'
 import type { Plan, Profile } from '../api/superTrackerApi'
+import { useActivityDay } from '../hooks/useActivityDay'
 import { useDay } from '../hooks/useDay'
 import { ST_TRACKER } from '../strings/tracker'
 import { dayLabel, todayKey } from '../utils/dates'
+import { AddActivity } from './AddActivity'
 import { AddFood } from './AddFood'
 import { AddVegetables } from './AddVegetables'
 import { EditEntry } from './EditEntry'
@@ -17,10 +19,11 @@ import '../styles/today.css'
 import '../styles/tools.css'
 import '../styles/combos.css'
 import '../styles/lookup.css'
+import '../styles/activity.css'
 
 // SuperTracker2 after setup: the Today, Look up, Recipes and My plan tabs,
-// Add food, Edit food and the quick vegetables shortcut, for the day being
-// viewed.
+// Add food, Edit food, Add activity and the quick vegetables shortcut, for
+// the day being viewed.
 
 type Props = {
   profile: Profile
@@ -33,6 +36,7 @@ type Screen =
   | { kind: 'food'; meal: Meal }
   | { kind: 'vegetables' }
   | { kind: 'edit'; entry: DayEntry }
+  | { kind: 'activity' }
 
 export function TrackerHome({ profile, plan, onEdit }: Props) {
   const t = useStrings(ST_TRACKER)
@@ -40,6 +44,7 @@ export function TrackerHome({ profile, plan, onEdit }: Props) {
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
   const [date, setDate] = useState(() => todayKey())
   const day = useDay(date)
+  const activity = useActivityDay(date)
   const home = () => setScreen({ kind: 'home' })
   const dayName = dayLabel(date, t.locale, { today: t.today, yesterday: t.yesterday }).toLowerCase()
 
@@ -81,6 +86,18 @@ export function TrackerHome({ profile, plan, onEdit }: Props) {
     )
   }
 
+  if (screen.kind === 'activity') {
+    return (
+      <AddActivity
+        date={date}
+        dayName={dayName}
+        week={activity.day?.week ?? null}
+        onAdded={() => void activity.reload()}
+        onDone={home}
+      />
+    )
+  }
+
   return (
     <div className="st2-home">
       <TabBar value={tab} onChange={setTab} />
@@ -90,6 +107,8 @@ export function TrackerHome({ profile, plan, onEdit }: Props) {
           plan={plan}
           day={day.day}
           error={day.error}
+          activity={activity.day}
+          activityError={activity.error}
           onDateChange={setDate}
           onRetry={() => void day.reload()}
           onChanged={() => void day.reload()}
@@ -97,6 +116,10 @@ export function TrackerHome({ profile, plan, onEdit }: Props) {
           onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
           onRemove={(id) => void day.remove(id)}
           onEdit={(entry) => setScreen({ kind: 'edit', entry })}
+          onActivityRetry={() => void activity.reload()}
+          onAddActivity={() => setScreen({ kind: 'activity' })}
+          onRemoveActivity={(id) => void activity.remove(id)}
+          onEditActivity={activity.edit}
         />
       ) : tab === 'lookup' ? (
         <FoodLookup date={date} dayName={dayName} onAdded={() => void day.reload()} />

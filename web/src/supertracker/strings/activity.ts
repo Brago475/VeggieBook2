@@ -1,0 +1,66 @@
+// SuperTracker2 activity on Today and Add activity. English only for now:
+// es repeats en until the Spanish version is written.
+
+const en = {
+  title: 'Activity',
+  loadFailed: 'Activity could not load.',
+  retry: 'Try again',
+
+  of: 'of',
+  min: 'min',
+  minutesWord: 'minutes',
+  minutesLabel: 'Minutes',
+  minutesThisWeek: 'minutes this week',
+  minutesToGo: 'minutes to go this week',
+  goalMet: 'Weekly goal met',
+  rule: 'Goal: 150 minutes a week. Vigorous minutes count twice.',
+  muscleDays: 'Muscle strengthening days',
+
+  light: 'Light',
+  moderate: 'Moderate',
+  vigorous: 'Vigorous',
+  muscleTag: 'Muscle',
+
+  dayTitle: 'Activities',
+  nothing: 'No activity yet',
+  addActivity: 'Add activity',
+  change: 'Change minutes for',
+  remove: 'Remove',
+  save: 'Save',
+  saving: 'Saving...',
+  cancel: 'Cancel',
+
+  addTitle: 'Add activity',
+  forDay: 'For',
+  searchLabel: 'Search activities',
+  searchHint: 'Type at least 2 letters, like "walking" or "yoga".',
+  searching: 'Searching...',
+  noResults: 'No activities found. Try fewer or different words.',
+  categoryLabel: 'Activity type',
+  categories: {
+    all: 'All',
+    walking: 'Walking and running',
+    conditioning: 'Exercise',
+    sports: 'Sports',
+    home: 'Home and yard',
+    occupation: 'Work',
+    other: 'Other',
+  },
+  recent: 'Recent',
+  noRecent: 'Activities you add show up here.',
+  back: 'Back to results',
+  howLong: 'How long?',
+  other: 'Other',
+  otherHint: 'From 1 to 1440 minutes.',
+  countsAs: 'Counts as',
+  minutesToward: 'minutes toward your weekly goal',
+  countsTwice: 'vigorous counts twice',
+  lightNote: 'Light activity is saved but does not count toward the weekly goal.',
+  add: 'Add',
+  adding: 'Adding...',
+  added: 'Added',
+  done: 'Done',
+  errMinutes: 'Enter minutes from 1 to 1440.',
+}
+
+export const ST_ACTIVITY = { en, es: en }

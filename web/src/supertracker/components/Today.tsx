@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
+import type { ActivityDay } from '../api/activityApi'
 import { saveComboFromMeal } from '../api/combosApi'
 import { copyMeal, MEALS, type Day, type DayEntry, type DayTotals, type Meal } from '../api/foodLogApi'
 import type { Plan } from '../api/superTrackerApi'
@@ -7,19 +8,22 @@ import { ST_TRACKER } from '../strings/tracker'
 import { addDays } from '../utils/dates'
 import { count, servings, tenth } from '../utils/format'
 import { mealNow } from '../utils/meals'
+import { ActivitySection } from './ActivitySection'
 import { DayNav } from './DayNav'
 import { GroupBar } from './GroupBar'
 import { MealSection } from './MealSection'
 
-// One day: calories left, food groups against My plan, daily limits, and
-// the day's foods by meal. Tap a food to edit it. Matches the "Today"
-// mockup.
+// One day: calories left, food groups against My plan, daily limits,
+// activity for the week, and the day's foods by meal. Tap a food or an
+// activity to edit it. Matches the "Today" mockup.
 
 type Props = {
   date: string
   plan: Plan
   day: Day | null
   error: string | null
+  activity: ActivityDay | null
+  activityError: string | null
   onDateChange: (date: string) => void
   onRetry: () => void
   onChanged: () => void
@@ -27,6 +31,10 @@ type Props = {
   onQuickVegetables: () => void
   onRemove: (id: number) => void
   onEdit: (entry: DayEntry) => void
+  onActivityRetry: () => void
+  onAddActivity: () => void
+  onRemoveActivity: (id: number) => void
+  onEditActivity: (id: number, minutes: number) => Promise<void>
 }
 
 const EMPTY: DayTotals = {
@@ -50,6 +58,8 @@ export function Today({
   plan,
   day,
   error,
+  activity,
+  activityError,
   onDateChange,
   onRetry,
   onChanged,
@@ -57,6 +67,10 @@ export function Today({
   onQuickVegetables,
   onRemove,
   onEdit,
+  onActivityRetry,
+  onAddActivity,
+  onRemoveActivity,
+  onEditActivity,
 }: Props) {
   const t = useStrings(ST_TRACKER)
   const [copying, setCopying] = useState<Meal | null>(null)
@@ -177,6 +191,15 @@ export function Today({
             </dl>
             <p className="st2-hint">{t.limitNote}</p>
           </section>
+
+          <ActivitySection
+            day={activity}
+            error={activityError}
+            onRetry={onActivityRetry}
+            onAdd={onAddActivity}
+            onRemove={onRemoveActivity}
+            onEdit={onEditActivity}
+          />
 
           {notice !== null && (
             <p className="st2-hint" role="status">
