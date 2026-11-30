@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { SafeImage } from '../../components/common/SafeImage'
+import { RecipeSections } from '../../components/veggie/RecipeSections'
+import { useRecipeDetail } from '../../hooks/useRecipeDetail'
 import { useStrings } from '../../i18n/useStrings'
 import { coverSrc } from '../../utils/coverSrc'
 import type { Meal } from '../api/foodLogApi'
@@ -11,9 +13,11 @@ import { count, tenth } from '../utils/format'
 import { mealNow } from '../utils/meals'
 import { MealPills } from './MealPills'
 import { NutritionTable } from './NutritionTable'
+import '../../styles/recipe-sections.css'
 
-// One recipe: photo, estimate per serving, and adding servings to a meal
-// on the day being viewed. Limits match FoodLogController.AddRecipe.
+// One recipe: photo, estimate per serving, adding servings to a meal on the
+// day being viewed, then the full recipe through the main app's
+// RecipeSections. Limits match FoodLogController.AddRecipe.
 
 type Props = {
   recipe: Recipe
@@ -30,6 +34,7 @@ const STEP = 0.5
 export function RecipeDetail({ recipe, date, dayName, onAdded, onBack }: Props) {
   const r = useStrings(ST_RECIPES)
   const t = useStrings(ST_TRACKER)
+  const { detail, error: detailError } = useRecipeDetail(recipe.id)
 
   const [servingsText, setServingsText] = useState('1')
   const [meal, setMeal] = useState<Meal>(() => mealNow())
@@ -41,9 +46,11 @@ export function RecipeDetail({ recipe, date, dayName, onAdded, onBack }: Props) 
   const servings = parseAmount(servingsText)
   const valid = servings !== null && servings >= MIN && servings <= MAX
   const total = per && valid && servings !== null ? times(per, servings) : null
-  const photo = recipe.photos[0] ?? null
   const servingsTitle =
     valid && servings !== null ? `${tenth(servings)} ${servings === 1 ? r.serving : r.servingsWord}` : ''
+
+  // Same top photo as the main app: the first photo of the full recipe.
+  const topPhoto = detail ? (detail.photos[0] ?? null) : (recipe.photos[0] ?? null)
 
   function step(by: number) {
     const current = servings ?? 1
@@ -77,7 +84,7 @@ export function RecipeDetail({ recipe, date, dayName, onAdded, onBack }: Props) 
         ‹ {r.back}
       </button>
 
-      <SafeImage className="st2-recipe-photo" src={photo ? coverSrc(photo) : null} alt={recipe.title} />
+      <SafeImage className="st2-recipe-photo" src={topPhoto ? coverSrc(topPhoto) : null} alt={recipe.title} />
       <h2 className="st2-food-name">{recipe.title}</h2>
       <div className="st2-recipe-tags">
         {recipe.servingsText !== '' && (
@@ -165,6 +172,13 @@ export function RecipeDetail({ recipe, date, dayName, onAdded, onBack }: Props) 
             </button>
           </div>
         </>
+      )}
+
+      <h3 className="st2-plan-h2">{r.recipeTitle}</h3>
+      {detail ? (
+        <RecipeSections detail={detail} topPhoto={topPhoto} />
+      ) : (
+        <p className={detailError ? 'st2-error' : 'st2-hint'}>{detailError ? r.recipeFailed : r.loadingRecipe}</p>
       )}
     </div>
   )

@@ -38,6 +38,9 @@ const en = {
   adding: 'Adding...',
   added: 'Added',
   errServings: 'Enter servings from 0.1 to 50.',
+  recipeTitle: 'The recipe',
+  loadingRecipe: 'Loading the recipe...',
+  recipeFailed: 'The recipe could not load.',
 }
 
 export const ST_RECIPES = { en, es: en }
