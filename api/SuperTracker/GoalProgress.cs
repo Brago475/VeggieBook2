@@ -22,10 +22,10 @@ public sealed class GoalProgress
     }
 
     public static async Task<GoalProgress> LoadAsync(
-        SuperTrackerContext db, Guid uid, St2Profile profile, DateOnly from, DateOnly to)
+        SuperTrackerContext db, Guid uid, St2Profile profile, DateOnly start, DateOnly end)
     {
         var entries = await db.FoodEntries.AsNoTracking()
-            .Where(e => e.UserId == uid && e.EatenOn >= from && e.EatenOn <= to)
+            .Where(e => e.UserId == uid && e.EatenOn >= start && e.EatenOn <= end)
             .ToListAsync();
         var lookup = await EntryLookup.LoadAsync(db, entries, false);
         var days = entries
@@ -34,7 +34,7 @@ public sealed class GoalProgress
 
         var activity = await (
                 from e in db.ActivityEntries
-                where e.UserId == uid && e.DoneOn >= from && e.DoneOn <= to
+                where e.UserId == uid && e.DoneOn >= start && e.DoneOn <= end
                 join a in db.Activities on e.ActivityId equals a.Id
                 select new { e.DoneOn, e.Minutes, a.Intensity, a.Muscle })
             .AsNoTracking()
