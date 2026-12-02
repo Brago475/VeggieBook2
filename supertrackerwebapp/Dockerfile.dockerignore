@@ -1,0 +1,6 @@
+*
+!supertrackerwebapp
+!web/src
+!web/public
+supertrackerwebapp/node_modules
+supertrackerwebapp/dist
