@@ -11,12 +11,14 @@ import { mealNow } from '../utils/meals'
 import { ActivitySection } from './ActivitySection'
 import { DayNav } from './DayNav'
 import { GroupBar } from './GroupBar'
+import { JournalSection } from './JournalSection'
 import { MealSection } from './MealSection'
 import { WeighInReminder } from './WeighInReminder'
 
 // One day: the weigh-in reminder when due, today's plan banner, calories
 // left, food groups against My plan, daily limits, activity for the week,
-// and the day's foods by meal. Tap a food or an activity to edit it.
+// the day's foods by meal, and the day's journal note. Tap a food or an
+// activity to edit it.
 
 type Props = {
   date: string
@@ -238,6 +240,8 @@ export function Today({
               <MealSection title={t.quickAdded} entries={quick} onRemove={onRemove} onEdit={onEdit} />
             )}
           </div>
+
+          <JournalSection date={date} />
         </>
       )}
     </div>

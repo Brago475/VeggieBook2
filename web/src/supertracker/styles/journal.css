@@ -1,0 +1,82 @@
+/* SuperTracker2 My Journal on Today and in My Reports. Uses only the
+   VeggieBook tokens. */
+
+.st2-journal-form,
+.st2-journal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+
+.st2-journal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.st2-journal-tag {
+  display: inline-block;
+  padding: 2px var(--sp-2);
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--green-deep);
+  background: var(--green-tint);
+  border-radius: var(--r-pill);
+}
+
+.st2-journal-text {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  font: inherit;
+}
+
+.st2-journal-count {
+  margin: 0;
+  font-size: var(--font-label);
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.st2-journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.st2-journal-note {
+  margin: 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- in My Reports ---------------------------------------------------- */
+
+.st2-journal-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2-journal-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.st2-journal-item:last-child {
+  border-bottom: 0;
+}
+
+.st2-journal-date {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}

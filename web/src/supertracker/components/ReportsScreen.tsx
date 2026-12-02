@@ -8,11 +8,12 @@ import { shortDate, todayKey } from '../utils/dates'
 import { presetRange, validRange, type ReportRange } from '../utils/reportRange'
 import { ReportActivity } from './ReportActivity'
 import { ReportCalories } from './ReportCalories'
+import { ReportJournal } from './ReportJournal'
 import { ReportNutrients } from './ReportNutrients'
 import { ReportWeight } from './ReportWeight'
 
 // My Reports: pick a range (last 7 days, last 30 days or custom), then
-// calories, food groups, nutrients, meals, activity and weight.
+// calories, food groups, nutrients, meals, activity, weight and journal.
 
 type Props = {
   units: Units
@@ -130,6 +131,7 @@ export function ReportsScreen({ units, onBack }: Props) {
           <ReportNutrients report={data} />
           <ReportActivity report={data} />
           <ReportWeight report={data} units={units} />
+          <ReportJournal from={data.from} to={data.to} />
         </>
       )}
     </div>
