@@ -1,15 +1,23 @@
 import { useStrings } from '../../i18n/useStrings'
+import type { Goals } from '../api/goalsApi'
 import type { Units } from '../api/superTrackerApi'
 import type { WeighIns } from '../api/weighInApi'
 import { ST_PROGRESS } from '../strings/progress'
 import { ST_TRACKER } from '../strings/tracker'
+import { GoalsSection } from './GoalsSection'
 import { WeighInCalendar } from './WeighInCalendar'
 import { WeighInCard } from './WeighInCard'
 import { WeighInHistory } from './WeighInHistory'
 
-// Progress tab: the weekly weigh-in. Goals and badges join it next.
+// Progress tab: My goals, then the weekly weigh-in.
 
 type Props = {
+  today: string
+  goals: Goals | null
+  goalsError: string | null
+  onRetryGoals: () => void
+  onAddGoal: () => void
+  onOpenGoal: (id: number) => void
   weighIns: WeighIns | null
   error: string | null
   units: Units
@@ -19,12 +27,35 @@ type Props = {
   onRemove: (id: number) => Promise<void>
 }
 
-export function ProgressTab({ weighIns, error, units, onRetry, onSave, onEdit, onRemove }: Props) {
+export function ProgressTab({
+  today,
+  goals,
+  goalsError,
+  onRetryGoals,
+  onAddGoal,
+  onOpenGoal,
+  weighIns,
+  error,
+  units,
+  onRetry,
+  onSave,
+  onEdit,
+  onRemove,
+}: Props) {
   const p = useStrings(ST_PROGRESS)
   const t = useStrings(ST_TRACKER)
 
   return (
     <div className="st2-progress">
+      <GoalsSection
+        goals={goals}
+        error={goalsError}
+        today={today}
+        onRetry={onRetryGoals}
+        onAdd={onAddGoal}
+        onOpen={onOpenGoal}
+      />
+
       <section className="st2-plan-section">
         <h2 className="st2-plan-h2">{p.weighTitle}</h2>
 

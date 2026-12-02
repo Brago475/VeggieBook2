@@ -1,0 +1,216 @@
+/* SuperTracker2 My goals, Add a goal and the goal check-in. Uses only the
+   VeggieBook tokens. */
+
+.st2-goals-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.st2-goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- goal card -------------------------------------------------------- */
+
+.st2-goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+}
+
+.st2-goal:hover {
+  border-color: var(--green-light);
+}
+
+.st2-goal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.st2-goal-title {
+  font-weight: var(--weight-bold);
+}
+
+.st2-goal-tag {
+  flex: 0 0 auto;
+  padding: 2px var(--sp-2);
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+
+.st2-goal-tag.is-auto {
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-color: var(--green-tint);
+}
+
+/* --- day dots --------------------------------------------------------- */
+
+.st2-dots {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.st2-dots.is-tappable {
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.st2-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.st2-dots.is-tappable .st2-dot {
+  width: 36px;
+  height: 36px;
+}
+
+button.st2-dot {
+  cursor: pointer;
+}
+
+.st2-dot.is-today {
+  color: var(--green-deep);
+  border: 2px solid var(--green-action);
+}
+
+.st2-dot.is-future {
+  border-style: dashed;
+}
+
+.st2-dot.is-met {
+  color: var(--surface);
+  background: var(--green-action);
+  border-color: var(--green-action);
+}
+
+/* --- weekly bar ------------------------------------------------------- */
+
+.st2-goal-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: var(--r-pill);
+}
+
+.st2-goal-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--green-action);
+  border-radius: var(--r-pill);
+}
+
+/* --- add a goal and check-in ------------------------------------------ */
+
+.st2-goal-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.st2-goal-back {
+  align-self: flex-start;
+}
+
+.st2-goal-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.st2-goal-cat {
+  margin-bottom: var(--sp-1);
+  padding: 0;
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+.st2-goal-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+
+.st2-goal-opt.is-on {
+  color: var(--green-deep);
+  background: var(--green-tint);
+  border-color: var(--green-light);
+}
+
+.st2-goal-opt:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.st2-goal-own.is-on {
+  border-color: var(--green-action);
+}
+
+.st2-goal-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.st2-goal-tip {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--text);
+  background: var(--page);
+  border-radius: var(--r-md);
+}
+
+.st2-goal-tip-label {
+  font-weight: var(--weight-bold);
+  color: var(--green-deep);
+}
