@@ -1,0 +1,8 @@
+/* Shared SuperTracker2 screens on the website: drop the app's phone width
+   and outer padding, since the site frame already spaces the page. */
+
+.st2.is-site {
+  max-width: 1040px;
+  margin: 0;
+  padding: 0;
+}

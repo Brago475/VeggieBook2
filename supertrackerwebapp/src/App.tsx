@@ -3,14 +3,16 @@ import { useAuth } from '@web/hooks/useAuth'
 import { AuthForm } from '@web/pages/AuthForm'
 import { CreateAccount } from '@web/pages/CreateAccount'
 import { ForgotPassword } from '@web/pages/ForgotPassword'
+import { SuperTrackerWelcome } from '@web/supertracker/pages/SuperTrackerWelcome'
 import { SiteShell } from './components/SiteShell'
 import { usePath } from './hooks/usePath'
-import { ComingNext } from './pages/ComingNext'
 import { AUTH_PATHS, TAB_PATHS, authFromPath, tabFromPath } from './routes'
 import { SITE } from './strings/site'
+import './styles/screens.css'
 
 // SuperTracker2 website root. Accounts only: anyone not signed in sees the
-// shared VB2 sign-in pages. Signed-in pages sit inside SiteShell.
+// shared VB2 sign-in pages. Signed-in pages show the shared SuperTracker2
+// screens inside SiteShell; the address picks the section.
 
 export function App() {
   const { auth, signIn, register, signOut } = useAuth()
@@ -58,6 +60,7 @@ export function App() {
   }
 
   const current = tab ?? 'today'
+  const go = (next: typeof current) => navigate(TAB_PATHS[next])
 
   async function handleSignOut() {
     try {
@@ -71,11 +74,11 @@ export function App() {
     <SiteShell
       name={auth.displayName ?? auth.email}
       tab={current}
-      onTab={(next) => navigate(TAB_PATHS[next])}
-      onAdd={() => navigate(TAB_PATHS.today)}
+      onTab={go}
+      onAdd={() => go('today')}
       onSignOut={handleSignOut}
     >
-      <ComingNext tab={current} />
+      <SuperTrackerWelcome tab={current} onTabChange={go} hideTabBar site />
     </SiteShell>
   )
 }

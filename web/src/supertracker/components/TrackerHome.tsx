@@ -43,12 +43,21 @@ import '../styles/planner.css'
 // quick vegetables, Add a goal, a goal's check-in and My reports). Days
 // after today are plans: food screens then write to the plan (PLAN_TARGET)
 // instead of the log. Today shows the banner for today's plan.
+//
+// The app keeps the tab here and shows TabBar. The website passes the tab
+// in (tab, onTabChange), hides TabBar, and also treats Reports as a tab.
+// Changing the tab closes any open full screen.
+
+export type TrackerTab = Tab | 'reports'
 
 type Props = {
   profile: Profile
   plan: Plan
   onEdit: () => void
   onWeightChanged: () => Promise<void>
+  tab?: TrackerTab
+  onTabChange?: (tab: TrackerTab) => void
+  hideTabBar?: boolean
 }
 
 type Screen =
@@ -61,15 +70,31 @@ type Screen =
   | { kind: 'goal'; id: number }
   | { kind: 'reports' }
 
-export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
+export function TrackerHome({
+  profile,
+  plan,
+  onEdit,
+  onWeightChanged,
+  tab: tabProp,
+  onTabChange,
+  hideTabBar = false,
+}: Props) {
   const t = useStrings(ST_TRACKER)
   const g = useStrings(ST_GOALS)
-  const [tab, setTab] = useState<Tab>('today')
+  const [ownTab, setOwnTab] = useState<Tab>('today')
+  const tab: TrackerTab = tabProp ?? ownTab
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
+  const [screenTab, setScreenTab] = useState<TrackerTab>(tab)
   const [date, setDate] = useState(() => todayKey())
   const today = todayKey()
   const planning = date > today
   const target = planning ? PLAN_TARGET : LOG_TARGET
+
+  // A new tab closes any open full screen.
+  if (screenTab !== tab) {
+    setScreenTab(tab)
+    setScreen({ kind: 'home' })
+  }
 
   const day = useDay(planning ? today : date)
   const activity = useActivityDay(planning ? today : date)
@@ -80,6 +105,16 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
   const home = () => setScreen({ kind: 'home' })
   const dayName = dayLabel(date, t.locale, { today: t.today, yesterday: t.yesterday }).toLowerCase()
   const reloadGoals = goals.reload
+
+  function changeTab(next: Tab) {
+    if (onTabChange) onTabChange(next)
+    else setOwnTab(next)
+  }
+
+  function openReports() {
+    if (onTabChange) onTabChange('reports')
+    else setScreen({ kind: 'reports' })
+  }
 
   const totals = planning ? (planDay.day?.totals ?? null) : (day.day?.totals ?? null)
   const reloadFood = () => {
@@ -174,6 +209,11 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
     }
   }
 
+  // Website only: Reports is its own section; Back returns to Progress.
+  if (tab === 'reports') {
+    return <ReportsScreen units={profile.units} onBack={() => changeTab('progress')} />
+  }
+
   const banner =
     date === today && todayPlan.day ? (
       <PlanBanner
@@ -188,7 +228,7 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
 
   return (
     <div className="st2-home">
-      <TabBar value={tab} onChange={setTab} />
+      {!hideTabBar && <TabBar value={tab} onChange={changeTab} />}
       {tab === 'today' ? (
         planning ? (
           <PlanDayView
@@ -229,7 +269,7 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
             onAddActivity={() => setScreen({ kind: 'activity' })}
             onRemoveActivity={(id) => void activity.remove(id)}
             onEditActivity={activity.edit}
-            onWeighIn={() => setTab('progress')}
+            onWeighIn={() => changeTab('progress')}
           />
         )
       ) : tab === 'lookup' ? (
@@ -246,7 +286,7 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
       ) : tab === 'progress' ? (
         <ProgressTab
           today={today}
-          onOpenReports={() => setScreen({ kind: 'reports' })}
+          onOpenReports={openReports}
           goals={goals.data}
           goalsError={goals.error}
           onRetryGoals={() => void goals.reload()}
