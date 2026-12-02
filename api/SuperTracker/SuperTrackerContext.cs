@@ -4,8 +4,8 @@ namespace VeggieBook.Api.SuperTracker;
 
 // Database context for SuperTracker2 data only, kept apart from
 // AccountsContext. Same rules: no EF migrations, snake_case names, and
-// db/migrations is the source of truth. Hidden food and activity entries
-// (deleted_at set) are filtered out of every query. The Vb* sets map
+// db/migrations is the source of truth. Hidden food, activity and weigh-in
+// entries (deleted_at set) are filtered out of every query. The Vb* sets map
 // VeggieBook tables for reading only; they are never saved through this
 // context.
 
@@ -27,6 +27,7 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
     public DbSet<St2RecipeLine> RecipeLines => Set<St2RecipeLine>();
     public DbSet<St2Activity> Activities => Set<St2Activity>();
     public DbSet<St2ActivityEntry> ActivityEntries => Set<St2ActivityEntry>();
+    public DbSet<St2WeighIn> WeighIns => Set<St2WeighIn>();
     public DbSet<VbRecipe> VbRecipes => Set<VbRecipe>();
     public DbSet<VbRecipePhoto> VbRecipePhotos => Set<VbRecipePhoto>();
     public DbSet<VbVegetable> VbVegetables => Set<VbVegetable>();
@@ -265,6 +266,23 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.ActivityId).HasColumnName("activity_id");
             e.Property(x => x.Minutes).HasColumnName("minutes");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.DeletedAt).HasColumnName("deleted_at");
+
+            e.HasQueryFilter(x => x.DeletedAt == null);
+        });
+
+        // See db/migrations/044_supertracker_weigh_ins.sql.
+        b.Entity<St2WeighIn>(e =>
+        {
+            e.ToTable("st2_weigh_in");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.UserId).HasColumnName("user_id");
+            e.Property(x => x.WeekStart).HasColumnName("week_start");
+            e.Property(x => x.WeighedOn).HasColumnName("weighed_on");
+            e.Property(x => x.WeightKg).HasColumnName("weight_kg");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
             e.Property(x => x.DeletedAt).HasColumnName("deleted_at");
 
             e.HasQueryFilter(x => x.DeletedAt == null);
