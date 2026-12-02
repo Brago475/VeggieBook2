@@ -14,7 +14,7 @@ import '../styles/supertracker.css'
 
 export function SuperTrackerWelcome() {
   const t = useStrings(ST_SETUP)
-  const { state, reload, save } = useSuperTracker()
+  const { state, reload, save, refresh } = useSuperTracker()
   const [editing, setEditing] = useState(false)
 
   function body() {
@@ -45,7 +45,9 @@ export function SuperTrackerWelcome() {
       )
     }
     if (profile && plan) {
-      return <TrackerHome profile={profile} plan={plan} onEdit={() => setEditing(true)} />
+      return (
+        <TrackerHome profile={profile} plan={plan} onEdit={() => setEditing(true)} onWeightChanged={refresh} />
+      )
     }
     return <WelcomeScreen onStart={() => !LOCKED && setEditing(true)} />
   }

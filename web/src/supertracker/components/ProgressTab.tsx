@@ -1,0 +1,58 @@
+import { useStrings } from '../../i18n/useStrings'
+import type { Units } from '../api/superTrackerApi'
+import type { WeighIns } from '../api/weighInApi'
+import { ST_PROGRESS } from '../strings/progress'
+import { ST_TRACKER } from '../strings/tracker'
+import { WeighInCalendar } from './WeighInCalendar'
+import { WeighInCard } from './WeighInCard'
+import { WeighInHistory } from './WeighInHistory'
+
+// Progress tab: the weekly weigh-in. Goals and badges join it next.
+
+type Props = {
+  weighIns: WeighIns | null
+  error: string | null
+  units: Units
+  onRetry: () => void
+  onSave: (weightKg: number) => Promise<void>
+  onEdit: (id: number, weightKg: number) => Promise<void>
+  onRemove: (id: number) => Promise<void>
+}
+
+export function ProgressTab({ weighIns, error, units, onRetry, onSave, onEdit, onRemove }: Props) {
+  const p = useStrings(ST_PROGRESS)
+  const t = useStrings(ST_TRACKER)
+
+  return (
+    <div className="st2-progress">
+      <section className="st2-plan-section">
+        <h2 className="st2-plan-h2">{p.weighTitle}</h2>
+
+        {error !== null ? (
+          <div className="st2-panel">
+            <p className="st2-error">{error || p.loadFailed}</p>
+            <button type="button" className="st2-guide" onClick={onRetry}>
+              {p.retry}
+            </button>
+          </div>
+        ) : weighIns === null ? (
+          <p className="st2-hint">{p.loading}</p>
+        ) : (
+          <>
+            <WeighInCard data={weighIns} units={units} locale={t.locale} onSave={onSave} onEdit={onEdit} />
+            <WeighInCalendar data={weighIns} units={units} locale={t.locale} />
+            <WeighInHistory
+              entries={weighIns.entries}
+              units={units}
+              locale={t.locale}
+              onEdit={onEdit}
+              onRemove={onRemove}
+            />
+          </>
+        )}
+
+        <p className="st2-hint">{p.habitNote}</p>
+      </section>
+    </div>
+  )
+}

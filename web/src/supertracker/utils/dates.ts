@@ -26,6 +26,11 @@ export function longDate(key: string, locale: string): string {
   })
 }
 
+// "Nov 30"
+export function shortDate(key: string, locale: string): string {
+  return toDate(key).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
+}
+
 // "Today", "Yesterday", or the weekday and date.
 export function dayLabel(key: string, locale: string, words: { today: string; yesterday: string }): string {
   const today = todayKey()

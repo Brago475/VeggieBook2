@@ -12,10 +12,11 @@ import { ActivitySection } from './ActivitySection'
 import { DayNav } from './DayNav'
 import { GroupBar } from './GroupBar'
 import { MealSection } from './MealSection'
+import { WeighInReminder } from './WeighInReminder'
 
-// One day: calories left, food groups against My plan, daily limits,
-// activity for the week, and the day's foods by meal. Tap a food or an
-// activity to edit it. Matches the "Today" mockup.
+// One day: the weigh-in reminder when due, calories left, food groups
+// against My plan, daily limits, activity for the week, and the day's foods
+// by meal. Tap a food or an activity to edit it. Matches the "Today" mockup.
 
 type Props = {
   date: string
@@ -24,6 +25,7 @@ type Props = {
   error: string | null
   activity: ActivityDay | null
   activityError: string | null
+  weighInDue: boolean
   onDateChange: (date: string) => void
   onRetry: () => void
   onChanged: () => void
@@ -35,6 +37,7 @@ type Props = {
   onAddActivity: () => void
   onRemoveActivity: (id: number) => void
   onEditActivity: (id: number, minutes: number) => Promise<void>
+  onWeighIn: () => void
 }
 
 const EMPTY: DayTotals = {
@@ -60,6 +63,7 @@ export function Today({
   error,
   activity,
   activityError,
+  weighInDue,
   onDateChange,
   onRetry,
   onChanged,
@@ -71,6 +75,7 @@ export function Today({
   onAddActivity,
   onRemoveActivity,
   onEditActivity,
+  onWeighIn,
 }: Props) {
   const t = useStrings(ST_TRACKER)
   const [copying, setCopying] = useState<Meal | null>(null)
@@ -120,6 +125,8 @@ export function Today({
           onDateChange(d)
         }}
       />
+
+      {weighInDue && <WeighInReminder onWeighIn={onWeighIn} />}
 
       {error !== null ? (
         <section className="st2-panel">

@@ -1,0 +1,141 @@
+/* SuperTracker2 Progress tab and the weigh-in reminder on Today. Uses only
+   the VeggieBook tokens. */
+
+.st2-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* --- this week -------------------------------------------------------- */
+
+.st2-wi-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.st2-wi-label {
+  margin: 0;
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+.st2-wi-saved {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+
+.st2-wi-big {
+  margin: 0;
+  font-size: var(--font-section);
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
+
+.st2-wi-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.st2-wi-input {
+  width: 120px;
+}
+
+/* --- last 4 weeks ----------------------------------------------------- */
+
+.st2-wi-cal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.st2-wi-cal {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2-wi-week {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-2);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.st2-wi-week-date {
+  font-size: var(--font-label);
+  color: var(--text-muted);
+}
+
+.st2-wi-week-val {
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+.st2-wi-week.is-done {
+  background: var(--green-tint);
+  border-color: var(--green-light);
+}
+
+.st2-wi-week.is-done .st2-wi-week-val {
+  color: var(--green-deep);
+}
+
+.st2-wi-week.is-now {
+  border: 2px solid var(--green-action);
+}
+
+.st2-wi-week.is-now .st2-wi-week-val {
+  color: var(--green-action);
+}
+
+.st2-wi-week.is-missed {
+  background: var(--page);
+  border-style: dashed;
+}
+
+/* --- history ---------------------------------------------------------- */
+
+.st2-wi-change {
+  font-size: var(--font-label);
+  color: var(--text-muted);
+}
+
+/* --- reminder on Today ------------------------------------------------ */
+
+.st2-wi-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--green-tint);
+  border: 1px solid var(--green-light);
+  border-radius: var(--r-md);
+}
+
+.st2-wi-reminder p {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--green-deep);
+}
