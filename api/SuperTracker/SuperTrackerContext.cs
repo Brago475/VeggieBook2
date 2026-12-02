@@ -5,10 +5,10 @@ namespace VeggieBook.Api.SuperTracker;
 // Database context for SuperTracker2 data only, kept apart from
 // AccountsContext. Same rules: no EF migrations, snake_case names, and
 // db/migrations is the source of truth. Hidden food, activity, weigh-in,
-// goal day and plan entries (deleted_at or removed_at set) are filtered out
-// of every query. Goals are filtered by status in each query instead. The
-// Vb* sets map VeggieBook tables for reading only; they are never saved
-// through this context.
+// goal day, plan and journal entries (deleted_at, removed_at or cleared_at
+// set) are filtered out of every query. Goals are filtered by status in
+// each query instead. The Vb* sets map VeggieBook tables for reading only;
+// they are never saved through this context.
 
 public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) : DbContext(options)
 {
@@ -33,6 +33,7 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
     public DbSet<St2GoalCheck> GoalChecks => Set<St2GoalCheck>();
     public DbSet<St2PlanEntry> PlanEntries => Set<St2PlanEntry>();
     public DbSet<St2PlanHidden> PlanHidden => Set<St2PlanHidden>();
+    public DbSet<St2JournalEntry> JournalEntries => Set<St2JournalEntry>();
     public DbSet<VbRecipe> VbRecipes => Set<VbRecipe>();
     public DbSet<VbRecipePhoto> VbRecipePhotos => Set<VbRecipePhoto>();
     public DbSet<VbVegetable> VbVegetables => Set<VbVegetable>();
@@ -351,6 +352,23 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.UserId).HasColumnName("user_id");
             e.Property(x => x.PlanDate).HasColumnName("plan_date");
             e.Property(x => x.HiddenAt).HasColumnName("hidden_at");
+        });
+
+        // See db/migrations/047_supertracker_journal.sql.
+        b.Entity<St2JournalEntry>(e =>
+        {
+            e.ToTable("st2_journal_entry");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.UserId).HasColumnName("user_id");
+            e.Property(x => x.EntryDate).HasColumnName("entry_date");
+            e.Property(x => x.Note).HasColumnName("note");
+            e.Property(x => x.Tags).HasColumnName("tags");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+            e.Property(x => x.ClearedAt).HasColumnName("cleared_at");
+
+            e.HasQueryFilter(x => x.ClearedAt == null);
         });
 
         // VeggieBook tables, read only.
