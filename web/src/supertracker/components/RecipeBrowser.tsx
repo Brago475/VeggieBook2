@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { DayTotals } from '../api/foodLogApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
 import type { Recipe } from '../api/recipesApi'
 import type { Plan } from '../api/superTrackerApi'
 import { useRecipes } from '../hooks/useRecipes'
@@ -13,19 +14,21 @@ import '../styles/recipes.css'
 // Recipes tab: VeggieBook recipes with an estimate per serving. While the
 // day is short on vegetables, recipes that help most (and fit the calories
 // left) come first. Search and vegetable chips filter the full list.
+// Recipes go to the log or the plan (target).
 
 type Props = {
   date: string
   dayName: string
   plan: Plan
   totals: DayTotals | null
+  target?: FoodTarget
   onAdded: () => void
 }
 
 const SUGGESTIONS = 3
 const MIN_VEG_PER_SERVING = 0.5
 
-export function RecipeBrowser({ date, dayName, plan, totals, onAdded }: Props) {
+export function RecipeBrowser({ date, dayName, plan, totals, target = LOG_TARGET, onAdded }: Props) {
   const r = useStrings(ST_RECIPES)
   const { list, error, reload } = useRecipes()
 
@@ -58,7 +61,14 @@ export function RecipeBrowser({ date, dayName, plan, totals, onAdded }: Props) {
   if (open) {
     return (
       <div className="st2-addfood">
-        <RecipeDetail recipe={open} date={date} dayName={dayName} onAdded={onAdded} onBack={() => setOpen(null)} />
+        <RecipeDetail
+          recipe={open}
+          date={date}
+          dayName={dayName}
+          target={target}
+          onAdded={onAdded}
+          onBack={() => setOpen(null)}
+        />
       </div>
     )
   }

@@ -5,7 +5,8 @@ import { useRecipeDetail } from '../../hooks/useRecipeDetail'
 import { useStrings } from '../../i18n/useStrings'
 import { coverSrc } from '../../utils/coverSrc'
 import type { Meal } from '../api/foodLogApi'
-import { addRecipe, type Recipe } from '../api/recipesApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
+import type { Recipe } from '../api/recipesApi'
 import { ST_RECIPES } from '../strings/recipes'
 import { ST_TRACKER } from '../strings/tracker'
 import { parseAmount, times } from '../utils/amounts'
@@ -16,13 +17,14 @@ import { NutritionTable } from './NutritionTable'
 import '../../styles/recipe-sections.css'
 
 // One recipe: photo, estimate per serving, adding servings to a meal on the
-// day being viewed, then the full recipe through the main app's
-// RecipeSections. Limits match FoodLogController.AddRecipe.
+// day being viewed (log or plan, by target), then the full recipe through
+// the main app's RecipeSections. Limits match FoodLogController.AddRecipe.
 
 type Props = {
   recipe: Recipe
   date: string
   dayName: string
+  target?: FoodTarget
   onAdded: () => void
   onBack: () => void
 }
@@ -31,7 +33,7 @@ const MIN = 0.1
 const MAX = 50
 const STEP = 0.5
 
-export function RecipeDetail({ recipe, date, dayName, onAdded, onBack }: Props) {
+export function RecipeDetail({ recipe, date, dayName, target = LOG_TARGET, onAdded, onBack }: Props) {
   const r = useStrings(ST_RECIPES)
   const t = useStrings(ST_TRACKER)
   const { detail, error: detailError } = useRecipeDetail(recipe.id)
@@ -67,7 +69,7 @@ export function RecipeDetail({ recipe, date, dayName, onAdded, onBack }: Props) 
     setError(null)
     setNotice(null)
     try {
-      await addRecipe(date, { recipeId: recipe.id, servings, meal })
+      await target.addRecipe(date, { recipeId: recipe.id, servings, meal })
       const unit = servings === 1 ? r.serving : r.servingsWord
       setNotice(`${r.added}: ${recipe.title}, ${tenth(servings)} ${unit} (${t.meals[meal]}, ${dayName})`)
       onAdded()

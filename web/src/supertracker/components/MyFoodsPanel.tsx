@@ -1,12 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useStrings } from '../../i18n/useStrings'
-import {
-  addCustomFood,
-  createCustomFood,
-  updateCustomFood,
-  type CustomFood,
-} from '../api/customFoodsApi'
+import { createCustomFood, updateCustomFood, type CustomFood } from '../api/customFoodsApi'
 import type { Meal } from '../api/foodLogApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
 import { useCustomFoods } from '../hooks/useCustomFoods'
 import { ST_CUSTOM } from '../strings/customFoods'
 import { ST_TRACKER } from '../strings/tracker'
@@ -14,18 +10,19 @@ import { count, tenth } from '../utils/format'
 import { CustomFoodForm } from './CustomFoodForm'
 
 // The My foods tab in Add food: list, create, edit, remove, and add a
-// custom food to a meal.
+// custom food to a meal in the log or the plan (target).
 
 type Props = {
   date: string
   meal: Meal
   mealPicker: ReactNode
+  target?: FoodTarget
   onAdded: (message: string) => void
 }
 
 type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'edit'; food: CustomFood } | { kind: 'add'; food: CustomFood }
 
-export function MyFoodsPanel({ date, meal, mealPicker, onAdded }: Props) {
+export function MyFoodsPanel({ date, meal, mealPicker, target = LOG_TARGET, onAdded }: Props) {
   const t = useStrings(ST_CUSTOM)
   const tr = useStrings(ST_TRACKER)
   const mine = useCustomFoods()
@@ -61,7 +58,7 @@ export function MyFoodsPanel({ date, meal, mealPicker, onAdded }: Props) {
       setBusy(true)
       setError(null)
       try {
-        await addCustomFood(date, food.id, amount, meal)
+        await target.addCustom(date, food.id, amount, meal)
         onAdded(`${tr.added}: ${food.name}, ${tenth(amount)} ${food.serving} (${tr.meals[meal]})`)
         setMode({ kind: 'list' })
       } catch (err) {

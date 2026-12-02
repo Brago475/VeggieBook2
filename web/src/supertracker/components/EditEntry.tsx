@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useStrings } from '../../i18n/useStrings'
-import { deleteEntry, editEntry, type Amounts, type DayEntry, type Meal } from '../api/foodLogApi'
+import type { Amounts, DayEntry, Meal } from '../api/foodLogApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
 import { useFood } from '../hooks/useFood'
 import { ST_LOOKUP } from '../strings/lookup'
 import { ST_TRACKER } from '../strings/tracker'
@@ -10,16 +11,18 @@ import { scale } from '../utils/meals'
 import { MealPills } from './MealPills'
 import '../styles/setup.css'
 
-// Edit one logged food: amount, portion (USDA foods only) and meal, with a
-// preview before saving. Limits match FoodLogController.EditEntry.
+// Edit one logged or planned food (target): amount, portion (USDA foods
+// only) and meal, with a preview before saving. Limits match
+// FoodLogController.EditEntry and PlanController.Edit.
 
 type Props = {
   entry: DayEntry
+  target?: FoodTarget
   onSaved: () => void
   onCancel: () => void
 }
 
-export function EditEntry({ entry, onSaved, onCancel }: Props) {
+export function EditEntry({ entry, target = LOG_TARGET, onSaved, onCancel }: Props) {
   const t = useStrings(ST_TRACKER)
   const l = useStrings(ST_LOOKUP)
 
@@ -61,7 +64,7 @@ export function EditEntry({ entry, onSaved, onCancel }: Props) {
     setBusy('save')
     setError(null)
     try {
-      await editEntry(entry.id, { quantity: amount, portionId: portion ? portion.id : null, meal })
+      await target.editEntry(entry.id, { quantity: amount, portionId: portion ? portion.id : null, meal })
       onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : '')
@@ -73,7 +76,7 @@ export function EditEntry({ entry, onSaved, onCancel }: Props) {
     setBusy('remove')
     setError(null)
     try {
-      await deleteEntry(entry.id)
+      await target.deleteEntry(entry.id)
       onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : '')

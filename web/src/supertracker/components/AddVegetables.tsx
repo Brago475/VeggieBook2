@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useStrings } from '../../i18n/useStrings'
-import { addVegetable, type DayTotals } from '../api/foodLogApi'
+import type { DayTotals } from '../api/foodLogApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
 import type { Plan } from '../api/superTrackerApi'
 import { useVegetables } from '../hooks/useVegetables'
 import { ST_TODAY } from '../strings/today'
@@ -9,12 +10,14 @@ import { VegetableProgress } from './VegetableProgress'
 import '../styles/setup.css'
 
 // "Add vegetables": a VeggieBook vegetable and an amount in cups, shown
-// with the servings and nutrients it adds before saving.
+// with the servings and nutrients it adds before saving to the log or the
+// plan (target).
 
 type Props = {
   date: string
   plan: Plan
   totals: DayTotals | null
+  target?: FoodTarget
   onAdded: () => void
   onDone: () => void
 }
@@ -26,7 +29,7 @@ function parseCups(text: string): number | null {
   return text.trim() !== '' && Number.isFinite(n) ? n : null
 }
 
-export function AddVegetables({ date, plan, totals, onAdded, onDone }: Props) {
+export function AddVegetables({ date, plan, totals, target = LOG_TARGET, onAdded, onDone }: Props) {
   const t = useStrings(ST_TODAY)
   const veg = useVegetables()
 
@@ -52,7 +55,7 @@ export function AddVegetables({ date, plan, totals, onAdded, onDone }: Props) {
     setSaving(true)
     setError(null)
     try {
-      await addVegetable(date, choice.key, cups)
+      await target.addVegetable(date, choice.key, cups)
       setAdded(`${t.added}: ${choice.name}, ${tenth(cups)} ${cups === 1 ? t.cup : t.cups}`)
       onAdded()
     } catch (err) {

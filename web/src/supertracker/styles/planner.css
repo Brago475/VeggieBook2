@@ -1,0 +1,84 @@
+/* SuperTracker2 Food Planner: the Plan tag, the plan note and copy form,
+   and the plan banner on Today. Uses only the VeggieBook tokens. */
+
+.st2-plan-tag {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  padding: 2px var(--sp-2);
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  vertical-align: middle;
+  color: var(--green-deep);
+  background: var(--green-tint);
+  border-radius: var(--r-pill);
+}
+
+.st2-plan-note {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--font-label);
+  color: var(--text-muted);
+  background: var(--page);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+.st2-plan-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* --- banner on Today -------------------------------------------------- */
+
+.st2-planbanner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--green-tint);
+  border: 1px solid var(--green-light);
+  border-radius: var(--r-md);
+}
+
+.st2-planbanner-title {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  color: var(--green-deep);
+}
+
+.st2-planbanner-hint {
+  margin: 0;
+  font-size: var(--font-label);
+  color: var(--green-deep);
+}
+
+.st2-planbanner-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2-planbanner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  color: var(--green-deep);
+}
+
+.st2-planbanner-done {
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
+
+.st2-planbanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

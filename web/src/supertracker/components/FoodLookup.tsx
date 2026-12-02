@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
-import { addFood, type Meal } from '../api/foodLogApi'
+import type { Meal } from '../api/foodLogApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
 import { useFood } from '../hooks/useFood'
 import { usePortion, type PortionState } from '../hooks/usePortion'
 import { ST_LOOKUP } from '../strings/lookup'
@@ -13,11 +14,13 @@ import { NutritionTable } from './NutritionTable'
 import { PortionFields } from './PortionFields'
 
 // Food-A-Pedia: look up any USDA food for any portion, compare two foods
-// side by side, and add the food to a meal on the day being viewed.
+// side by side, and add the food to a meal on the day being viewed, in the
+// log or the plan (target).
 
 type Props = {
   date: string
   dayName: string
+  target?: FoodTarget
   onAdded: () => void
 }
 
@@ -29,7 +32,7 @@ function columnTitle(state: PortionState): string {
     : ''
 }
 
-export function FoodLookup({ date, dayName, onAdded }: Props) {
+export function FoodLookup({ date, dayName, target = LOG_TARGET, onAdded }: Props) {
   const l = useStrings(ST_LOOKUP)
   const t = useStrings(ST_TRACKER)
 
@@ -61,7 +64,7 @@ export function FoodLookup({ date, dayName, onAdded }: Props) {
     setError(null)
     setNotice(null)
     try {
-      await addFood(date, { foodId: food.id, portionId: a.portion.id, quantity: a.amount, meal })
+      await target.addFood(date, { foodId: food.id, portionId: a.portion.id, quantity: a.amount, meal })
       setNotice(`${t.added}: ${food.name}, ${tenth(a.amount)} ${a.portion.description} (${t.meals[meal]}, ${dayName})`)
       onAdded()
     } catch (err) {

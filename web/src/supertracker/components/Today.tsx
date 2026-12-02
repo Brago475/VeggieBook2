@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { ActivityDay } from '../api/activityApi'
 import { saveComboFromMeal } from '../api/combosApi'
@@ -14,9 +14,9 @@ import { GroupBar } from './GroupBar'
 import { MealSection } from './MealSection'
 import { WeighInReminder } from './WeighInReminder'
 
-// One day: the weigh-in reminder when due, calories left, food groups
-// against My plan, daily limits, activity for the week, and the day's foods
-// by meal. Tap a food or an activity to edit it. Matches the "Today" mockup.
+// One day: the weigh-in reminder when due, today's plan banner, calories
+// left, food groups against My plan, daily limits, activity for the week,
+// and the day's foods by meal. Tap a food or an activity to edit it.
 
 type Props = {
   date: string
@@ -26,6 +26,7 @@ type Props = {
   activity: ActivityDay | null
   activityError: string | null
   weighInDue: boolean
+  planBanner?: ReactNode
   onDateChange: (date: string) => void
   onRetry: () => void
   onChanged: () => void
@@ -64,6 +65,7 @@ export function Today({
   activity,
   activityError,
   weighInDue,
+  planBanner,
   onDateChange,
   onRetry,
   onChanged,
@@ -127,6 +129,7 @@ export function Today({
       />
 
       {weighInDue && <WeighInReminder onWeighIn={onWeighIn} />}
+      {planBanner}
 
       {error !== null ? (
         <section className="st2-panel">

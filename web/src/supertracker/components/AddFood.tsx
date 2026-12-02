@@ -1,13 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useStrings } from '../../i18n/useStrings'
-import { addCombo, type Combo } from '../api/combosApi'
-import { addFood, MEALS, type Meal } from '../api/foodLogApi'
+import type { Combo } from '../api/combosApi'
+import { MEALS, type Meal } from '../api/foodLogApi'
+import { LOG_TARGET, type FoodTarget } from '../api/foodTarget'
 import { useCombos } from '../hooks/useCombos'
 import { useFood } from '../hooks/useFood'
 import { useFoodLists } from '../hooks/useFoodLists'
 import { useFoodSearch } from '../hooks/useFoodSearch'
 import { ST_COMBOS } from '../strings/combos'
 import { ST_CUSTOM } from '../strings/customFoods'
+import { ST_PLANNER } from '../strings/planner'
 import { ST_TRACKER } from '../strings/tracker'
 import { count, tenth } from '../utils/format'
 import { scale } from '../utils/meals'
@@ -18,12 +20,13 @@ import '../styles/setup.css'
 
 // "Add food": recent foods, favorites, combos and My foods first, then
 // search the USDA foods; pick an amount, portion and meal, see what it
-// adds, then add it.
+// adds, then add it to the log or the plan (target).
 
 type Props = {
   date: string
   dayName: string
   initialMeal: Meal
+  target?: FoodTarget
   onAdded: () => void
   onDone: () => void
 }
@@ -51,10 +54,11 @@ function parseAmount(text: string): number | null {
   return text.trim() !== '' && Number.isFinite(n) ? n : null
 }
 
-export function AddFood({ date, dayName, initialMeal, onAdded, onDone }: Props) {
+export function AddFood({ date, dayName, initialMeal, target = LOG_TARGET, onAdded, onDone }: Props) {
   const t = useStrings(ST_TRACKER)
   const c = useStrings(ST_COMBOS)
   const cf = useStrings(ST_CUSTOM)
+  const p = useStrings(ST_PLANNER)
 
   const [query, setQuery] = useState('')
   const [chip, setChip] = useState('all')
@@ -108,7 +112,7 @@ export function AddFood({ date, dayName, initialMeal, onAdded, onDone }: Props) 
     setSaving(true)
     setError(null)
     try {
-      await addFood(date, { foodId: food.id, portionId: portion.id, quantity: amount, meal })
+      await target.addFood(date, { foodId: food.id, portionId: portion.id, quantity: amount, meal })
       setAdded(`${t.added}: ${food.name}, ${tenth(amount)} ${portion.description} (${t.meals[meal]})`)
       onAdded()
       closeFood()
@@ -123,7 +127,7 @@ export function AddFood({ date, dayName, initialMeal, onAdded, onDone }: Props) 
     setSaving(true)
     setError(null)
     try {
-      await addCombo(combo.id, date, meal)
+      await target.addCombo(combo.id, date, meal)
       setAdded(`${c.comboAdded}: ${combo.name} (${t.meals[meal]})`)
       onAdded()
     } catch (err) {
@@ -193,6 +197,7 @@ export function AddFood({ date, dayName, initialMeal, onAdded, onDone }: Props) 
           date={date}
           meal={meal}
           mealPicker={mealPicker}
+          target={target}
           onAdded={(message) => {
             setAdded(message)
             onAdded()
@@ -226,7 +231,7 @@ export function AddFood({ date, dayName, initialMeal, onAdded, onDone }: Props) 
   return (
     <div className="st2-addfood">
       <header className="st2-setup-head">
-        <h1 className="library-title st2-title">{t.addTitle}</h1>
+        <h1 className="library-title st2-title">{target.kind === 'plan' ? p.addTitle : t.addTitle}</h1>
         <p className="st2-hint">
           {t.addTo} {t.meals[meal].toLowerCase()}, {dayName}
         </p>

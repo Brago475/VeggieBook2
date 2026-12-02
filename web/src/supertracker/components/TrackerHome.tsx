@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { DayEntry, Meal } from '../api/foodLogApi'
+import { LOG_TARGET, PLAN_TARGET } from '../api/foodTarget'
+import { copyPlan } from '../api/planApi'
 import type { Plan, Profile } from '../api/superTrackerApi'
 import { useActivityDay } from '../hooks/useActivityDay'
 import { useDay } from '../hooks/useDay'
 import { useGoals } from '../hooks/useGoals'
+import { usePlanDay } from '../hooks/usePlanDay'
 import { useWeighIns } from '../hooks/useWeighIns'
 import { ST_GOALS } from '../strings/goals'
 import { ST_TRACKER } from '../strings/tracker'
@@ -18,6 +21,8 @@ import { EditEntry } from './EditEntry'
 import { FoodLookup } from './FoodLookup'
 import { GoalDetail } from './GoalDetail'
 import { MyPlan } from './MyPlan'
+import { PlanBanner } from './PlanBanner'
+import { PlanDayView } from './PlanDayView'
 import { ProgressTab } from './ProgressTab'
 import { RecipeBrowser } from './RecipeBrowser'
 import { ReportsScreen } from './ReportsScreen'
@@ -31,12 +36,13 @@ import '../styles/activity.css'
 import '../styles/progress.css'
 import '../styles/goals.css'
 import '../styles/reports.css'
+import '../styles/planner.css'
 
 // SuperTracker2 after setup: the Today, Look up, Recipes, Progress and My
 // plan tabs, plus the full screens (Add food, Edit food, Add activity,
-// quick vegetables, Add a goal, a goal's check-in and My reports) for the
-// day being viewed. A weigh-in reloads the plan; opening Progress reloads
-// the goals.
+// quick vegetables, Add a goal, a goal's check-in and My reports). Days
+// after today are plans: food screens then write to the plan (PLAN_TARGET)
+// instead of the log. Today shows the banner for today's plan.
 
 type Props = {
   profile: Profile
@@ -61,14 +67,25 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
   const [tab, setTab] = useState<Tab>('today')
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
   const [date, setDate] = useState(() => todayKey())
-  const day = useDay(date)
-  const activity = useActivityDay(date)
+  const today = todayKey()
+  const planning = date > today
+  const target = planning ? PLAN_TARGET : LOG_TARGET
+
+  const day = useDay(planning ? today : date)
+  const activity = useActivityDay(planning ? today : date)
+  const planDay = usePlanDay(planning ? date : null)
+  const todayPlan = usePlanDay(today)
   const weigh = useWeighIns()
   const goals = useGoals()
   const home = () => setScreen({ kind: 'home' })
-  const today = todayKey()
   const dayName = dayLabel(date, t.locale, { today: t.today, yesterday: t.yesterday }).toLowerCase()
   const reloadGoals = goals.reload
+
+  const totals = planning ? (planDay.day?.totals ?? null) : (day.day?.totals ?? null)
+  const reloadFood = () => {
+    if (planning) void planDay.reload()
+    else void day.reload()
+  }
 
   useEffect(() => {
     if (tab === 'progress') void reloadGoals()
@@ -83,7 +100,8 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
         date={date}
         dayName={dayName}
         initialMeal={screen.meal}
-        onAdded={() => void day.reload()}
+        target={target}
+        onAdded={reloadFood}
         onDone={home}
       />
     )
@@ -94,8 +112,9 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
       <EditEntry
         key={screen.entry.id}
         entry={screen.entry}
+        target={target}
         onSaved={() => {
-          void day.reload()
+          reloadFood()
           home()
         }}
         onCancel={home}
@@ -105,13 +124,7 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
 
   if (screen.kind === 'vegetables') {
     return (
-      <AddVegetables
-        date={date}
-        plan={plan}
-        totals={day.day?.totals ?? null}
-        onAdded={() => void day.reload()}
-        onDone={home}
-      />
+      <AddVegetables date={date} plan={plan} totals={totals} target={target} onAdded={reloadFood} onDone={home} />
     )
   }
 
@@ -138,13 +151,13 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
   if (screen.kind === 'goal') {
     const goal = goals.data?.active.find((x) => x.id === screen.id)
     if (goal) {
-      const target = goal.presetKey
+      const goalTarget = goal.presetKey
         ? (goals.data?.presets.find((p) => p.key === goal.presetKey)?.target ?? null)
         : null
       return (
         <GoalDetail
           goal={goal}
-          title={goalTitle(g, goal.presetKey, goal.customText, target)}
+          title={goalTitle(g, goal.presetKey, goal.customText, goalTarget)}
           today={today}
           onBack={home}
           onToggle={(d, done) => goals.setDay(goal.id, d, done)}
@@ -161,40 +174,74 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
     }
   }
 
+  const banner =
+    date === today && todayPlan.day ? (
+      <PlanBanner
+        day={todayPlan.day}
+        onLog={async (meal) => {
+          await todayPlan.log(meal)
+          await day.reload()
+        }}
+        onHide={todayPlan.hide}
+      />
+    ) : null
+
   return (
     <div className="st2-home">
       <TabBar value={tab} onChange={setTab} />
       {tab === 'today' ? (
-        <Today
-          date={date}
-          plan={plan}
-          day={day.day}
-          error={day.error}
-          activity={activity.day}
-          activityError={activity.error}
-          weighInDue={weighInDue}
-          onDateChange={setDate}
-          onRetry={() => void day.reload()}
-          onChanged={() => void day.reload()}
-          onAddFood={(meal) => setScreen({ kind: 'food', meal })}
-          onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
-          onRemove={(id) => void day.remove(id)}
-          onEdit={(entry) => setScreen({ kind: 'edit', entry })}
-          onActivityRetry={() => void activity.reload()}
-          onAddActivity={() => setScreen({ kind: 'activity' })}
-          onRemoveActivity={(id) => void activity.remove(id)}
-          onEditActivity={activity.edit}
-          onWeighIn={() => setTab('progress')}
-        />
+        planning ? (
+          <PlanDayView
+            date={date}
+            plan={plan}
+            day={planDay.day}
+            error={planDay.error}
+            onDateChange={setDate}
+            onRetry={() => void planDay.reload()}
+            onAddFood={(meal) => setScreen({ kind: 'food', meal })}
+            onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
+            onRemove={(id) => void planDay.remove(id)}
+            onEdit={(entry) => setScreen({ kind: 'edit', entry })}
+            onCopy={async (toDate) => {
+              const res = await copyPlan(date, toDate)
+              if (toDate === today) await todayPlan.reload()
+              return res.copied
+            }}
+          />
+        ) : (
+          <Today
+            date={date}
+            plan={plan}
+            day={day.day}
+            error={day.error}
+            activity={activity.day}
+            activityError={activity.error}
+            weighInDue={weighInDue}
+            planBanner={banner}
+            onDateChange={setDate}
+            onRetry={() => void day.reload()}
+            onChanged={() => void day.reload()}
+            onAddFood={(meal) => setScreen({ kind: 'food', meal })}
+            onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
+            onRemove={(id) => void day.remove(id)}
+            onEdit={(entry) => setScreen({ kind: 'edit', entry })}
+            onActivityRetry={() => void activity.reload()}
+            onAddActivity={() => setScreen({ kind: 'activity' })}
+            onRemoveActivity={(id) => void activity.remove(id)}
+            onEditActivity={activity.edit}
+            onWeighIn={() => setTab('progress')}
+          />
+        )
       ) : tab === 'lookup' ? (
-        <FoodLookup date={date} dayName={dayName} onAdded={() => void day.reload()} />
+        <FoodLookup date={date} dayName={dayName} target={target} onAdded={reloadFood} />
       ) : tab === 'recipes' ? (
         <RecipeBrowser
           date={date}
           dayName={dayName}
           plan={plan}
-          totals={day.day?.totals ?? null}
-          onAdded={() => void day.reload()}
+          totals={totals}
+          target={target}
+          onAdded={reloadFood}
         />
       ) : tab === 'progress' ? (
         <ProgressTab
