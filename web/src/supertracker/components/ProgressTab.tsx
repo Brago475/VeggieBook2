@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { Goals } from '../api/goalsApi'
 import type { Units } from '../api/superTrackerApi'
@@ -5,12 +6,15 @@ import type { WeighIns } from '../api/weighInApi'
 import { ST_PROGRESS } from '../strings/progress'
 import { ST_REPORTS } from '../strings/reports'
 import { ST_TRACKER } from '../strings/tracker'
+import { ST_WEIGHT } from '../strings/weightManager'
 import { GoalsSection } from './GoalsSection'
 import { WeighInCalendar } from './WeighInCalendar'
 import { WeighInCard } from './WeighInCard'
 import { WeighInHistory } from './WeighInHistory'
+import { WeightManagerScreen } from './WeightManagerScreen'
 
-// Progress tab: View reports, My goals, then the weekly weigh-in.
+// Progress tab: View reports, My goals, then the weekly weigh-in with a way
+// into My weight manager, which opens inside this tab.
 
 type Props = {
   today: string
@@ -48,6 +52,12 @@ export function ProgressTab({
   const p = useStrings(ST_PROGRESS)
   const r = useStrings(ST_REPORTS)
   const t = useStrings(ST_TRACKER)
+  const m = useStrings(ST_WEIGHT)
+  const [manager, setManager] = useState(false)
+
+  if (manager) {
+    return <WeightManagerScreen units={units} onBack={() => setManager(false)} />
+  }
 
   return (
     <div className="st2-progress">
@@ -90,6 +100,9 @@ export function ProgressTab({
           </>
         )}
 
+        <button type="button" className="st2-secondary st2-rep-open" onClick={() => setManager(true)}>
+          {m.open}
+        </button>
         <p className="st2-hint">{p.habitNote}</p>
       </section>
     </div>
