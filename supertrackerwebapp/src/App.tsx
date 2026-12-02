@@ -1,29 +1,81 @@
-// Temporary page that confirms the build and the shared VB2 styles work.
-// Replaced by the site shell in the next step.
+import { useEffect } from 'react'
+import { useAuth } from '@web/hooks/useAuth'
+import { AuthForm } from '@web/pages/AuthForm'
+import { CreateAccount } from '@web/pages/CreateAccount'
+import { ForgotPassword } from '@web/pages/ForgotPassword'
+import { SiteShell } from './components/SiteShell'
+import { usePath } from './hooks/usePath'
+import { ComingNext } from './pages/ComingNext'
+import { AUTH_PATHS, TAB_PATHS, authFromPath, tabFromPath } from './routes'
+import { SITE } from './strings/site'
+
+// SuperTracker2 website root. Accounts only: anyone not signed in sees the
+// shared VB2 sign-in pages. Signed-in pages sit inside SiteShell.
 
 export function App() {
+  const { auth, signIn, register, signOut } = useAuth()
+  const { path, navigate } = usePath()
+  const tab = tabFromPath(path)
+  const authPage = authFromPath(path)
+  const signedIn = auth.status === 'signedIn'
+
+  // Keep the address in step with who is signed in.
+  useEffect(() => {
+    if (auth.status === 'loading') return
+    if (signedIn && !tab) navigate(TAB_PATHS.today, true)
+    if (!signedIn && !authPage) navigate(AUTH_PATHS.signin, true)
+  }, [auth.status, signedIn, tab, authPage, navigate])
+
+  if (auth.status === 'loading') return <p className="site-loading">{SITE.loading}</p>
+
+  if (auth.status !== 'signedIn') {
+    if (authPage === 'register') {
+      return (
+        <CreateAccount
+          guestBookCount={0}
+          onSubmit={register}
+          onSignIn={() => navigate(AUTH_PATHS.signin, true)}
+          onBack={() => navigate(AUTH_PATHS.signin)}
+        />
+      )
+    }
+    if (authPage === 'forgot') {
+      return (
+        <ForgotPassword
+          onBack={() => navigate(AUTH_PATHS.signin)}
+          onSignIn={() => navigate(AUTH_PATHS.signin, true)}
+        />
+      )
+    }
+    return (
+      <AuthForm
+        guestBookCount={0}
+        onSubmit={signIn}
+        onForgotPassword={() => navigate(AUTH_PATHS.forgot)}
+        onCreateAccount={() => navigate(AUTH_PATHS.register, true)}
+      />
+    )
+  }
+
+  const current = tab ?? 'today'
+
+  async function handleSignOut() {
+    try {
+      await signOut()
+    } finally {
+      navigate(AUTH_PATHS.signin, true)
+    }
+  }
+
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--page)',
-      }}
+    <SiteShell
+      name={auth.displayName ?? auth.email}
+      tab={current}
+      onTab={(next) => navigate(TAB_PATHS[next])}
+      onAdd={() => navigate(TAB_PATHS.today)}
+      onSignOut={handleSignOut}
     >
-      <div
-        style={{
-          padding: 'var(--sp-6)',
-          background: 'var(--surface)',
-          border: '1px solid var(--line)',
-          borderRadius: 16,
-          textAlign: 'center',
-        }}
-      >
-        <h1 style={{ margin: 0, color: 'var(--green-action)' }}>SuperTracker2</h1>
-        <p style={{ margin: 'var(--sp-2) 0 0', color: 'var(--text-muted)' }}>Website setup is working.</p>
-      </div>
-    </main>
+      <ComingNext tab={current} />
+    </SiteShell>
   )
 }

@@ -1,0 +1,26 @@
+// Website frame text. Screens shared with VB2 keep their own strings.
+
+export const SITE = {
+  appName: 'SuperTracker2',
+  byLine: 'by VeggieBook2',
+  sections: 'SuperTracker2 sections',
+  tabs: 'SuperTracker2 tabs',
+  groupTrack: 'Track',
+  groupProgress: 'Progress',
+  groupPlan: 'Plan',
+  today: 'Today',
+  lookup: 'Look up',
+  recipes: 'Recipes',
+  progress: 'Progress',
+  reports: 'Reports',
+  plan: 'My plan',
+  openVb2: 'Back to VeggieBook2',
+  signedIn: 'Signed in',
+  signOut: 'Sign out',
+  openMenu: 'Open menu',
+  collapse: 'Collapse sidebar',
+  expand: 'Open sidebar',
+  addFood: 'Add food',
+  loading: 'Loading...',
+  comingText: 'This section is being connected to the website.',
+}

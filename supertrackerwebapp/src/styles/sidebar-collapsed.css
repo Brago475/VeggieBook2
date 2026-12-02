@@ -1,0 +1,270 @@
+/* Open and collapsed sidebar, wide screens only.
+   Every part that changes stays in the layout and animates, so the sidebar
+   glides into the floating card instead of switching. Collapsed sizes
+   follow the admin site's closed sidebar; colors are VB2. */
+
+@media (min-width: 901px) {
+  /* ---- Moving parts, open state ---- */
+
+  .site-sidebar {
+    overflow-x: hidden;
+    transition:
+      width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      margin 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      padding 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      top 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      gap 0.25s ease,
+      border-radius 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  /* Icons and the logo keep their size while labels fade beside them. */
+  .site-sidebar svg,
+  .site-brand-mark,
+  .site-avatar {
+    flex-shrink: 0;
+  }
+
+  .site-brand {
+    overflow: hidden;
+    transition: padding 0.25s ease;
+  }
+
+  .site-brand-mark {
+    transition:
+      width 0.25s ease,
+      height 0.25s ease;
+  }
+
+  .site-brand-text,
+  .site-nav-text,
+  .site-account-text,
+  .site-account-arrow {
+    white-space: nowrap;
+    transition: opacity 0.18s ease;
+  }
+
+  .site-nav,
+  .site-nav-group {
+    transition: gap 0.25s ease;
+  }
+
+  .site-nav-label {
+    max-height: 32px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      opacity 0.18s ease,
+      max-height 0.25s ease,
+      padding 0.25s ease;
+  }
+
+  .site-nav-dots {
+    display: flex;
+    gap: 4px;
+    height: 0;
+    margin: 0;
+    padding-left: 13px;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      height 0.25s ease,
+      margin 0.25s ease,
+      opacity 0.18s ease;
+  }
+
+  .site-nav-dots span {
+    flex: none;
+    width: 4px;
+    height: 4px;
+    background: var(--text-muted);
+    border-radius: var(--r-pill);
+    opacity: 0.35;
+  }
+
+  .site-nav-item {
+    min-height: 0;
+    overflow: hidden;
+    transition:
+      padding 0.25s ease,
+      min-height 0.25s ease,
+      border-radius 0.25s ease,
+      background-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .site-vb2-link {
+    max-height: 44px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      opacity 0.18s ease,
+      max-height 0.25s ease,
+      padding 0.25s ease;
+  }
+
+  .site-account-chip {
+    transition:
+      padding 0.25s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .site-avatar {
+    border: 2px solid transparent;
+    transition:
+      width 0.25s ease,
+      height 0.25s ease,
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .site-body {
+    transition: padding-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ---- Collapsed: the floating card ---- */
+
+  .site.is-collapsed .site-sidebar {
+    top: 12px;
+    width: 72px;
+    height: calc(100vh - 24px);
+    margin: 12px 0 12px 12px;
+    padding: 16px 13px 14px;
+    gap: 0;
+    scrollbar-width: none;
+    background: var(--surface);
+    border-right-color: transparent;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(0, 31, 4, 0.06), 0 8px 24px rgba(0, 31, 4, 0.06);
+  }
+
+  .site.is-collapsed .site-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site.is-collapsed .site-brand {
+    padding: 0 0 var(--sp-5) 3px;
+  }
+
+  .site.is-collapsed .site-brand-mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .site.is-collapsed .site-brand-text,
+  .site.is-collapsed .site-nav-text,
+  .site.is-collapsed .site-account-text,
+  .site.is-collapsed .site-account-arrow {
+    opacity: 0;
+  }
+
+  .site.is-collapsed .site-nav {
+    gap: 0;
+  }
+
+  .site.is-collapsed .site-nav-group {
+    gap: 6px;
+  }
+
+  .site.is-collapsed .site-nav-label {
+    max-height: 0;
+    padding: 0;
+    opacity: 0;
+  }
+
+  /* Three small dots between groups. */
+  .site.is-collapsed .site-nav-group + .site-nav-group .site-nav-dots {
+    height: 4px;
+    margin: 10px 0;
+    opacity: 1;
+  }
+
+  .site.is-collapsed .site-nav-item {
+    min-height: 46px;
+    padding: 0 13px;
+    border-radius: 14px;
+  }
+
+  .site.is-collapsed .site-nav-item.is-active {
+    color: #ffffff;
+    background: var(--green-action);
+    box-shadow: 0 4px 10px rgba(21, 112, 24, 0.3);
+  }
+
+  .site.is-collapsed .site-nav-item.is-active:hover {
+    background: var(--green-deep);
+  }
+
+  .site.is-collapsed .site-vb2-link {
+    max-height: 0;
+    padding: 0 12px;
+    opacity: 0;
+  }
+
+  .site.is-collapsed .site-foot {
+    gap: var(--sp-3);
+    padding-top: var(--sp-4);
+  }
+
+  .site.is-collapsed .site-toggle {
+    width: 40px;
+    height: 40px;
+    margin-left: 3px;
+  }
+
+  .site.is-collapsed .site-account-chip {
+    padding: 0 1px;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .site.is-collapsed .site-avatar {
+    width: 44px;
+    height: 44px;
+    color: var(--green-action);
+    background: var(--green-tint);
+    border-color: var(--green-action);
+  }
+
+  /* Placed beside the card (12px gap + 72px card + 12px gap) so it is
+     never cut off by the card. */
+  .site.is-collapsed .site-account-menu {
+    position: fixed;
+    right: auto;
+    bottom: 16px;
+    left: 96px;
+    width: 180px;
+  }
+
+  /* A little room between the floating card and the page. */
+  .site.is-collapsed .site-body {
+    padding-left: 12px;
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .site-sidebar,
+  .site-brand,
+  .site-brand-mark,
+  .site-brand-text,
+  .site-nav,
+  .site-nav-group,
+  .site-nav-label,
+  .site-nav-dots,
+  .site-nav-text,
+  .site-nav-item,
+  .site-vb2-link,
+  .site-account-chip,
+  .site-account-text,
+  .site-account-arrow,
+  .site-avatar,
+  .site-body {
+    transition: none;
+  }
+}

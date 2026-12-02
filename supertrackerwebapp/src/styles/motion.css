@@ -1,0 +1,152 @@
+/* Switch between the website and phone layouts (classes set by
+   hooks/useLayoutSwitch.ts).
+   To phone: the sidebar slides out, the page settles into the freed
+   space, then the bottom bar slides up and the menu button pops in.
+   To website: the bottom bar drops, the page moves over, then the sidebar
+   slides back in. --site-side-w is the room the sidebar takes. */
+
+.site {
+  --site-side-w: 248px;
+}
+
+.site.is-collapsed {
+  --site-side-w: 96px;
+}
+
+.site-title {
+  transition: font-size 0.3s ease;
+}
+
+/* ---- To phone ---- */
+
+.site.to-phone .site-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  height: 100vh;
+  animation: site-side-out 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.site.to-phone.is-collapsed .site-sidebar {
+  display: none;
+}
+
+.site.to-phone .site-body {
+  animation: site-body-from-side 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.06s both;
+}
+
+.site.to-phone .site-bottombar {
+  animation: site-bar-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+}
+
+.site.to-phone .site-mini {
+  animation: site-pop-in 0.24s ease 0.34s both;
+}
+
+/* ---- To website ---- */
+
+.site.to-web .site-bottombar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  animation: site-bar-down 0.22s ease forwards;
+}
+
+.site.to-web .site-body {
+  animation: site-body-to-side 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.12s both;
+}
+
+.site.to-web .site-sidebar {
+  animation: site-side-in 0.26s cubic-bezier(0.4, 0, 0.2, 1) 0.26s both;
+}
+
+/* ---- Keyframes ---- */
+
+@keyframes site-side-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes site-side-in {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes site-body-from-side {
+  from {
+    margin-left: var(--site-side-w);
+  }
+  to {
+    margin-left: 0;
+  }
+}
+
+@keyframes site-body-to-side {
+  from {
+    margin-left: calc(var(--site-side-w) * -1);
+  }
+  to {
+    margin-left: 0;
+  }
+}
+
+@keyframes site-bar-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes site-bar-down {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes site-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-title {
+    transition: none;
+  }
+}
