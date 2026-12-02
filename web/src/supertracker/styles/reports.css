@@ -1,0 +1,103 @@
+/* SuperTracker2 My Reports and its button on the Progress tab. Uses only
+   the VeggieBook tokens. */
+
+.st2-rep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.st2-rep-back,
+.st2-rep-open {
+  align-self: flex-start;
+}
+
+.st2-rep-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.st2-rep-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+.st2-rep-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+/* --- calories by day -------------------------------------------------- */
+
+.st2-rep-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+
+.st2-rep-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  background: var(--green-light);
+  border-radius: 3px 3px 0 0;
+}
+
+.st2-rep-bar.is-empty {
+  height: 3px;
+  background: var(--line);
+}
+
+.st2-rep-goal {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--green-deep);
+  pointer-events: none;
+}
+
+.st2-rep-days {
+  display: flex;
+  gap: 3px;
+  font-size: var(--font-label);
+  color: var(--text-muted);
+}
+
+.st2-rep-days span {
+  flex: 1 1 0;
+  text-align: center;
+}
+
+.st2-rep-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-label);
+  color: var(--text-muted);
+}
+
+/* --- weight line ------------------------------------------------------ */
+
+.st2-rep-line {
+  display: block;
+  width: 100%;
+  height: 90px;
+}
+
+.st2-rep-line polyline {
+  fill: none;
+  stroke: var(--green-action);
+  stroke-width: 2;
+}
+
+.st2-rep-line circle {
+  fill: var(--green-deep);
+}

@@ -3,16 +3,18 @@ import type { Goals } from '../api/goalsApi'
 import type { Units } from '../api/superTrackerApi'
 import type { WeighIns } from '../api/weighInApi'
 import { ST_PROGRESS } from '../strings/progress'
+import { ST_REPORTS } from '../strings/reports'
 import { ST_TRACKER } from '../strings/tracker'
 import { GoalsSection } from './GoalsSection'
 import { WeighInCalendar } from './WeighInCalendar'
 import { WeighInCard } from './WeighInCard'
 import { WeighInHistory } from './WeighInHistory'
 
-// Progress tab: My goals, then the weekly weigh-in.
+// Progress tab: View reports, My goals, then the weekly weigh-in.
 
 type Props = {
   today: string
+  onOpenReports: () => void
   goals: Goals | null
   goalsError: string | null
   onRetryGoals: () => void
@@ -29,6 +31,7 @@ type Props = {
 
 export function ProgressTab({
   today,
+  onOpenReports,
   goals,
   goalsError,
   onRetryGoals,
@@ -43,10 +46,15 @@ export function ProgressTab({
   onRemove,
 }: Props) {
   const p = useStrings(ST_PROGRESS)
+  const r = useStrings(ST_REPORTS)
   const t = useStrings(ST_TRACKER)
 
   return (
     <div className="st2-progress">
+      <button type="button" className="st2-secondary st2-rep-open" onClick={onOpenReports}>
+        {r.open}
+      </button>
+
       <GoalsSection
         goals={goals}
         error={goalsError}

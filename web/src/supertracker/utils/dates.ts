@@ -31,6 +31,11 @@ export function shortDate(key: string, locale: string): string {
   return toDate(key).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
 }
 
+// "M", "T", "W"
+export function weekdayLetter(key: string, locale: string): string {
+  return toDate(key).toLocaleDateString(locale, { weekday: 'narrow' })
+}
+
 // "Today", "Yesterday", or the weekday and date.
 export function dayLabel(key: string, locale: string, words: { today: string; yesterday: string }): string {
   const today = todayKey()

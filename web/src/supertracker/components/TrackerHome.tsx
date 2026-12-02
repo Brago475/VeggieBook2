@@ -20,6 +20,7 @@ import { GoalDetail } from './GoalDetail'
 import { MyPlan } from './MyPlan'
 import { ProgressTab } from './ProgressTab'
 import { RecipeBrowser } from './RecipeBrowser'
+import { ReportsScreen } from './ReportsScreen'
 import { TabBar, type Tab } from './TabBar'
 import { Today } from './Today'
 import '../styles/today.css'
@@ -29,11 +30,13 @@ import '../styles/lookup.css'
 import '../styles/activity.css'
 import '../styles/progress.css'
 import '../styles/goals.css'
+import '../styles/reports.css'
 
 // SuperTracker2 after setup: the Today, Look up, Recipes, Progress and My
 // plan tabs, plus the full screens (Add food, Edit food, Add activity,
-// quick vegetables, Add a goal and a goal's check-in) for the day being
-// viewed. A weigh-in reloads the plan; opening Progress reloads the goals.
+// quick vegetables, Add a goal, a goal's check-in and My reports) for the
+// day being viewed. A weigh-in reloads the plan; opening Progress reloads
+// the goals.
 
 type Props = {
   profile: Profile
@@ -50,6 +53,7 @@ type Screen =
   | { kind: 'activity' }
   | { kind: 'addGoal' }
   | { kind: 'goal'; id: number }
+  | { kind: 'reports' }
 
 export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
   const t = useStrings(ST_TRACKER)
@@ -123,6 +127,10 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
     )
   }
 
+  if (screen.kind === 'reports') {
+    return <ReportsScreen units={profile.units} onBack={home} />
+  }
+
   if (screen.kind === 'addGoal' && goals.data) {
     return <AddGoal goals={goals.data} onAdd={goals.add} onDone={home} />
   }
@@ -191,6 +199,7 @@ export function TrackerHome({ profile, plan, onEdit, onWeightChanged }: Props) {
       ) : tab === 'progress' ? (
         <ProgressTab
           today={today}
+          onOpenReports={() => setScreen({ kind: 'reports' })}
           goals={goals.data}
           goalsError={goals.error}
           onRetryGoals={() => void goals.reload()}
