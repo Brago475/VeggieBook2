@@ -154,10 +154,15 @@ public class SuperTrackerController(SuperTrackerContext db, AccountsContext acco
             healthyFats = Range(plan.Servings.HealthyFats)
         },
         proteinGrams = new { min = plan.ProteinGramsMin, max = plan.ProteinGramsMax },
+        carbsGrams = new { min = plan.CarbsGramsMin, max = plan.CarbsGramsMax },
+        fatGrams = new { min = plan.FatGramsMin, max = plan.FatGramsMax },
+        fiberG = plan.FiberGrams,
+        potassiumMg = plan.PotassiumMg,
         limits = new
         {
             sodiumMg = CaloriePlan.SodiumMgMax,
-            saturatedFatG = plan.SaturatedFatGramsMax
+            saturatedFatG = plan.SaturatedFatGramsMax,
+            addedSugarG = plan.AddedSugarGramsMax
         },
         activityMinutesPerWeek = CaloriePlan.ActivityMinutesPerWeek
     };

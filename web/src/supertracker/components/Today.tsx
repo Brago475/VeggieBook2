@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { ActivityDay } from '../api/activityApi'
 import { saveComboFromMeal } from '../api/combosApi'
-import { copyMeal, MEALS, type Day, type DayEntry, type DayTotals, type Meal } from '../api/foodLogApi'
+import { copyMeal, MEALS, NO_AMOUNTS, type Day, type DayEntry, type Meal } from '../api/foodLogApi'
 import type { Plan } from '../api/superTrackerApi'
 import { ST_TRACKER } from '../strings/tracker'
 import { addDays } from '../utils/dates'
@@ -41,22 +41,6 @@ type Props = {
   onRemoveActivity: (id: number) => void
   onEditActivity: (id: number, minutes: number) => Promise<void>
   onWeighIn: () => void
-}
-
-const EMPTY: DayTotals = {
-  kcal: 0,
-  vegetables: 0,
-  fruits: 0,
-  dairy: 0,
-  wholeGrains: 0,
-  healthyFats: 0,
-  proteinG: 0,
-  sodiumMg: 0,
-  satFatG: 0,
-  addedSugarG: 0,
-  fiberG: 0,
-  potassiumMg: 0,
-  vitaminCMg: 0,
 }
 
 export function Today({
@@ -99,7 +83,7 @@ export function Today({
     }
   }
 
-  const totals = day?.totals ?? EMPTY
+  const totals = day?.totals ?? NO_AMOUNTS
   const entries = day?.entries ?? []
   const left = plan.calories - totals.kcal
   const calPct = plan.calories > 0 ? Math.min(100, Math.round((totals.kcal / plan.calories) * 100)) : 0

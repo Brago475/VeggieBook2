@@ -112,7 +112,10 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.AddedSugarG).HasColumnName("added_sugar_g");
             e.Property(x => x.Kcal).HasColumnName("kcal");
             e.Property(x => x.ProteinG).HasColumnName("protein_g");
+            e.Property(x => x.FatG).HasColumnName("fat_g");
             e.Property(x => x.SatFatG).HasColumnName("sat_fat_g");
+            e.Property(x => x.CarbsG).HasColumnName("carbs_g");
+            e.Property(x => x.SugarsG).HasColumnName("sugars_g");
             e.Property(x => x.FiberG).HasColumnName("fiber_g");
             e.Property(x => x.SodiumMg).HasColumnName("sodium_mg");
             e.Property(x => x.PotassiumMg).HasColumnName("potassium_mg");

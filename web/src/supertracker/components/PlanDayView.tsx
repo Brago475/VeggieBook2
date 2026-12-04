@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useStrings } from '../../i18n/useStrings'
-import { MEALS, type DayEntry, type DayTotals, type Meal } from '../api/foodLogApi'
+import { MEALS, NO_AMOUNTS, type DayEntry, type Meal } from '../api/foodLogApi'
 import { PLAN_DAYS, type PlanDay } from '../api/planApi'
 import type { Plan } from '../api/superTrackerApi'
 import { ST_PLANNER } from '../strings/planner'
@@ -28,22 +28,6 @@ type Props = {
   onCopy: (toDate: string) => Promise<number>
 }
 
-const ZERO: DayTotals = {
-  kcal: 0,
-  vegetables: 0,
-  fruits: 0,
-  dairy: 0,
-  wholeGrains: 0,
-  healthyFats: 0,
-  proteinG: 0,
-  sodiumMg: 0,
-  satFatG: 0,
-  addedSugarG: 0,
-  fiberG: 0,
-  potassiumMg: 0,
-  vitaminCMg: 0,
-}
-
 export function PlanDayView({
   date,
   plan,
@@ -63,7 +47,7 @@ export function PlanDayView({
   const [copying, setCopying] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const totals = day?.totals ?? ZERO
+  const totals = day?.totals ?? NO_AMOUNTS
   const entries = day?.entries ?? []
   const left = plan.calories - totals.kcal
   const pct = plan.calories > 0 ? Math.min(100, Math.round((totals.kcal / plan.calories) * 100)) : 0

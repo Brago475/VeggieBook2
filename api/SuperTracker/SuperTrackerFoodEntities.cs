@@ -39,7 +39,10 @@ public sealed class St2FoodValue
     public decimal AddedSugarG { get; set; }
     public decimal Kcal { get; set; }
     public decimal ProteinG { get; set; }
+    public decimal FatG { get; set; }
     public decimal SatFatG { get; set; }
+    public decimal CarbsG { get; set; }
+    public decimal SugarsG { get; set; }
     public decimal FiberG { get; set; }
     public decimal SodiumMg { get; set; }
     public decimal PotassiumMg { get; set; }

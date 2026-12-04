@@ -10,6 +10,7 @@ export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
 // Amounts for one food or a whole day. Vegetables, fruits and dairy are
 // cups; whole grains ounce equivalents; healthy fats teaspoons of oil.
+// Custom foods count fat, carbs and sugars as zero.
 export type Amounts = {
   kcal: number
   vegetables: number
@@ -24,6 +25,29 @@ export type Amounts = {
   fiberG: number
   potassiumMg: number
   vitaminCMg: number
+  fatG: number
+  carbsG: number
+  sugarsG: number
+}
+
+// A day with nothing logged.
+export const NO_AMOUNTS: Amounts = {
+  kcal: 0,
+  vegetables: 0,
+  fruits: 0,
+  dairy: 0,
+  wholeGrains: 0,
+  healthyFats: 0,
+  proteinG: 0,
+  sodiumMg: 0,
+  satFatG: 0,
+  addedSugarG: 0,
+  fiberG: 0,
+  potassiumMg: 0,
+  vitaminCMg: 0,
+  fatG: 0,
+  carbsG: 0,
+  sugarsG: 0,
 }
 
 export type PerAmount = {

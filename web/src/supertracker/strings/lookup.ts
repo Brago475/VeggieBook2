@@ -29,6 +29,9 @@ const en = {
     addedSugarG: 'Added sugars',
     potassiumMg: 'Potassium',
     vitaminCMg: 'Vitamin C',
+    fatG: 'Total fat',
+    carbsG: 'Total carbohydrate',
+    sugarsG: 'Total sugars',
   },
 
   editTitle: 'Edit food',

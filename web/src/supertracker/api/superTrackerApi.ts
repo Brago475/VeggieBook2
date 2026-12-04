@@ -24,6 +24,8 @@ export type Range = { min: number; max: number }
 
 export type FoodGroup = 'vegetables' | 'fruits' | 'dairy' | 'wholeGrains' | 'protein' | 'healthyFats'
 
+// Carbs and fat are 45-65% and 20-35% of calories; fiber is 14 g per 1,000
+// calories; potassium is the Adequate Intake. See api/SuperTracker/CaloriePlan.cs.
 export type Plan = {
   estimatedCalories: number
   calories: number
@@ -31,7 +33,11 @@ export type Plan = {
   fromGoal: boolean
   servings: Record<FoodGroup, Range>
   proteinGrams: Range
-  limits: { sodiumMg: number; saturatedFatG: number }
+  carbsGrams: Range
+  fatGrams: Range
+  fiberG: number
+  potassiumMg: number
+  limits: { sodiumMg: number; saturatedFatG: number; addedSugarG: number }
   activityMinutesPerWeek: number
 }
 

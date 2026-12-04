@@ -26,5 +26,8 @@ export function scale(per100: Amounts, grams: number): Amounts {
     fiberG: per100.fiberG * k,
     potassiumMg: per100.potassiumMg * k,
     vitaminCMg: per100.vitaminCMg * k,
+    fatG: per100.fatG * k,
+    carbsG: per100.carbsG * k,
+    sugarsG: per100.sugarsG * k,
   }
 }

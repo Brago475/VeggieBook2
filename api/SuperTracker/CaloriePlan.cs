@@ -4,6 +4,11 @@ namespace VeggieBook.Api.SuperTracker;
 // SuperTracker procedure Profile_Plan_Values_Calorie_Plan_Calculate_ID and
 // its Physical_Activity_Coefficients table (April 2018 source). Food group
 // servings and protein grams follow the Dietary Guidelines, 2025-2030.
+// Carbohydrate (45-65%) and fat (20-35%) use the National Academies
+// Acceptable Macronutrient Distribution Ranges for adults. Fiber is 14 g per
+// 1,000 calories. Saturated fat and added sugars are each under 10% of
+// calories (Dietary Guidelines, 2025-2030). Potassium is the 2019 National
+// Academies Adequate Intake (NIH Office of Dietary Supplements).
 
 public sealed record PlanResult(
     int EstimatedCalories,
@@ -12,7 +17,14 @@ public sealed record PlanResult(
     ServingsRow Servings,
     int ProteinGramsMin,
     int ProteinGramsMax,
-    int SaturatedFatGramsMax);
+    int SaturatedFatGramsMax,
+    int CarbsGramsMin,
+    int CarbsGramsMax,
+    int FatGramsMin,
+    int FatGramsMax,
+    int FiberGrams,
+    int AddedSugarGramsMax,
+    int PotassiumMg);
 
 public static class CaloriePlan
 {
@@ -37,7 +49,26 @@ public static class CaloriePlan
             Servings: DailyServings.ForCalories(calories),
             ProteinGramsMin: (int)Math.Round(p.WeightKg * 1.2m),
             ProteinGramsMax: (int)Math.Round(p.WeightKg * 1.6m),
-            SaturatedFatGramsMax: (int)Math.Floor(calories * 0.10m / 9m));
+            SaturatedFatGramsMax: (int)Math.Floor(calories * 0.10m / 9m),
+            CarbsGramsMin: Grams(calories, 0.45m, 4m),
+            CarbsGramsMax: Grams(calories, 0.65m, 4m),
+            FatGramsMin: Grams(calories, 0.20m, 9m),
+            FatGramsMax: Grams(calories, 0.35m, 9m),
+            FiberGrams: Grams(calories, 0.014m, 1m),
+            AddedSugarGramsMax: (int)Math.Floor(calories * 0.10m / 4m),
+            PotassiumMg: Potassium(p));
+    }
+
+    // Grams for a share of calories: calories x share / calories per gram.
+    private static int Grams(int calories, decimal share, decimal kcalPerGram) =>
+        (int)Math.Round(calories * share / kcalPerGram, MidpointRounding.AwayFromZero);
+
+    // Adequate Intake: adults 19 and older, then ages 14 to 18.
+    private static int Potassium(St2Profile p)
+    {
+        var female = p.Sex == "female";
+        if (p.Age >= 19) return female ? 2600 : 3400;
+        return female ? 2300 : 3000;
     }
 
     // Estimated energy requirement. Height is in meters in the formula.
