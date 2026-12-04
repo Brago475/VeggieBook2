@@ -134,5 +134,5 @@ public static class ReportBuilder
         new(
             t.Kcal / n, t.Vegetables / n, t.Fruits / n, t.Dairy / n, t.WholeGrains / n, t.HealthyFats / n,
             t.ProteinG / n, t.SodiumMg / n, t.SatFatG / n, t.AddedSugarG / n, t.FiberG / n,
-            t.PotassiumMg / n, t.VitaminCMg / n);
+            t.PotassiumMg / n, t.VitaminCMg / n, t.FatG / n, t.CarbsG / n, t.SugarsG / n);
 }
