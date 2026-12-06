@@ -12,7 +12,8 @@ import './styles/screens.css'
 
 // SuperTracker2 website root. Accounts only: anyone not signed in sees the
 // shared VB2 sign-in pages. Signed-in pages show the shared SuperTracker2
-// screens inside SiteShell; the address picks the section.
+// screens inside SiteShell; the address picks the section. The + button
+// opens Look up, the same as in the app.
 
 export function App() {
   const { auth, signIn, register, signOut } = useAuth()
@@ -75,7 +76,7 @@ export function App() {
       name={auth.displayName ?? auth.email}
       tab={current}
       onTab={go}
-      onAdd={() => go('today')}
+      onAdd={() => go('lookup')}
       onSignOut={handleSignOut}
     >
       <SuperTrackerWelcome tab={current} onTabChange={go} hideTabBar site />

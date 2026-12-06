@@ -117,7 +117,9 @@ import './styles/responsive.css'
 // BookPlaylist.tsx). Books are never changed by them.
 //
 // SuperTracker2 lives in web/src/supertracker and is opened from the home
-// Menu. It is separate from VeggieBook and is not research tracked.
+// Menu. It is separate from VeggieBook and is not research tracked. It runs
+// in its own frame (menu top bar and bottom bar), so the masthead is hidden
+// there; its menu holds the way back to VeggieBook.
 //
 // The green bar's Back steps up one level: from a setting to Profile and
 // settings, from an open item to its list, and from a list to home.
@@ -422,6 +424,9 @@ export default function App() {
   // would cut off at the top.
   const onAuthScreen = showWelcome || authPage || passwordPage
 
+  // SuperTracker2 shows its own frame instead of the green bar.
+  const showMasthead = !onAuthScreen && current !== 'superTracker'
+
   // The SecretsBook logo while making, reading, or just having saved a
   // Secrets Book, as in the original app; the VeggieBook logo everywhere
   // else.
@@ -546,7 +551,7 @@ export default function App() {
         <div className="app">
           {/* The leaf ornament shows on the account screen only; the library
               and reading screens keep a plain bar so the photos lead. */}
-          {!onAuthScreen && (
+          {showMasthead && (
             <Masthead
               brand={mastheadBrand}
               onBack={backAction()}
@@ -735,7 +740,7 @@ export default function App() {
               />
             )}
 
-            {current === 'superTracker' && hasSession && <SuperTrackerWelcome />}
+            {current === 'superTracker' && hasSession && <SuperTrackerWelcome onExit={goHome} />}
 
             {/* Open to everyone: a visitor, a guest, or an account. */}
             {current === 'about' && <About />}

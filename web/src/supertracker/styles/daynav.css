@@ -1,0 +1,19 @@
+/* Compact day bar on Today (DA): the day and date on one centered line
+   between the arrows. Other screens keep the full day bar. */
+
+.st2h-today > .st2-daynav .st2-daynav-text {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+}
+
+.st2h-today > .st2-daynav .st2-daynav-text > * {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+.st2h-today > .st2-daynav h1.st2-title {
+  font-size: var(--font-row);
+  text-align: center;
+}

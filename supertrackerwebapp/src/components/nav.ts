@@ -2,8 +2,8 @@ import type { SiteTab } from '../routes'
 import { SITE } from '../strings/site'
 import type { IconName } from './NavIcons'
 
-// Website sections. The sidebar shows every group; on narrow screens the
-// bottom bar holds BAR_TABS and the mini menu holds MENU_TABS.
+// Website sidebar sections. The narrow-screen bottom bar and mini menu are
+// shared with the app (web/src/supertracker/shell).
 
 export type NavItem = {
   id: SiteTab
@@ -43,9 +43,6 @@ export const navGroups: NavGroup[] = [
 ]
 
 export const navItems: NavItem[] = navGroups.flatMap((g) => g.items)
-
-export const BAR_TABS: SiteTab[] = ['today', 'lookup', 'progress', 'plan']
-export const MENU_TABS: SiteTab[] = ['recipes', 'reports']
 
 export function navItem(id: SiteTab): NavItem {
   return navItems.find((i) => i.id === id) ?? navItems[0]

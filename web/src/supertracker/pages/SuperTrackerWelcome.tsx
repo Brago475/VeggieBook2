@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import { AccountRequired } from '../components/AccountRequired'
+import { AppShell } from '../components/AppShell'
 import { SetupForm } from '../components/SetupForm'
 import { TrackerHome, type TrackerTab } from '../components/TrackerHome'
 import { WelcomeScreen } from '../components/WelcomeScreen'
@@ -9,8 +10,10 @@ import { useSuperTracker } from '../hooks/useSuperTracker'
 import { ST_SETUP } from '../strings/setup'
 import '../styles/supertracker.css'
 
-// SuperTracker2 entry, opened from the VeggieBook menu. Guests see the
-// account screen; accounts see Welcome, then Setup, then the tracker.
+// SuperTracker2 entry. Guests see the account screen; accounts see
+// Welcome, then Setup, then the tracker.
+// In the VeggieBook2 app (onExit given) it runs in its own frame
+// (AppShell): mini menu top bar and bottom bar, no VeggieBook masthead.
 // The website (supertrackerwebapp) passes the tab in, hides the tab bar,
 // and uses the full page width (site).
 
@@ -19,12 +22,20 @@ type Props = {
   onTabChange?: (tab: TrackerTab) => void
   hideTabBar?: boolean
   site?: boolean
+  onExit?: () => void
 }
 
-export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site = false }: Props) {
+export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site = false, onExit }: Props) {
   const t = useStrings(ST_SETUP)
   const { state, reload, save, refresh } = useSuperTracker()
   const [editing, setEditing] = useState(false)
+  const [appTab, setAppTab] = useState<TrackerTab>('today')
+  const inApp = !site && onExit !== undefined
+
+  function tracking(): boolean {
+    if (state.status === 'loading' || state.status === 'guest' || state.status === 'error') return false
+    return !editing && state.me.profile !== null && state.me.plan !== null
+  }
 
   function body() {
     if (state.status === 'loading') return <p className="st2-soon">{t.loading}</p>
@@ -60,14 +71,27 @@ export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site
           plan={plan}
           onEdit={() => setEditing(true)}
           onWeightChanged={refresh}
-          tab={tab}
-          onTabChange={onTabChange}
-          hideTabBar={hideTabBar}
+          tab={inApp ? appTab : tab}
+          onTabChange={inApp ? setAppTab : onTabChange}
+          hideTabBar={inApp || hideTabBar}
         />
       )
     }
     return <WelcomeScreen onStart={() => !LOCKED && setEditing(true)} />
   }
 
-  return <div className={site ? 'st2 is-site' : 'st2'}>{body()}</div>
+  const content = <div className={site ? 'st2 is-site' : 'st2'}>{body()}</div>
+
+  if (!inApp || !onExit) return content
+
+  return (
+    <AppShell
+      tab={tracking() ? appTab : null}
+      onTab={setAppTab}
+      onAdd={() => setAppTab('lookup')}
+      onExit={onExit}
+    >
+      {content}
+    </AppShell>
+  )
 }

@@ -1,0 +1,204 @@
+/* SuperTracker2 Today so far label (EA). Base layout from styles/nutrition.css;
+   this sets the floating card, header, so far / left switch and stages. */
+
+.dialog-overlay.nu-overlay.st2h-label-overlay {
+  align-items: center;
+  padding: 12px;
+}
+
+.dialog.nu-sheet.st2h-label {
+  max-width: 440px;
+  max-height: calc(100dvh - 120px);
+  border-radius: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.st2h-label .nu-head {
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+}
+
+.st2h-label-icon {
+  display: flex;
+  flex: 0 0 56px;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  color: var(--green-action);
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.st2h-label-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.st2h-label .nu-title {
+  font-size: 24px;
+}
+
+.st2h-label .nu-sub {
+  font-size: 16px;
+}
+
+.st2h-label .nu-close {
+  width: 52px;
+  height: 52px;
+}
+
+.st2h-label .nu-source {
+  padding: 11px 16px;
+  font-size: 15px;
+}
+
+.st2h-label .nu-source strong {
+  color: var(--green-action);
+}
+
+/* --- so far / left ---------------------------------------------------- */
+
+.st2h-label-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+
+.st2h-label-kicker {
+  display: block;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st2h-label-what {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2h-flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-top: 10px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--surface);
+  border: 1.5px solid var(--green-light);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.st2h-flip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.st2h-flip:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.st2h-label-big {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.st2h-label-big strong {
+  display: block;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--green-action);
+}
+
+.st2h-label-big.is-over strong {
+  color: var(--danger);
+}
+
+.st2h-label-big span {
+  display: block;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+/* --- rows ------------------------------------------------------------- */
+
+.st2h-label .nu-section {
+  padding: 12px 16px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  border-top: 1px solid var(--line);
+}
+
+.st2h-label .nu-row {
+  gap: 12px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.st2h-label .nu-row .nu-name {
+  font-size: 17px;
+}
+
+.st2h-label .nu-row.is-sub {
+  padding-left: 16px;
+}
+
+.st2h-label .nu-row.is-sub .nu-name {
+  padding-left: 20px;
+  font-size: 16px;
+}
+
+.st2h-label .nu-amount {
+  font-size: 16px;
+}
+
+.st2h-label .nu-dv {
+  flex: 0 0 auto;
+  min-width: 60px;
+  padding: 3px 10px;
+  font-size: 14px;
+}
+
+.st2h-label .nu-dv[data-stage='over'] {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+
+.st2h-label .nu-grid li {
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.st2h-label .nu-grid span {
+  font-size: 15px;
+}
+
+.st2h-label .nu-grid strong {
+  font-size: 16px;
+}
+
+.st2h-label .nu-grid li[data-stage='over'] strong {
+  color: var(--danger);
+}
+
+.st2h-label .nu-note {
+  padding: 14px 16px;
+  font-size: 12px;
+}

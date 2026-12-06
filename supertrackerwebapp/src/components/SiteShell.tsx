@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
+import { BottomBar } from '@web/supertracker/shell/BottomBar'
+import { MiniMenu } from '@web/supertracker/shell/MiniMenu'
 import { useLayoutSwitch } from '../hooks/useLayoutSwitch'
 import { VB2_URL, type SiteTab } from '../routes'
 import { SITE } from '../strings/site'
-import { BottomBar } from './BottomBar'
-import { MiniMenu } from './MiniMenu'
 import { navGroups, navItem } from './nav'
 import { NavIcon } from './NavIcons'
 import { SidebarAccount } from './SidebarAccount'
@@ -16,7 +16,8 @@ import '../styles/motion.css'
 // link and the account box. Collapsed sidebar: a floating card with icons
 // only, dots between groups, and the open button above the account.
 // The choice is kept in this browser. Narrow screens (900px or less): the
-// sidebar hides, the top bar shows the mini menu, and the bottom bar appears.
+// sidebar hides, and the top bar's mini menu and the bottom bar appear;
+// both are shared with the app (web/src/supertracker/shell).
 // Crossing 900px plays the layout switch (styles/motion.css).
 
 const STORAGE_KEY = 'st2-site-sidebar'
@@ -124,7 +125,7 @@ export function SiteShell({ name, tab, onTab, onAdd, onSignOut, children }: Prop
 
       <div className="site-body">
         <header className="site-topbar">
-          <MiniMenu tab={tab} onTab={onTab} onSignOut={onSignOut} />
+          <MiniMenu tab={tab} onTab={onTab} backHref={VB2_URL} onSignOut={onSignOut} />
           <div className="site-topbar-text">
             <span className="site-crumb">
               {SITE.appName} / <strong>{label}</strong>

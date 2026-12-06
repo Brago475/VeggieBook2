@@ -3,6 +3,7 @@ import { PLAN_DAYS } from '../api/planApi'
 import { ST_PLANNER } from '../strings/planner'
 import { ST_TRACKER } from '../strings/tracker'
 import { addDays, dayLabel, longDate, todayKey } from '../utils/dates'
+import '../styles/daynav.css'
 
 // The day being viewed, with arrows to step back and forward. Days after
 // today are plans, up to 14 days ahead.
