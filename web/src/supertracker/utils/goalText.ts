@@ -1,4 +1,4 @@
-import type { Goal } from '../api/goalsApi'
+import type { Goal } from '../api/goals/goalsApi'
 import { count, servings } from './format'
 
 // Goal wording and weekly summaries. Food group targets show as servings

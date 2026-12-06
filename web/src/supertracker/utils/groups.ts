@@ -1,5 +1,5 @@
-import type { Amounts } from '../api/foodLogApi'
-import type { Plan } from '../api/superTrackerApi'
+import type { Amounts } from '../api/food/foodLogApi'
+import type { Plan } from '../api/common/superTrackerApi'
 
 // Food groups counted in servings. Protein is counted in grams.
 

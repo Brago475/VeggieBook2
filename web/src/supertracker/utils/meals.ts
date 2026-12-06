@@ -1,4 +1,4 @@
-import type { Amounts, Meal } from '../api/foodLogApi'
+import type { Amounts, Meal } from '../api/food/foodLogApi'
 
 // The meal that fits the time of day on this device.
 export function mealNow(now: Date = new Date()): Meal {

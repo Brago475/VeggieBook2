@@ -1,5 +1,5 @@
-import type { Units } from '../api/superTrackerApi'
-import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../api/weighInApi'
+import type { Units } from '../api/common/superTrackerApi'
+import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../api/progress/weighInApi'
 
 // US and metric conversions for height and weight.
 

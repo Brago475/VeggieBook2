@@ -1,4 +1,4 @@
-import type { Amounts } from '../api/foodLogApi'
+import type { Amounts } from '../api/food/foodLogApi'
 
 // Amount helpers shared by Edit food and Food-A-Pedia.
 

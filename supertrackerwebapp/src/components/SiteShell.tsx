@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { BottomBar } from '@web/supertracker/shell/BottomBar'
-import { MiniMenu } from '@web/supertracker/shell/MiniMenu'
+import { BottomBar } from '@web/supertracker/components/shell/BottomBar'
+import { MiniMenu } from '@web/supertracker/components/shell/MiniMenu'
 import { useLayoutSwitch } from '../hooks/useLayoutSwitch'
 import { VB2_URL, type SiteTab } from '../routes'
 import { SITE } from '../strings/site'
