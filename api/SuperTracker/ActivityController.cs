@@ -11,18 +11,34 @@ namespace VeggieBook.Api.SuperTracker;
 //
 //   GET    /api/supertracker/activities?q=&category=          search the activity list
 //   GET    /api/supertracker/activities/recent                 activities this account logged lately
+//   GET    /api/supertracker/my-activities                     the account's own list, in order
+//   POST   /api/supertracker/my-activities                     { activityId } adds to the end
+//   PUT    /api/supertracker/my-activities/order               { activityIds } sets the order
+//   DELETE /api/supertracker/my-activities/{activityId}        hides it from the list (removed_at)
 //   GET    /api/supertracker/days/{yyyy-MM-dd}/activities      the day's activities and its week
-//   POST   /api/supertracker/days/{yyyy-MM-dd}/activities      { activityId, minutes }
-//   PUT    /api/supertracker/activity-entries/{id}             { minutes }
+//   POST   /api/supertracker/days/{yyyy-MM-dd}/activities      { activityId, minutes, distance?, note?, sets? }
+//   PUT    /api/supertracker/activity-entries/{id}             { minutes, distance?, note?, sets? }
 //   DELETE /api/supertracker/activity-entries/{id}             hides the entry (deleted_at)
 //
 // Weeks run Monday to Sunday. Toward the weekly goal, moderate minutes count
 // once and vigorous minutes twice; light minutes are logged but not counted.
-// Muscle days are days with at least one muscle strengthening activity.
+// Intensity comes from the activity list (the original METs rule). Muscle
+// days are days with at least one muscle strengthening activity.
+//
+// Details follow the activity's kind (ActivityKinds): distance for distance
+// activities, sets for strength activities, a note for any. On edit, a
+// detail left out keeps its value; distance 0 clears it; sets replace the
+// old ones, which get removed_at.
 
-public record AddActivityRequest(int? ActivityId, int? Minutes);
+public record ActivitySetRequest(string? Exercise, int? Sets, int? Reps, decimal? WeightLb);
 
-public record EditActivityRequest(int? Minutes);
+public record AddActivityRequest(int? ActivityId, int? Minutes, decimal? Distance, string? Note, ActivitySetRequest[]? Sets);
+
+public record EditActivityRequest(int? Minutes, decimal? Distance, string? Note, ActivitySetRequest[]? Sets);
+
+public record AddMyActivityRequest(int? ActivityId);
+
+public record OrderMyActivitiesRequest(int[]? ActivityIds);
 
 [ApiController]
 [Route("api/supertracker")]
@@ -33,6 +49,10 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
     public const int MaxMinutes = 1440;
     public const int WeeklyGoal = 150;
     public const int MuscleGoal = 2;
+    public const int MaxNote = 500;
+    public const int MaxExercises = 20;
+    public const int MaxMyActivities = 30;
+    public const decimal MaxDistance = 1000m;
     private const int SearchLimit = 50;
     private const int RecentLimit = 10;
 
@@ -98,6 +118,88 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         return Ok(ids.Where(byId.ContainsKey).Select(id => Shape(byId[id])));
     }
 
+    [HttpGet("my-activities")]
+    public async Task<IActionResult> MyActivities()
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+
+        var rows = await (
+                from m in db.MyActivities
+                where m.UserId == uid
+                join a in db.Activities on m.ActivityId equals a.Id
+                where a.Active
+                orderby m.Position, m.CreatedAt
+                select a)
+            .AsNoTracking()
+            .ToListAsync();
+
+        Response.Headers.CacheControl = "no-store";
+        return Ok(rows.Select(Shape));
+    }
+
+    [HttpPost("my-activities")]
+    public async Task<IActionResult> AddMyActivity([FromBody] AddMyActivityRequest req)
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+
+        if (req.ActivityId is not int activityId
+            || !await db.Activities.AsNoTracking().AnyAsync(a => a.Id == activityId && a.Active))
+            return BadActivity();
+
+        var mine = await db.MyActivities.Where(m => m.UserId == uid).ToListAsync();
+        if (mine.Any(m => m.ActivityId == activityId)) return Ok(new { activityId });
+        if (mine.Count >= MaxMyActivities)
+            return BadRequest(new { error = "Your list can hold up to 30 activities.", code = "listFull" });
+
+        db.MyActivities.Add(new St2MyActivity
+        {
+            UserId = uid,
+            ActivityId = activityId,
+            Position = (short)(mine.Count == 0 ? 0 : mine.Max(m => m.Position) + 1),
+            CreatedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        return Ok(new { activityId });
+    }
+
+    [HttpPut("my-activities/order")]
+    public async Task<IActionResult> OrderMyActivities([FromBody] OrderMyActivitiesRequest req)
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+
+        var order = req.ActivityIds ?? [];
+        var mine = await db.MyActivities.Where(m => m.UserId == uid).ToListAsync();
+        if (order.Length != order.Distinct().Count() || order.Any(id => mine.All(m => m.ActivityId != id)))
+            return BadRequest(new { error = "That order does not match your list.", code = "invalidOrder" });
+
+        var position = 0;
+        foreach (var id in order)
+            mine.First(m => m.ActivityId == id).Position = (short)position++;
+        foreach (var m in mine.Where(m => !order.Contains(m.ActivityId)).OrderBy(m => m.Position))
+            m.Position = (short)position++;
+
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // Hides the activity from the account's list. The row is kept.
+    [HttpDelete("my-activities/{activityId:int}")]
+    public async Task<IActionResult> RemoveMyActivity(int activityId)
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+
+        var row = await db.MyActivities.FirstOrDefaultAsync(m => m.UserId == uid && m.ActivityId == activityId);
+        if (row is null) return NotFound();
+
+        row.RemovedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
     [HttpGet("days/{date}/activities")]
     public async Task<IActionResult> Day(string date)
     {
@@ -117,6 +219,14 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
             .AsNoTracking()
             .ToListAsync();
 
+        var dayIds = rows.Where(r => r.e.DoneOn == day).Select(r => r.e.Id).ToList();
+        var setsOf = (await db.ActivitySets.AsNoTracking()
+                .Where(s => dayIds.Contains(s.EntryId))
+                .OrderBy(s => s.Position)
+                .ToListAsync())
+            .GroupBy(s => s.EntryId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
         var moderate = rows.Where(r => r.a.Intensity == "moderate").Sum(r => (int)r.e.Minutes);
         var vigorous = rows.Where(r => r.a.Intensity == "vigorous").Sum(r => (int)r.e.Minutes);
         var light = rows.Where(r => r.a.Intensity == "light").Sum(r => (int)r.e.Minutes);
@@ -134,7 +244,19 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
                 category = r.a.Category,
                 intensity = r.a.Intensity,
                 muscle = r.a.Muscle,
-                minutes = r.e.Minutes
+                icon = ActivityKinds.IconOf(r.a.Name),
+                kind = ActivityKinds.KindOf(r.a.Name),
+                minutes = r.e.Minutes,
+                distance = r.e.Distance,
+                distanceUnit = r.e.DistanceUnit,
+                note = r.e.Note,
+                sets = (setsOf.TryGetValue(r.e.Id, out var list) ? list : []).Select(s => new
+                {
+                    exercise = s.Exercise,
+                    sets = s.Sets,
+                    reps = s.Reps,
+                    weightLb = s.WeightLb
+                })
             }),
             week = new
             {
@@ -146,7 +268,18 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
                 countedMinutes = moderate + 2 * vigorous,
                 goal = WeeklyGoal,
                 muscleDays,
-                muscleGoal = MuscleGoal
+                muscleGoal = MuscleGoal,
+                days = Enumerable.Range(0, 7).Select(i =>
+                {
+                    var d = start.AddDays(i);
+                    var dayRows = rows.Where(r => r.e.DoneOn == d).ToList();
+                    return new
+                    {
+                        date = Iso(d),
+                        minutes = dayRows.Sum(r => (int)r.e.Minutes),
+                        countedMinutes = dayRows.Sum(r => Counted(r.a.Intensity, r.e.Minutes))
+                    };
+                })
             }
         });
     }
@@ -159,21 +292,36 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         if (!St2Dates.TryDay(date, out var day)) return BadDate();
         if (req.Minutes is not int minutes || minutes < MinMinutes || minutes > MaxMinutes) return BadMinutes();
 
-        var known = await db.Activities.AsNoTracking().AnyAsync(a => a.Id == req.ActivityId && a.Active);
-        if (!known || req.ActivityId is not int activityId)
-            return BadRequest(new { error = "Choose an activity.", code = "invalidActivity" });
+        var activity = req.ActivityId is int id
+            ? await db.Activities.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id && a.Active)
+            : null;
+        if (activity is null) return BadActivity();
+
+        var kind = ActivityKinds.KindOf(activity.Name);
+        if (BadDetails(kind, req.Distance, req.Note, req.Sets) is { } bad) return bad;
+
+        await using var tx = await db.Database.BeginTransactionAsync();
 
         var entry = new St2ActivityEntry
         {
             UserId = uid,
             DoneOn = day,
-            ActivityId = activityId,
+            ActivityId = activity.Id,
             Minutes = (short)minutes,
             CreatedAt = DateTime.UtcNow
         };
+        SetDistance(entry, activity.Name, req.Distance);
+        if (req.Note is not null) entry.Note = req.Note.Trim();
         db.ActivityEntries.Add(entry);
         await db.SaveChangesAsync();
 
+        if (req.Sets is { Length: > 0 } sets)
+        {
+            AddSets(entry.Id, sets);
+            await db.SaveChangesAsync();
+        }
+
+        await tx.CommitAsync();
         return Ok(new { id = entry.Id });
     }
 
@@ -187,8 +335,27 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         var entry = await db.ActivityEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == uid);
         if (entry is null) return NotFound();
 
+        var activity = await db.Activities.AsNoTracking().FirstAsync(a => a.Id == entry.ActivityId);
+        var kind = ActivityKinds.KindOf(activity.Name);
+        if (BadDetails(kind, req.Distance, req.Note, req.Sets) is { } bad) return bad;
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+
         entry.Minutes = (short)minutes;
+        SetDistance(entry, activity.Name, req.Distance);
+        if (req.Note is not null) entry.Note = req.Note.Trim();
+        entry.UpdatedAt = DateTime.UtcNow;
+
+        if (req.Sets is { } sets)
+        {
+            var now = DateTime.UtcNow;
+            foreach (var old in await db.ActivitySets.Where(s => s.EntryId == entry.Id).ToListAsync())
+                old.RemovedAt = now;
+            AddSets(entry.Id, sets);
+        }
+
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
         return Ok(new { id = entry.Id });
     }
 
@@ -207,6 +374,63 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         return NoContent();
     }
 
+    // Distance 0 clears it; null keeps the current value.
+    private static void SetDistance(St2ActivityEntry entry, string activityName, decimal? distance)
+    {
+        if (distance is not decimal d) return;
+        entry.Distance = d == 0 ? null : Math.Round(d, 2);
+        entry.DistanceUnit = d == 0 ? null : ActivityKinds.UnitOf(activityName);
+    }
+
+    private void AddSets(long entryId, ActivitySetRequest[] sets)
+    {
+        for (var i = 0; i < sets.Length; i++)
+        {
+            db.ActivitySets.Add(new St2ActivitySet
+            {
+                EntryId = entryId,
+                Position = (short)i,
+                Exercise = sets[i].Exercise!.Trim(),
+                Sets = (short)sets[i].Sets!.Value,
+                Reps = (short)sets[i].Reps!.Value,
+                WeightLb = Math.Round(sets[i].WeightLb ?? 0, 1)
+            });
+        }
+    }
+
+    // Distance is for distance activities only, sets for strength activities only.
+    private static BadRequestObjectResult? BadDetails(string kind, decimal? distance, string? note, ActivitySetRequest[]? sets)
+    {
+        if (distance is decimal d && (d < 0 || d > MaxDistance || (kind != ActivityKinds.Distance && d != 0)))
+            return Bad("Enter a distance from 0 to 1000.", "invalidDistance");
+
+        if (note is not null && note.Trim().Length > MaxNote)
+            return Bad("Keep the note under 500 characters.", "invalidNote");
+
+        if (sets is null) return null;
+        if (sets.Length > 0 && kind != ActivityKinds.Strength)
+            return Bad("Exercises are for strength activities.", "invalidSets");
+        if (sets.Length > MaxExercises)
+            return Bad("Add up to 20 exercises.", "invalidSets");
+
+        foreach (var s in sets)
+        {
+            var name = s.Exercise?.Trim() ?? "";
+            if (name.Length is < 1 or > 60) return Bad("Name each exercise.", "invalidExercise");
+            if (s.Sets is not (>= 1 and <= 50)) return Bad("Enter sets from 1 to 50.", "invalidSets");
+            if (s.Reps is not (>= 1 and <= 500)) return Bad("Enter reps from 1 to 500.", "invalidReps");
+            if (s.WeightLb is decimal w && (w < 0 || w > 2000)) return Bad("Enter a weight from 0 to 2000 lb.", "invalidWeight");
+        }
+        return null;
+    }
+
+    private static int Counted(string intensity, short minutes) => intensity switch
+    {
+        "vigorous" => minutes * 2,
+        "moderate" => minutes,
+        _ => 0
+    };
+
     private static object Shape(St2Activity a) => new
     {
         id = a.Id,
@@ -214,7 +438,10 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         category = a.Category,
         intensity = a.Intensity,
         mets = a.Mets,
-        muscle = a.Muscle
+        muscle = a.Muscle,
+        icon = ActivityKinds.IconOf(a.Name),
+        kind = ActivityKinds.KindOf(a.Name),
+        distanceUnit = ActivityKinds.UnitOf(a.Name)
     };
 
     private static DateOnly WeekStart(DateOnly day) =>
@@ -226,9 +453,15 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
     private static string EscapeLike(string text) =>
         text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
+    private static BadRequestObjectResult Bad(string error, string code) =>
+        new(new { error, code });
+
     private BadRequestObjectResult BadDate() =>
         BadRequest(new { error = "That date can't be used.", code = "invalidDate" });
 
     private BadRequestObjectResult BadMinutes() =>
         BadRequest(new { error = "Enter minutes from 1 to 1440.", code = "invalidMinutes" });
+
+    private BadRequestObjectResult BadActivity() =>
+        BadRequest(new { error = "Choose an activity.", code = "invalidActivity" });
 }

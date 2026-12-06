@@ -4,11 +4,11 @@ namespace VeggieBook.Api.SuperTracker;
 
 // Database context for SuperTracker2 data only, kept apart from
 // AccountsContext. Same rules: no EF migrations, snake_case names, and
-// db/migrations is the source of truth. Hidden food, activity, weigh-in,
-// goal day, plan and journal entries (deleted_at, removed_at or cleared_at
-// set) are filtered out of every query. Goals are filtered by status in
-// each query instead. The Vb* sets map VeggieBook tables for reading only;
-// they are never saved through this context.
+// db/migrations is the source of truth. Hidden food, activity, my activity,
+// activity set, weigh-in, goal day, plan and journal entries (deleted_at,
+// removed_at or cleared_at set) are filtered out of every query. Goals are
+// filtered by status in each query instead. The Vb* sets map VeggieBook
+// tables for reading only; they are never saved through this context.
 
 public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) : DbContext(options)
 {
@@ -28,6 +28,8 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
     public DbSet<St2RecipeLine> RecipeLines => Set<St2RecipeLine>();
     public DbSet<St2Activity> Activities => Set<St2Activity>();
     public DbSet<St2ActivityEntry> ActivityEntries => Set<St2ActivityEntry>();
+    public DbSet<St2MyActivity> MyActivities => Set<St2MyActivity>();
+    public DbSet<St2ActivitySet> ActivitySets => Set<St2ActivitySet>();
     public DbSet<St2WeighIn> WeighIns => Set<St2WeighIn>();
     public DbSet<St2Goal> Goals => Set<St2Goal>();
     public DbSet<St2GoalCheck> GoalChecks => Set<St2GoalCheck>();
@@ -274,10 +276,45 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.DoneOn).HasColumnName("done_on");
             e.Property(x => x.ActivityId).HasColumnName("activity_id");
             e.Property(x => x.Minutes).HasColumnName("minutes");
+            e.Property(x => x.Distance).HasColumnName("distance");              // 048
+            e.Property(x => x.DistanceUnit).HasColumnName("distance_unit");     // 048
+            e.Property(x => x.Note).HasColumnName("note");                      // 048
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at");           // 048
             e.Property(x => x.DeletedAt).HasColumnName("deleted_at");
 
             e.HasQueryFilter(x => x.DeletedAt == null);
+        });
+
+        // See db/migrations/048_supertracker_activity_details.sql.
+        b.Entity<St2MyActivity>(e =>
+        {
+            e.ToTable("st2_my_activity");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.UserId).HasColumnName("user_id");
+            e.Property(x => x.ActivityId).HasColumnName("activity_id");
+            e.Property(x => x.Position).HasColumnName("position");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.RemovedAt).HasColumnName("removed_at");
+
+            e.HasQueryFilter(x => x.RemovedAt == null);
+        });
+
+        b.Entity<St2ActivitySet>(e =>
+        {
+            e.ToTable("st2_activity_set");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.EntryId).HasColumnName("entry_id");
+            e.Property(x => x.Position).HasColumnName("position");
+            e.Property(x => x.Exercise).HasColumnName("exercise");
+            e.Property(x => x.Sets).HasColumnName("sets");
+            e.Property(x => x.Reps).HasColumnName("reps");
+            e.Property(x => x.WeightLb).HasColumnName("weight_lb");
+            e.Property(x => x.RemovedAt).HasColumnName("removed_at");
+
+            e.HasQueryFilter(x => x.RemovedAt == null);
         });
 
         // See db/migrations/044_supertracker_weigh_ins.sql.
