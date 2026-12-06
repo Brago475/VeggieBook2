@@ -25,7 +25,9 @@
 //   /notifications/mine/{id}/recipe/{r}       one recipe opened from it
 //   /notifications/mine/{id}/add              adding recipes from all books
 //   /notifications/mine/{id}/edit             renaming or removing recipes
-//   /supertracker                             SuperTracker2 (web/src/supertracker)
+//   /supertracker                             SuperTracker2 Today (web/src/supertracker)
+//   /supertracker/{section}                   one SuperTracker2 section: lookup,
+//                                             recipes, progress, reports, or plan
 //   /about                                    about VeggieBook, open to everyone
 //   /terms, /privacy                          Terms of Use and Privacy Policy, open to everyone
 //   /signin, /register                        sign in, create account
@@ -43,6 +45,10 @@ export type AccountSection = 'username' | 'security' | 'research' | 'delete'
 
 const ACCOUNT_SECTIONS: AccountSection[] = ['username', 'security', 'research', 'delete']
 
+export type SuperTrackerTab = 'today' | 'lookup' | 'recipes' | 'progress' | 'reports' | 'plan'
+
+const SUPERTRACKER_TABS: SuperTrackerTab[] = ['today', 'lookup', 'recipes', 'progress', 'reports', 'plan']
+
 export type Route =
   | { view: 'home' }
   | { view: 'flow' }
@@ -55,7 +61,7 @@ export type Route =
   // Null makes a new playlist; a number adds to that playlist.
   | { view: 'playlistPicker'; playlistId: number | null }
   | { view: 'bookPlaylist'; bookId: string; mode: BookPlaylistMode }
-  | { view: 'superTracker' }
+  | { view: 'superTracker'; tab: SuperTrackerTab }
   | { view: 'about' }
   | { view: 'terms' }
   | { view: 'privacy' }
@@ -98,6 +104,10 @@ function isAccountSection(part: string): part is AccountSection {
   return (ACCOUNT_SECTIONS as string[]).includes(part)
 }
 
+function isSuperTrackerTab(part: string): part is SuperTrackerTab {
+  return (SUPERTRACKER_TABS as string[]).includes(part)
+}
+
 function parsePlaylist(parts: string[]): Route | null {
   const source: PlaylistSource | null =
     parts[1] === 'playlist' ? 'admin' : parts[1] === 'mine' ? 'own' : null
@@ -137,7 +147,7 @@ export function parseRoute(path: string): Route {
       case 'notifications':
         return { view: 'notifications', messageId: null }
       case 'supertracker':
-        return { view: 'superTracker' }
+        return { view: 'superTracker', tab: 'today' }
       case 'about':
         return { view: 'about' }
       case 'terms':
@@ -155,6 +165,16 @@ export function parseRoute(path: string): Route {
 
   if (parts[0] === 'account' && parts.length === 2 && isAccountSection(parts[1])) {
     return { view: 'account', section: parts[1] }
+  }
+
+  // Today keeps the plain /supertracker address.
+  if (
+    parts[0] === 'supertracker' &&
+    parts.length === 2 &&
+    parts[1] !== 'today' &&
+    isSuperTrackerTab(parts[1])
+  ) {
+    return { view: 'superTracker', tab: parts[1] }
   }
 
   if (parts[0] === 'notifications') {
@@ -206,6 +226,11 @@ export function accountPath(section: AccountSection | null = null): string {
   return section ? `/account/${section}` : '/account'
 }
 
+// The address of one SuperTracker2 section.
+export function superTrackerPath(tab: SuperTrackerTab): string {
+  return tab === 'today' ? '/supertracker' : `/supertracker/${tab}`
+}
+
 // The one correct address for a route, so a stray trailing slash or an
 // unknown path can be tidied up.
 export function routePath(route: Route): string {
@@ -233,7 +258,7 @@ export function routePath(route: Route): string {
     case 'bookPlaylist':
       return bookPlaylistPath(route.bookId, route.mode)
     case 'superTracker':
-      return '/supertracker'
+      return superTrackerPath(route.tab)
     case 'about':
       return '/about'
     case 'terms':

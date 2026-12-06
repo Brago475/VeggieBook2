@@ -49,6 +49,7 @@ import {
   pickerPath,
   playlistPath,
   routePath,
+  superTrackerPath,
   type PlaylistOpen,
   type PlaylistSource,
 } from './utils/routes'
@@ -119,7 +120,8 @@ import './styles/responsive.css'
 // SuperTracker2 lives in web/src/supertracker and is opened from the home
 // Menu. It is separate from VeggieBook and is not research tracked. It runs
 // in its own frame (menu top bar and bottom bar), so the masthead is hidden
-// there; its menu holds the way back to VeggieBook.
+// there; its menu holds the way back to VeggieBook. Each of its sections has
+// its own address under /supertracker.
 //
 // The green bar's Back steps up one level: from a setting to Profile and
 // settings, from an open item to its list, and from a list to home.
@@ -740,7 +742,13 @@ export default function App() {
               />
             )}
 
-            {current === 'superTracker' && hasSession && <SuperTrackerWelcome onExit={goHome} />}
+            {current === 'superTracker' && hasSession && route.view === 'superTracker' && (
+              <SuperTrackerWelcome
+                tab={route.tab}
+                onTabChange={(next) => navigate(superTrackerPath(next))}
+                onExit={goHome}
+              />
+            )}
 
             {/* Open to everyone: a visitor, a guest, or an account. */}
             {current === 'about' && <About />}
