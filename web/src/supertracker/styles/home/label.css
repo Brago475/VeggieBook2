@@ -1,204 +1,298 @@
-/* SuperTracker2 Today so far label (EA). Base layout from styles/nutrition.css;
-   this sets the floating card, header, so far / left switch and stages. */
+/* SuperTracker2 Nutrition facts (the Today so far label): header, plan
+   line, Today so far / What is left tabs, the day's calories, nutrients
+   with their share of the goal, and food group servings. The st2n- prefix
+   keeps it apart from the shared nutrition pop-up. Uses only the
+   VeggieBook tokens. */
 
-.dialog-overlay.nu-overlay.st2h-label-overlay {
+.dialog-overlay.st2n-overlay {
   align-items: center;
   padding: 12px;
 }
 
-.dialog.nu-sheet.st2h-label {
+.dialog.st2n {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   max-width: 440px;
-  max-height: calc(100dvh - 120px);
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
   border-radius: 24px;
   box-shadow: var(--shadow-md);
 }
 
-.st2h-label .nu-head {
-  gap: 14px;
-  padding: 12px 12px 12px 14px;
+/* --- header ----------------------------------------------------------- */
+
+.st2n-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px 6px 24px;
 }
 
-.st2h-label-icon {
+.st2n-sprout {
   display: flex;
-  flex: 0 0 56px;
+  flex: 0 0 auto;
+  color: var(--green-action);
+}
+
+.st2n-sprout svg {
+  width: 28px;
+  height: 28px;
+}
+
+.st2n-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2n-close {
+  display: flex;
+  flex: 0 0 40px;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  color: var(--green-action);
-  background: var(--surface);
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-.st2h-label-icon svg {
-  width: 30px;
-  height: 30px;
+.st2n-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 24px 24px;
+  overflow-y: auto;
 }
 
-.st2h-label .nu-title {
-  font-size: 24px;
+.st2n-plan {
+  margin: 0 0 18px;
+  font-size: 17px;
+  color: var(--text-muted);
 }
 
-.st2h-label .nu-sub {
-  font-size: 16px;
-}
-
-.st2h-label .nu-close {
-  width: 52px;
-  height: 52px;
-}
-
-.st2h-label .nu-source {
-  padding: 11px 16px;
-  font-size: 15px;
-}
-
-.st2h-label .nu-source strong {
+.st2n-plan strong {
   color: var(--green-action);
 }
 
-/* --- so far / left ---------------------------------------------------- */
+/* --- tabs --------------------------------------------------------------- */
 
-.st2h-label-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+.st2n-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 22px;
+  padding: 0;
+  background: var(--page);
+  border-radius: 14px;
 }
 
-.st2h-label-kicker {
-  display: block;
-  font-size: 12px;
+.st2n-tab {
+  height: 46px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.st2n-tab.is-on {
+  font-weight: var(--weight-bold);
+  color: var(--surface);
+  background: var(--green-action);
+}
+
+/* --- calories ----------------------------------------------------------- */
+
+.st2n-top {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.st2n-date {
+  font-size: 13px;
   font-weight: var(--weight-bold);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
-.st2h-label-what {
-  display: block;
-  margin-top: 4px;
+.st2n-big {
+  margin-top: 6px;
+  font-size: 60px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-action);
+}
+
+.st2n-big.is-over {
+  color: var(--danger);
+}
+
+.st2n-big-label {
   font-size: 18px;
+  color: var(--text-muted);
+}
+
+/* --- sections ----------------------------------------------------------- */
+
+.st2n-section {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 0 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st2n-rows,
+.st2n-groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2n-rows {
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* --- nutrient rows ------------------------------------------------------ */
+
+.st2n-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.st2n-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 17px;
   font-weight: var(--weight-bold);
   color: var(--text);
 }
 
-.st2h-flip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  margin-top: 10px;
-  padding: 0 14px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: var(--weight-bold);
-  color: var(--green-action);
-  background: var(--surface);
-  border: 1.5px solid var(--green-light);
-  border-radius: var(--r-pill);
-  cursor: pointer;
+.st2n-row.is-sub {
+  margin-left: 24px;
 }
 
-.st2h-flip svg {
-  width: 16px;
-  height: 16px;
+.st2n-row.is-sub .st2n-name {
+  font-weight: normal;
 }
 
-.st2h-flip:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
-}
-
-.st2h-label-big {
+.st2n-amount {
   flex: 0 0 auto;
-  text-align: right;
-}
-
-.st2h-label-big strong {
-  display: block;
-  font-size: 44px;
-  line-height: 1;
-  color: var(--green-action);
-}
-
-.st2h-label-big.is-over strong {
-  color: var(--danger);
-}
-
-.st2h-label-big span {
-  display: block;
-  font-size: 15px;
-  font-weight: var(--weight-bold);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-muted);
 }
 
-/* --- rows ------------------------------------------------------------- */
-
-.st2h-label .nu-section {
-  padding: 12px 16px;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  border-top: 1px solid var(--line);
-}
-
-.st2h-label .nu-row {
-  gap: 12px;
-  padding: 11px 16px;
-  border-top: 1px solid var(--line);
-  border-bottom: 0;
-}
-
-.st2h-label .nu-row .nu-name {
-  font-size: 17px;
-}
-
-.st2h-label .nu-row.is-sub {
-  padding-left: 16px;
-}
-
-.st2h-label .nu-row.is-sub .nu-name {
-  padding-left: 20px;
-  font-size: 16px;
-}
-
-.st2h-label .nu-amount {
-  font-size: 16px;
-}
-
-.st2h-label .nu-dv {
+.st2n-pill {
   flex: 0 0 auto;
-  min-width: 60px;
+  min-width: 56px;
   padding: 3px 10px;
   font-size: 14px;
+  font-weight: var(--weight-bold);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: 10px;
 }
 
-.st2h-label .nu-dv[data-stage='over'] {
+.st2n-pill.is-wide {
+  min-width: 92px;
+}
+
+.st2n-pill.is-empty {
+  background: transparent;
+}
+
+.st2n-pill[data-stage='over'] {
   color: var(--danger);
   background: var(--danger-tint);
 }
 
-.st2h-label .nu-grid li {
+/* --- food groups -------------------------------------------------------- */
+
+.st2n-group {
+  display: flex;
   align-items: center;
-  padding: 12px 16px;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
-  border-bottom: 0;
 }
 
-.st2h-label .nu-grid span {
-  font-size: 15px;
+.st2n-group:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
-.st2h-label .nu-grid strong {
-  font-size: 16px;
+.st2n-group-icon {
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--text);
 }
 
-.st2h-label .nu-grid li[data-stage='over'] strong {
+.st2n-group-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.st2n-group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 17px;
+  color: var(--text);
+}
+
+.st2n-group-value {
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--green-action);
+}
+
+.st2n-group[data-stage='over'] .st2n-group-value {
   color: var(--danger);
 }
 
-.st2h-label .nu-note {
-  padding: 14px 16px;
-  font-size: 12px;
+/* --- hover and focus ---------------------------------------------------- */
+
+@media (hover: hover) {
+  .st2n-close:hover {
+    background: var(--page);
+  }
+
+  .st2n-tab:not(.is-on):hover {
+    background: var(--line);
+  }
+}
+
+.st2n-close:focus-visible,
+.st2n-tab:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
