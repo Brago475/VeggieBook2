@@ -1,0 +1,23 @@
+/* Desktop Today page: no top bar, tight frame, panel plus two columns. */
+
+@media (min-width: 901px) {
+  .site.is-bare .site-topbar {
+    display: none;
+  }
+
+  .site.is-bare .site-main {
+    padding: 8px 8px 8px 12px;
+  }
+}
+
+.stw-today {
+  display: grid;
+  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.stw-screen {
+  max-width: 720px;
+  padding: 16px 0;
+}

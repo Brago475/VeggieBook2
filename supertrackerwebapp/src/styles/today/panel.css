@@ -1,0 +1,391 @@
+/* Green day panel. White text on the action green; the over stage turns
+   the gauge status and tube pills red. */
+
+.stw-panel {
+  position: sticky;
+  top: 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: calc(100vh - 16px);
+  padding: 24px;
+  overflow-y: auto;
+  color: #ffffff;
+  background: var(--green-action);
+  border-radius: 20px;
+}
+
+.stw-push {
+  flex: 1 1 auto;
+}
+
+/* --- top -------------------------------------------------------------- */
+
+.stw-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stw-top-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stw-kicker {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stw-title {
+  margin: 4px 0 0;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: var(--weight-bold);
+  color: #ffffff;
+}
+
+.stw-arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.stw-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #ffffff;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.stw-arrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.stw-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stw-arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- gauge ------------------------------------------------------------ */
+
+.stw-gauge {
+  display: grid;
+  gap: 6px;
+}
+
+.stw-gauge-arc {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.stw-gauge-arc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stw-gauge-track,
+.stw-gauge-fill {
+  fill: none;
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+
+.stw-gauge-track {
+  stroke: rgba(255, 255, 255, 0.15);
+}
+
+.stw-gauge-fill {
+  stroke: var(--green-light);
+  transition: stroke-dasharray 0.4s ease;
+}
+
+.stw-gauge[data-stage='over'] .stw-gauge-fill {
+  stroke: var(--danger);
+}
+
+.stw-gauge-text {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+}
+
+.stw-gauge-num {
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stw-gauge-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stw-gauge-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stw-gauge-ends strong {
+  color: #ffffff;
+}
+
+.stw-gauge-status {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+}
+
+.stw-gauge[data-stage='over'] .stw-gauge-status {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+
+/* --- macro tubes (shared MacroTiles, recolored) ------------------------ */
+
+.stw-panel .st2h-tiles {
+  padding: 0;
+}
+
+.stw-panel .st2h-tile {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.stw-panel .st2h-cap {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.stw-panel .st2h-cap span {
+  background: var(--green-light);
+}
+
+.stw-panel .st2h-tile[data-stage='over'] .st2h-cap span {
+  background: var(--danger);
+}
+
+.stw-panel .st2h-tile-num {
+  color: #ffffff;
+}
+
+.stw-panel .st2h-tile-name {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stw-panel .st2h-pill {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+}
+
+.stw-panel .st2h-tile[data-stage='over'] .st2h-pill {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+
+/* --- section heads ------------------------------------------------------ */
+
+.stw-block {
+  display: grid;
+  gap: 10px;
+}
+
+.stw-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stw-head-note {
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --- food groups ------------------------------------------------------ */
+
+.stw-groups {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stw-group {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.stw-group-icon {
+  display: flex;
+  color: var(--green-light);
+}
+
+.stw-group-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stw-group-num {
+  font-size: 13px;
+}
+
+.stw-group-name {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* --- add food --------------------------------------------------------- */
+
+.stw-add {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+}
+
+.stw-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.stw-search svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.stw-meal-btns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stw-meal-btn {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  font: inherit;
+  font-size: 12px;
+  color: #ffffff;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.stw-meal-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.stw-meal-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.stw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stw-chip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.stw-chip:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.stw-panel button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stw-gauge-fill {
+    transition: none;
+  }
+}

@@ -6,6 +6,8 @@ import { ForgotPassword } from '@web/pages/ForgotPassword'
 import { SuperTrackerWelcome } from '@web/supertracker/pages/SuperTrackerWelcome'
 import { SiteShell } from './components/SiteShell'
 import { usePath } from './hooks/usePath'
+import { useWide } from './hooks/useWide'
+import { TodayDesk } from './pages/today/TodayDesk'
 import { AUTH_PATHS, TAB_PATHS, authFromPath, tabFromPath } from './routes'
 import { SITE } from './strings/site'
 import './styles/screens.css'
@@ -13,11 +15,13 @@ import './styles/screens.css'
 // SuperTracker2 website root. Accounts only: anyone not signed in sees the
 // shared VB2 sign-in pages. Signed-in pages show the shared SuperTracker2
 // screens inside SiteShell; the address picks the section. The + button
-// opens Look up, the same as in the app.
+// opens Look up, the same as in the app. Wide screens get the desktop
+// Today page; 900px and below keep the shared screens.
 
 export function App() {
   const { auth, signIn, register, signOut } = useAuth()
   const { path, navigate } = usePath()
+  const wide = useWide()
   const tab = tabFromPath(path)
   const authPage = authFromPath(path)
   const signedIn = auth.status === 'signedIn'
@@ -62,6 +66,8 @@ export function App() {
 
   const current = tab ?? 'today'
   const go = (next: typeof current) => navigate(TAB_PATHS[next])
+  const deskToday = wide && current === 'today'
+  const shared = <SuperTrackerWelcome tab={current} onTabChange={go} hideTabBar site />
 
   async function handleSignOut() {
     try {
@@ -78,8 +84,9 @@ export function App() {
       onTab={go}
       onAdd={() => go('lookup')}
       onSignOut={handleSignOut}
+      bare={deskToday}
     >
-      <SuperTrackerWelcome tab={current} onTabChange={go} hideTabBar site />
+      {deskToday ? <TodayDesk onLookup={() => go('lookup')} fallback={shared} /> : shared}
     </SiteShell>
   )
 }

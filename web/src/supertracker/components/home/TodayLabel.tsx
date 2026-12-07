@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useStrings } from '../../../i18n/useStrings'
 import type { Amounts } from '../../api/food/foodLogApi'
@@ -9,6 +9,7 @@ import { longDate } from '../../utils/dates'
 import { count, servings, tenth } from '../../utils/format'
 import { GROUP_KEYS } from '../../utils/groups'
 import { stage } from '../../utils/stages'
+import { GroupIcon } from '../common/GroupIcons'
 import '../../../styles/dialog.css'
 import '../../styles/home/label.css'
 
@@ -40,22 +41,7 @@ type Props = {
   onClose: () => void
 }
 
-type GroupKey = (typeof GROUP_KEYS)[number]
-
 const quarter = (v: number) => Math.round(v * 4) / 4
-
-// Line icons for the food groups (24 grid).
-const GROUP_ICONS: Record<GroupKey, ReactNode> = {
-  vegetables: <path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7" />,
-  fruits: (
-    <path d="M12 7c-2-2-7-1.5-7 4 0 5 3 9 5 9 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-4 5-9 0-5.5-5-6-7-4zM12 7c0-2 1-3.5 3-4" />
-  ),
-  dairy: <path d="M8 3h8v3l2 3v12H6V9l2-3zM6 9h12" />,
-  wholeGrains: (
-    <path d="M12 21V8M12 8c-2-1-3-3-3-5 2 1 3 3 3 5zm0 0c2-1 3-3 3-5-2 1-3 3-3 5zM12 13c-2-1-4-1-5-3 2 0 4 1 5 3zm0 0c2-1 4-1 5-3-2 0-4 1-5 3zM12 18c-2-1-4-1-5-3 2 0 4 1 5 3zm0 0c2-1 4-1 5-3-2 0-4 1-5 3z" />
-  ),
-  healthyFats: <path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" />,
-}
 
 export function TodayLabel({ date, plan, totals, onClose }: Props) {
   const s = useStrings(ST_LABEL)
@@ -195,9 +181,7 @@ export function TodayLabel({ date, plan, totals, onClose }: Props) {
               return (
                 <li key={k} className="st2n-group" data-stage={stage(totals[k], target, Infinity)}>
                   <span className="st2n-group-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      {GROUP_ICONS[k]}
-                    </svg>
+                    <GroupIcon name={k} />
                   </span>
                   <span className="st2n-group-name">{s[k]}</span>
                   <strong className="st2n-group-value">{groupText(totals[k], target)}</strong>

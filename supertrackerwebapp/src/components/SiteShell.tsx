@@ -19,6 +19,7 @@ import '../styles/motion.css'
 // sidebar hides, and the top bar's mini menu and the bottom bar appear;
 // both are shared with the app (web/src/supertracker/shell).
 // Crossing 900px plays the layout switch (styles/motion.css).
+// bare: the page carries its own title, so wide screens hide the top bar.
 
 const STORAGE_KEY = 'st2-site-sidebar'
 const LOGO = '/supertracker/supertracker2-icon-192.png'
@@ -37,10 +38,11 @@ type Props = {
   onTab: (tab: SiteTab) => void
   onAdd: () => void
   onSignOut: () => Promise<void>
+  bare?: boolean
   children: ReactNode
 }
 
-export function SiteShell({ name, tab, onTab, onAdd, onSignOut, children }: Props) {
+export function SiteShell({ name, tab, onTab, onAdd, onSignOut, bare = false, children }: Props) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const layoutSwitch = useLayoutSwitch()
   const label = navItem(tab).label
@@ -48,6 +50,7 @@ export function SiteShell({ name, tab, onTab, onAdd, onSignOut, children }: Prop
 
   const classes = ['site']
   if (collapsed) classes.push('is-collapsed')
+  if (bare) classes.push('is-bare')
   if (layoutSwitch !== 'none') classes.push(layoutSwitch)
 
   function toggleCollapsed() {
