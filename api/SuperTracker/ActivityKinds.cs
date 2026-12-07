@@ -7,12 +7,12 @@ namespace VeggieBook.Api.SuperTracker;
 // and weight) or other (time only). Swimming distance is in laps; the rest
 // in miles.
 //
-// Type (GroupOf): the part of the name before the first comma, plus the
-// second part when it names a kind of the activity ("Walking, uphill",
-// "Bicycling, stationary") rather than a pace or effort ("Walking, 4 mph",
-// "Bicycling, general"). The rest is the variant, shown in a dropdown.
-// Commas inside parentheses do not split. A bracket note with numbers in
-// the second part ("(1-5% grade)") moves to the variant.
+// Type (GroupOf): activities of the same family share one broad type, for
+// example every walk is Walking and every run or jog is Running. The variant
+// is the rest of the name, or the whole name when its first part is not the
+// family word ("Race walking", "Jogging, general"). Names outside every
+// family are typed by the part before the first comma. Commas inside
+// parentheses do not split.
 
 public sealed record ActivityGroup(string Key, string Variant);
 
@@ -27,38 +27,29 @@ public static class ActivityKinds
 
     public const string OtherIcon = "other";
 
-    private static readonly (string Icon, string[] Words)[] Rules =
+    private static readonly (string Icon, string Type, string[] Words)[] Rules =
     [
-        ("lifting", ["weight", "resistance", "strength", "body building", "bodybuilding", "power lifting"]),
-        ("running", ["running", "jogging"]),
-        ("walking", ["walking"]),
-        ("cycling", ["bicycling", "cycling"]),
-        ("swimming", ["swimming"]),
-        ("rowing", ["rowing", "canoeing", "kayaking", "paddle"]),
-        ("hiking", ["hiking", "backpacking", "climbing"]),
-        ("yoga", ["yoga", "pilates", "tai chi"]),
-        ("dancing", ["dancing", "dance", "ballet", "aerobics", "zumba"]),
-        ("basketball", ["basketball"]),
-        ("soccer", ["soccer"]),
-        ("tennis", ["tennis", "racquetball", "badminton", "squash", "pickleball", "handball"]),
-        ("jumprope", ["rope"]),
-        ("gardening", ["gardening", "mowing", "raking", "yard", "lawn", "weeding", "digging"]),
-        ("stretching", ["stretching", "calisthenics"])
+        ("lifting", "Weight lifting", ["weight", "resistance", "strength", "body building", "bodybuilding", "power lifting"]),
+        ("running", "Running", ["running", "jogging"]),
+        ("walking", "Walking", ["walking"]),
+        ("cycling", "Cycling", ["bicycling", "cycling"]),
+        ("swimming", "Swimming", ["swimming"]),
+        ("rowing", "Rowing and paddling", ["rowing", "canoeing", "kayaking", "paddle"]),
+        ("hiking", "Hiking and climbing", ["hiking", "backpacking", "climbing"]),
+        ("yoga", "Yoga", ["yoga", "pilates", "tai chi"]),
+        ("dancing", "Dancing", ["dancing", "dance", "ballet", "aerobics", "zumba"]),
+        ("basketball", "Basketball", ["basketball"]),
+        ("soccer", "Soccer", ["soccer"]),
+        ("tennis", "Racket sports", ["tennis", "racquetball", "badminton", "squash", "pickleball", "handball"]),
+        ("jumprope", "Jumping rope", ["rope"]),
+        ("gardening", "Yard work", ["gardening", "mowing", "raking", "yard", "lawn", "weeding", "digging"]),
+        ("stretching", "Stretching", ["stretching", "calisthenics"])
     ];
 
     private static readonly HashSet<string> DistanceIcons = ["walking", "running", "cycling", "swimming", "rowing", "hiking"];
 
-    // A second part starting with one of these is a pace or effort, not a type.
-    private static readonly string[] VariantWords =
-        ["general", "light", "moderate", "vigorous", "slow", "fast", "medium", "high", "low", "very", "leisure"];
-
-    public static string IconOf(string name)
-    {
-        var first = name.Split(',', 2)[0].Trim().ToLowerInvariant();
-        foreach (var (icon, words) in Rules)
-            if (words.Any(first.Contains)) return icon;
-        return OtherIcon;
-    }
+    public static string IconOf(string name) =>
+        RuleOf(name.Split(',', 2)[0].Trim())?.Icon ?? OtherIcon;
 
     public static string KindOf(string name)
     {
@@ -76,24 +67,27 @@ public static class ActivityKinds
     public static ActivityGroup GroupOf(string name)
     {
         var parts = SplitTop(name);
-        if (parts.Count <= 1) return new(parts.FirstOrDefault() ?? name, "");
+        var first = parts.FirstOrDefault() ?? name.Trim();
+        var rest = string.Join(", ", parts.Skip(1));
 
-        var second = parts[1];
-        var typeLike = char.IsLetter(second[0])
-            && !VariantWords.Any(w => second.StartsWith(w, StringComparison.OrdinalIgnoreCase));
-        if (!typeLike) return new(parts[0], string.Join(", ", parts.Skip(1)));
+        if (RuleOf(first) is not { } rule)
+            return new(first, Capitalize(rest));
 
-        var open = second.IndexOf('(');
-        var head = (open > 0 ? second[..open] : second).Trim();
-        var rest = new List<string>();
-        if (open > 0)
-        {
-            var note = second[(open + 1)..].TrimEnd(')').Trim();
-            if (note.Any(char.IsDigit)) rest.Add(note);
-        }
-        rest.AddRange(parts.Skip(2));
-        return new($"{parts[0]}, {head}", string.Join(", ", rest));
+        var lower = first.ToLowerInvariant();
+        var named = lower == rule.Type.ToLowerInvariant() || rule.Words.Contains(lower);
+        return new(rule.Type, Capitalize(named ? rest : name.Trim()));
     }
+
+    private static (string Icon, string Type, string[] Words)? RuleOf(string first)
+    {
+        var lower = first.ToLowerInvariant();
+        foreach (var rule in Rules)
+            if (rule.Words.Any(lower.Contains)) return rule;
+        return null;
+    }
+
+    private static string Capitalize(string text) =>
+        text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 
     // Splits on commas outside parentheses.
     private static List<string> SplitTop(string name)

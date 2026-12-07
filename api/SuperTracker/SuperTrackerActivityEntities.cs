@@ -1,7 +1,7 @@
 namespace VeggieBook.Api.SuperTracker;
 
-// Activity tables. See db/migrations/043_supertracker_activities.sql and
-// 048_supertracker_activity_details.sql.
+// Activity tables. See db/migrations/043_supertracker_activities.sql,
+// 048_supertracker_activity_details.sql and 049_supertracker_activity_status.sql.
 
 // One activity from the original SuperTracker list. Intensity follows the
 // original rule: under 3 METs light, 3 to 5.9 moderate, 6 or more vigorous.
@@ -19,7 +19,9 @@ public sealed class St2Activity
 }
 
 // One logged activity. Intensity and flags are read from St2Activity, so a
-// correction to the list also corrects past entries.
+// correction to the list also corrects past entries. Only done entries count
+// toward the week. For an active entry, Minutes is the goal until it is
+// finished; for a planned entry, the planned length.
 public sealed class St2ActivityEntry
 {
     public long Id { get; set; }
@@ -30,6 +32,9 @@ public sealed class St2ActivityEntry
     public decimal? Distance { get; set; }
     public string? DistanceUnit { get; set; }
     public string Note { get; set; } = "";
+    public string Status { get; set; } = ActivityStatus.Done;
+    public DateTime? StartedAt { get; set; }
+    public string? PartOfDay { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public DateTime? DeletedAt { get; set; }
@@ -57,4 +62,20 @@ public sealed class St2ActivitySet
     public short Reps { get; set; }
     public decimal WeightLb { get; set; }
     public DateTime? RemovedAt { get; set; }
+}
+
+// Entry status: done, in progress (active) or not started (planned).
+public static class ActivityStatus
+{
+    public const string Done = "done";
+    public const string Active = "active";
+    public const string Planned = "planned";
+
+    public static readonly string[] All = [Done, Active, Planned];
+}
+
+// Part of the day an entry was done or is planned for.
+public static class PartsOfDay
+{
+    public static readonly string[] All = ["morning", "afternoon", "evening"];
 }

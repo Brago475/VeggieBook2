@@ -279,6 +279,9 @@ public class SuperTrackerContext(DbContextOptions<SuperTrackerContext> options) 
             e.Property(x => x.Distance).HasColumnName("distance");              // 048
             e.Property(x => x.DistanceUnit).HasColumnName("distance_unit");     // 048
             e.Property(x => x.Note).HasColumnName("note");                      // 048
+            e.Property(x => x.Status).HasColumnName("status");                  // 049
+            e.Property(x => x.StartedAt).HasColumnName("started_at");           // 049
+            e.Property(x => x.PartOfDay).HasColumnName("part_of_day");          // 049
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at");           // 048
             e.Property(x => x.DeletedAt).HasColumnName("deleted_at");

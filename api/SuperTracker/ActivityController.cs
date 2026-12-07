@@ -17,27 +17,40 @@ namespace VeggieBook.Api.SuperTracker;
 //   PUT    /api/supertracker/my-activities/order               { activityIds } sets the order
 //   DELETE /api/supertracker/my-activities/{activityId}        hides it from the list (removed_at)
 //   GET    /api/supertracker/days/{yyyy-MM-dd}/activities      the day's activities and its week
-//   POST   /api/supertracker/days/{yyyy-MM-dd}/activities      { activityId, minutes, distance?, note?, sets? }
-//   PUT    /api/supertracker/activity-entries/{id}             { minutes, distance?, note?, sets? }
+//   POST   /api/supertracker/days/{yyyy-MM-dd}/activities      { activityId, minutes, distance?, note?, sets?, status?, partOfDay? }
+//   PUT    /api/supertracker/activity-entries/{id}             { minutes, distance?, note?, sets?, status?, partOfDay? }
+//   POST   /api/supertracker/activity-entries/{id}/start       not started to in progress
+//   POST   /api/supertracker/activity-entries/{id}/finish      { minutes?, partOfDay? } in progress to done
 //   DELETE /api/supertracker/activity-entries/{id}             hides the entry (deleted_at)
+//
+// Status is done (default), active (in progress, with a start time) or
+// planned (not started). Only done entries count toward the week. For an
+// active entry, minutes is the goal until it is finished; finish takes the
+// minutes the client timed, or the time since start.
 //
 // Weeks run Monday to Sunday. Toward the weekly goal, moderate minutes count
 // once and vigorous minutes twice; light minutes are logged but not counted.
 // Intensity comes from the activity list (the original METs rule). Muscle
-// days are days with at least one muscle strengthening activity.
+// days are days with at least one done muscle strengthening activity.
 //
 // Every activity carries its type (group) and variant (ActivityKinds).
 // Details follow the activity's kind: distance for distance activities,
 // sets for strength activities, a note for any. On edit, a detail left out
-// keeps its value; distance 0 clears it; sets replace the old ones, which
-// get removed_at. The first read of the list gives a new account its
-// starter list (ActivityStarter).
+// keeps its value; distance 0 clears it; partOfDay "" clears it; sets
+// replace the old ones, which get removed_at. The first read of the list
+// gives a new account its starter list (ActivityStarter).
 
 public record ActivitySetRequest(string? Exercise, int? Sets, int? Reps, decimal? WeightLb);
 
-public record AddActivityRequest(int? ActivityId, int? Minutes, decimal? Distance, string? Note, ActivitySetRequest[]? Sets);
+public record AddActivityRequest(
+    int? ActivityId, int? Minutes, decimal? Distance, string? Note, ActivitySetRequest[]? Sets,
+    string? Status, string? PartOfDay);
 
-public record EditActivityRequest(int? Minutes, decimal? Distance, string? Note, ActivitySetRequest[]? Sets);
+public record EditActivityRequest(
+    int? Minutes, decimal? Distance, string? Note, ActivitySetRequest[]? Sets,
+    string? Status, string? PartOfDay);
+
+public record FinishActivityRequest(int? Minutes, string? PartOfDay);
 
 public record AddMyActivityRequest(int? ActivityId);
 
@@ -247,10 +260,11 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
             .GroupBy(s => s.EntryId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        var moderate = rows.Where(r => r.a.Intensity == "moderate").Sum(r => (int)r.e.Minutes);
-        var vigorous = rows.Where(r => r.a.Intensity == "vigorous").Sum(r => (int)r.e.Minutes);
-        var light = rows.Where(r => r.a.Intensity == "light").Sum(r => (int)r.e.Minutes);
-        var muscleDays = rows.Where(r => r.a.Muscle).Select(r => r.e.DoneOn).Distinct().Count();
+        var done = rows.Where(r => r.e.Status == ActivityStatus.Done).ToList();
+        var moderate = done.Where(r => r.a.Intensity == "moderate").Sum(r => (int)r.e.Minutes);
+        var vigorous = done.Where(r => r.a.Intensity == "vigorous").Sum(r => (int)r.e.Minutes);
+        var light = done.Where(r => r.a.Intensity == "light").Sum(r => (int)r.e.Minutes);
+        var muscleDays = done.Where(r => r.a.Muscle).Select(r => r.e.DoneOn).Distinct().Count();
 
         Response.Headers.CacheControl = "no-store";
         return Ok(new
@@ -275,12 +289,15 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
                     distance = r.e.Distance,
                     distanceUnit = r.e.DistanceUnit,
                     note = r.e.Note,
-                    sets = (setsOf.TryGetValue(r.e.Id, out var list) ? list : []).Select(s => new
+                    status = r.e.Status,
+                    startedAt = r.e.StartedAt is DateTime s ? DateTime.SpecifyKind(s, DateTimeKind.Utc) : (DateTime?)null,
+                    partOfDay = r.e.PartOfDay,
+                    sets = (setsOf.TryGetValue(r.e.Id, out var list) ? list : []).Select(x => new
                     {
-                        exercise = s.Exercise,
-                        sets = s.Sets,
-                        reps = s.Reps,
-                        weightLb = s.WeightLb
+                        exercise = x.Exercise,
+                        sets = x.Sets,
+                        reps = x.Reps,
+                        weightLb = x.WeightLb
                     })
                 };
             }),
@@ -298,7 +315,7 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
                 days = Enumerable.Range(0, 7).Select(i =>
                 {
                     var d = start.AddDays(i);
-                    var dayRows = rows.Where(r => r.e.DoneOn == d).ToList();
+                    var dayRows = done.Where(r => r.e.DoneOn == d).ToList();
                     return new
                     {
                         date = Iso(d),
@@ -318,6 +335,10 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         if (!St2Dates.TryDay(date, out var day)) return BadDate();
         if (req.Minutes is not int minutes || minutes < MinMinutes || minutes > MaxMinutes) return BadMinutes();
 
+        var status = req.Status ?? ActivityStatus.Done;
+        if (!ActivityStatus.All.Contains(status)) return BadStatus();
+        if (!ValidPart(req.PartOfDay)) return BadPartOfDay();
+
         var activity = req.ActivityId is int id
             ? await db.Activities.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id && a.Active)
             : null;
@@ -328,13 +349,17 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
 
         await using var tx = await db.Database.BeginTransactionAsync();
 
+        var now = DateTime.UtcNow;
         var entry = new St2ActivityEntry
         {
             UserId = uid,
             DoneOn = day,
             ActivityId = activity.Id,
             Minutes = (short)minutes,
-            CreatedAt = DateTime.UtcNow
+            Status = status,
+            StartedAt = status == ActivityStatus.Active ? now : null,
+            PartOfDay = string.IsNullOrEmpty(req.PartOfDay) ? null : req.PartOfDay,
+            CreatedAt = now
         };
         SetDistance(entry, activity.Name, req.Distance);
         if (req.Note is not null) entry.Note = req.Note.Trim();
@@ -357,6 +382,8 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         var uid = CurrentUserId;
         if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
         if (req.Minutes is not int minutes || minutes < MinMinutes || minutes > MaxMinutes) return BadMinutes();
+        if (req.Status is string st && !ActivityStatus.All.Contains(st)) return BadStatus();
+        if (!ValidPart(req.PartOfDay)) return BadPartOfDay();
 
         var entry = await db.ActivityEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == uid);
         if (entry is null) return NotFound();
@@ -367,14 +394,22 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
 
         await using var tx = await db.Database.BeginTransactionAsync();
 
+        var now = DateTime.UtcNow;
         entry.Minutes = (short)minutes;
         SetDistance(entry, activity.Name, req.Distance);
         if (req.Note is not null) entry.Note = req.Note.Trim();
-        entry.UpdatedAt = DateTime.UtcNow;
+        if (req.PartOfDay is not null) entry.PartOfDay = req.PartOfDay.Length == 0 ? null : req.PartOfDay;
+
+        if (req.Status is string next && next != entry.Status)
+        {
+            if (next == ActivityStatus.Active) entry.StartedAt = now;
+            else if (next == ActivityStatus.Planned) entry.StartedAt = null;
+            entry.Status = next;
+        }
+        entry.UpdatedAt = now;
 
         if (req.Sets is { } sets)
         {
-            var now = DateTime.UtcNow;
             foreach (var old in await db.ActivitySets.Where(s => s.EntryId == entry.Id).ToListAsync())
                 old.RemovedAt = now;
             AddSets(entry.Id, sets);
@@ -383,6 +418,52 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return Ok(new { id = entry.Id });
+    }
+
+    // Not started to in progress. The start time is now.
+    [HttpPost("activity-entries/{id:long}/start")]
+    public async Task<IActionResult> Start(long id)
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+
+        var entry = await db.ActivityEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == uid);
+        if (entry is null) return NotFound();
+        if (entry.Status != ActivityStatus.Planned)
+            return Bad("That activity has already started.", "notPlanned");
+
+        var now = DateTime.UtcNow;
+        entry.Status = ActivityStatus.Active;
+        entry.StartedAt = now;
+        entry.UpdatedAt = now;
+        await db.SaveChangesAsync();
+        return Ok(new { id = entry.Id });
+    }
+
+    // In progress to done, with the timed minutes or the time since start.
+    [HttpPost("activity-entries/{id:long}/finish")]
+    public async Task<IActionResult> Finish(long id, [FromBody] FinishActivityRequest req)
+    {
+        var uid = CurrentUserId;
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+        if (req.Minutes is int m && (m < MinMinutes || m > MaxMinutes)) return BadMinutes();
+        if (!ValidPart(req.PartOfDay)) return BadPartOfDay();
+
+        var entry = await db.ActivityEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == uid);
+        if (entry is null) return NotFound();
+        if (entry.Status != ActivityStatus.Active || entry.StartedAt is not DateTime started)
+            return Bad("That activity is not in progress.", "notActive");
+
+        var now = DateTime.UtcNow;
+        var minutes = req.Minutes
+            ?? Math.Clamp((int)Math.Round((now - started).TotalMinutes), MinMinutes, MaxMinutes);
+
+        entry.Minutes = (short)minutes;
+        entry.Status = ActivityStatus.Done;
+        if (!string.IsNullOrEmpty(req.PartOfDay)) entry.PartOfDay = req.PartOfDay;
+        entry.UpdatedAt = now;
+        await db.SaveChangesAsync();
+        return Ok(new { id = entry.Id, minutes });
     }
 
     // Hides one of the account's own entries. The row is kept.
@@ -450,6 +531,10 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         return null;
     }
 
+    // Null keeps the current value; "" clears it.
+    private static bool ValidPart(string? part) =>
+        part is null || part.Length == 0 || PartsOfDay.All.Contains(part);
+
     private static int Counted(string intensity, short minutes) => intensity switch
     {
         "vigorous" => minutes * 2,
@@ -496,4 +581,10 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
 
     private BadRequestObjectResult BadActivity() =>
         BadRequest(new { error = "Choose an activity.", code = "invalidActivity" });
+
+    private BadRequestObjectResult BadStatus() =>
+        BadRequest(new { error = "Choose done, in progress or not started.", code = "invalidStatus" });
+
+    private BadRequestObjectResult BadPartOfDay() =>
+        BadRequest(new { error = "Choose morning, afternoon or evening.", code = "invalidPartOfDay" });
 }
