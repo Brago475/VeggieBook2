@@ -5,12 +5,13 @@ import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { clock, elapsedSeconds, entryLine } from '../../utils/activityText'
 import { count } from '../../utils/format'
 import { ActivityIcon } from './ActivityIcon'
+import '../../styles/activity/tones.css'
 
 // The logs of one day on the Activity screen ("Today" or the day picked in
 // the week): one card with a row per log, in progress first, then not
-// started, then done. Each row shows a status dot, the minutes or the
-// running timer, Start or Finish when it applies, and a menu (Edit, Delete)
-// that opens below the dots.
+// started, then done. Each row shows the type's color, a status dot, the
+// minutes or the running timer, Start or Finish when it applies, and a menu
+// (Edit, Delete) that opens below the dots.
 
 type Props = {
   title: string
@@ -73,7 +74,7 @@ export function TodayList({ title, emptyText, entries, now, locale, onOpen, onSt
                   : ''
             return (
               <li key={e.id} className="st2t-row">
-                <span className="st2a-icon is-sm" aria-hidden="true">
+                <span className={`st2a-icon is-sm tone-${e.icon}`} aria-hidden="true">
                   <ActivityIcon name={e.icon} size={18} />
                 </span>
                 <button type="button" className="st2t-main" onClick={() => onOpen(e)}>

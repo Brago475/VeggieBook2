@@ -94,6 +94,8 @@ const en = {
   nothingThisDay: 'Nothing logged this day.',
   doneCount: 'done',
   startedWord: 'started',
+  started: 'Started',
+  now: 'Now',
   about: 'about',
   start: 'Start',
   finish: 'Finish',

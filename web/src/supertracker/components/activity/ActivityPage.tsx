@@ -24,15 +24,16 @@ import { LogSheet, targetOf, targetOfEntry, type LogTarget } from './LogSheet'
 import { TodayList } from './TodayList'
 import '../../styles/activity/activity.css'
 import '../../styles/activity/week.css'
+import '../../styles/activity/tones.css'
 
 // The Activity screen: the week's counted minutes (its dates, a thin bar
 // and a button per day), the logs of the day shown (Start, Finish, Edit,
-// Delete), and My activities as tiles that open the log sheet for that day.
-// Tapping a day in the week shows that day's logs; it starts on the day
-// picked on Home. The starters always show first; Edit arranges or removes
-// the account's own activities only. Everything shown comes from the
-// account's own logs and list. In the app frame the top bar holds Back and
-// the title; on the website they show at the top.
+// Delete), and My activities as tiles in their type's color that open the
+// log sheet for that day. Tapping a day in the week shows that day's logs;
+// it starts on the day picked on Home. The starters always show first; Edit
+// arranges or removes the account's own activities only. Everything shown
+// comes from the account's own logs and list. In the app frame the top bar
+// holds Back and the title; on the website they show at the top.
 
 type Props = {
   date: string
@@ -273,7 +274,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
               <ul className="st2a-rows">
                 {ownList.map((act, i) => (
                   <li key={act.id} className="st2a-row">
-                    <span className="st2a-icon is-sm" aria-hidden="true">
+                    <span className={`st2a-icon is-sm tone-${act.icon}`} aria-hidden="true">
                       <ActivityIcon name={act.icon} size={18} />
                     </span>
                     <span className="st2a-row-text">
@@ -325,7 +326,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                 return (
                   <li key={act.id}>
                     <button type="button" className={`st2a-mine${s.on ? ' is-on' : ''}`} onClick={() => openType(act)}>
-                      <span className="st2a-icon is-sm" aria-hidden="true">
+                      <span className={`st2a-icon is-sm tone-${act.icon}`} aria-hidden="true">
                         <ActivityIcon name={act.icon} size={18} />
                       </span>
                       <span className="st2a-mine-name">{act.group}</span>

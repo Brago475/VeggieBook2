@@ -23,16 +23,29 @@ import {
 } from '../../api/activity/activityApi'
 import { useNow } from '../../hooks/activity/useNow'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
-import { clock, elapsedSeconds, pace, partOfDayAt, timedMinutes, variantLabel, volumeLb } from '../../utils/activityText'
+import { ST_TRACKER } from '../../strings/common/tracker'
+import {
+  clock,
+  clockTime,
+  elapsedSeconds,
+  pace,
+  partOfDayAt,
+  timedMinutes,
+  variantLabel,
+  volumeLb,
+} from '../../utils/activityText'
 import { count } from '../../utils/format'
 import { ActivityIcon } from './ActivityIcon'
 import { VariantPicker, type VariantOption } from './VariantPicker'
+import '../../styles/activity/tones.css'
+import '../../styles/activity/sheet-timer.css'
 
 // Logs one activity type, or changes a logged one. Every status shows the
-// same rows, so the sheet keeps one height: Which one?, When? (the timer
-// while in progress), How long? (the goal while in progress), How far? with
-// pace for distance activities, exercises for strength, and a progress
-// note. Status and Save stay at the bottom. A logged activity keeps its kind.
+// same rows, so the sheet keeps one height: Which one?, When? (Timer and
+// Started while in progress), How long? (the goal while in progress), How
+// far? with pace for distance activities, exercises for strength, and a
+// progress note. Status and Save stay at the bottom. A running activity
+// keeps its timer counting here. A logged activity keeps its kind.
 
 export type LogTarget = {
   activityId: number
@@ -109,6 +122,7 @@ function num(text: string): number {
 
 export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Props) {
   const a = useStrings(ST_ACTIVITY)
+  const t = useStrings(ST_TRACKER)
   const listId = useId()
   const titleId = useId()
 
@@ -132,7 +146,8 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
 
   const strength = chosen.kind === 'strength'
   const hasDistance = chosen.kind === 'distance'
-  const running = entry?.status === 'active' && entry.startedAt !== null
+  const startedAt = entry?.status === 'active' ? entry.startedAt : null
+  const running = startedAt !== null
   const now = useNow(status === 'active' && running)
 
   // The other kinds of this type, for Which one? A logged activity keeps its kind.
@@ -155,7 +170,8 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
   const paceText =
     status !== 'active' && chosen.unit === 'mi' && mins !== null && distOk && dist > 0 ? pace(mins, dist) : null
   const distStep = chosen.unit === 'laps' ? 1 : 0.5
-  const timerText = running && entry?.startedAt ? clock(elapsedSeconds(entry.startedAt, now)) : '0:00'
+  const timerText = startedAt ? clock(elapsedSeconds(startedAt, now)) : '0:00'
+  const startedText = startedAt ? clockTime(startedAt, t.locale) : a.now
 
   const parsed = rows.map((r) => ({
     exercise: r.exercise.trim(),
@@ -187,7 +203,7 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
   function pickStatus(next: EntryStatus) {
     setStatus(next)
     // Finishing a running activity from the sheet starts from the timed minutes.
-    if (next === 'done' && running && entry?.startedAt) setMinutes(String(timedMinutes(entry.startedAt, Date.now())))
+    if (next === 'done' && startedAt) setMinutes(String(timedMinutes(startedAt, Date.now())))
   }
 
   function stepMinutes(step: number) {
@@ -275,7 +291,7 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
         <header className="st2l-head">
           <span className="st2l-grip" aria-hidden="true" />
           <div className="st2l-title-row">
-            <span className="st2a-icon is-lg">
+            <span className={`st2a-icon is-lg tone-${chosen.icon}`}>
               <ActivityIcon name={chosen.icon} size={24} />
             </span>
             <div className="st2l-title-text">
@@ -369,16 +385,28 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
           )}
 
           {status === 'active' ? (
-            <section className="st2l-field">
-              <h3 className="st2l-label">{a.timer}</h3>
-              <div className="st2l-timer">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="13" r="8" />
-                  <path d="M12 9v4l3 2M9 2h6" />
-                </svg>
-                <strong>{timerText}</strong>
-              </div>
-            </section>
+            <div className="st2l-pair">
+              <section className="st2l-field">
+                <h3 className="st2l-label">{a.timer}</h3>
+                <div className="st2l-timer">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8" />
+                    <path d="M12 9v4l3 2M9 2h6" />
+                  </svg>
+                  <strong>{timerText}</strong>
+                </div>
+              </section>
+              <section className="st2l-field">
+                <h3 className="st2l-label">{a.started}</h3>
+                <div className="st2l-timer is-clock">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span>{startedText}</span>
+                </div>
+              </section>
+            </div>
           ) : (
             <section className="st2l-field">
               <h3 className="st2l-label">{a.when}</h3>

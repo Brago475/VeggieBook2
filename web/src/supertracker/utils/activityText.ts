@@ -67,15 +67,14 @@ export function clockTime(iso: string, locale: string): string {
   return new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
 }
 
-// The gray line under a row in Today:
-//   in progress  "General, started 6:58 PM"
+// The gray line under a row in the day's list:
+//   in progress  "Started 6:58 PM"
 //   not started  "Evening, about 45 min"
 //   done         "Morning, 3.5 mph, brisk, 1.5 mi, Moderate"
 export function entryLine(e: ActivityEntry, a: Words, locale: string): string {
   const part = e.partOfDay ? a.partsOfDay[e.partOfDay] : null
   if (e.status === 'active') {
-    const kind = variantLabel(e.variant, a)
-    return e.startedAt ? `${kind}, ${a.startedWord} ${clockTime(e.startedAt, locale)}` : kind
+    return e.startedAt ? `${a.started} ${clockTime(e.startedAt, locale)}` : a.inProgress
   }
   if (e.status === 'planned') return [part, `${a.about} ${count(e.minutes)} ${a.min}`].filter(Boolean).join(', ')
   return [part, entrySub(e, a)].filter(Boolean).join(', ')

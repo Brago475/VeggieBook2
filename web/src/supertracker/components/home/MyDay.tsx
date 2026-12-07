@@ -11,13 +11,14 @@ import { weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { ActivityIcon } from '../activity/ActivityIcon'
 import '../../styles/activity/activity.css'
+import '../../styles/activity/tones.css'
 import '../../styles/home/myday.css'
 
 // My day on the Home Page (B2): the Activity tile (the week's counted
-// minutes and a bar per day; the arrow opens Activity) beside the My
-// Journal tile (the note and feelings; the pencil opens the journal), then
-// the day's activities to view, in progress first, each with its status.
-// Logging happens on Activity.
+// minutes and a bar per day, Sunday first; the arrow opens Activity) beside
+// the My Journal tile (the note and feelings; the pencil opens the
+// journal), then the day's activities to view in their type's color, in
+// progress first, each with its status. Logging happens on Activity.
 
 type JournalNote = { note: string; tags: readonly string[] } | null
 
@@ -136,7 +137,7 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
               const statusText = e.status === 'active' ? a.inProgress : e.status === 'planned' ? a.notStarted : a.done
               return (
                 <li key={e.id} className="st2d-row">
-                  <span className="st2d-icon is-row" aria-hidden="true">
+                  <span className={`st2d-icon is-row tone-${e.icon}`} aria-hidden="true">
                     <ActivityIcon name={e.icon} />
                   </span>
                   <span className="st2d-row-text">

@@ -1,0 +1,23 @@
+/* The log sheet while an activity is in progress: Timer and Started side
+   by side, the same height as the When? row they replace. Loaded after
+   activity.css. */
+
+.st2l-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.st2l-pair .st2l-timer {
+  min-width: 0;
+}
+
+.st2l-timer.is-clock span {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
