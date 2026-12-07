@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
-import {
-  ACTIVITY_CATEGORIES,
-  searchActivities,
-  type Activity,
-  type ActivityCategory,
-} from '../../api/activity/activityApi'
+import { getActivityTypes, type Activity, type ActivityTypeInfo } from '../../api/activity/activityApi'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
-import { groupByType } from '../../utils/activityText'
 import { ActivityIcon } from './ActivityIcon'
+import '../../styles/activity/tones.css'
 
-// Add an activity: search the whole list, or browse one category, shown by
-// broad type ("Walking", "Running"). A type with several kinds says how
-// many. Types already in the list carry a check. Tapping one adds it to My
+// Add an activity: the main types (Walking, Running, Cycling and so on),
+// each with its color, icon and number of kinds; search finds every other
+// type. Types already in the list carry a check. Tapping one adds it to My
 // activities when needed and opens the log sheet for it.
 
 type Props = {
@@ -22,7 +17,7 @@ type Props = {
 
 type Found = {
   key: string
-  list: Activity[] | null
+  list: ActivityTypeInfo[] | null
   error: string | null
 }
 
@@ -32,16 +27,14 @@ const SEARCH_DELAY_MS = 250
 export function AddActivityPage({ inGroups, onPick }: Props) {
   const a = useStrings(ST_ACTIVITY)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<ActivityCategory>('walking')
   const [found, setFound] = useState<Found | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const q = query.trim()
   const words = q.length >= MIN_QUERY ? q : ''
-  const key = words !== '' ? `q|${words}` : `c|${category}`
-  const current = found !== null && found.key === key ? found : null
-  const types = current?.list ? groupByType(current.list) : []
+  const current = found !== null && found.key === words ? found : null
+  const types = current?.list ?? []
 
   // Waits for a pause in typing, and keeps each result with the search it
   // belongs to, so a slow answer never shows under a newer one.
@@ -49,12 +42,12 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
     let cancelled = false
     const timer = window.setTimeout(
       () => {
-        searchActivities(words, words !== '' ? null : category)
+        getActivityTypes(words)
           .then((list) => {
-            if (!cancelled) setFound({ key, list, error: null })
+            if (!cancelled) setFound({ key: words, list, error: null })
           })
           .catch((err) => {
-            if (!cancelled) setFound({ key, list: null, error: err instanceof Error ? err.message : '' })
+            if (!cancelled) setFound({ key: words, list: null, error: err instanceof Error ? err.message : '' })
           })
       },
       words !== '' ? SEARCH_DELAY_MS : 0,
@@ -63,7 +56,7 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [words, category, key])
+  }, [words])
 
   async function pick(activity: Activity) {
     setBusy(true)
@@ -93,22 +86,6 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
         />
       </label>
 
-      {words === '' && (
-        <div className="st2-chips" role="group" aria-label={a.categoryLabel}>
-          {ACTIVITY_CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={`st2-chip${category === c ? ' is-on' : ''}`}
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-            >
-              {a.categories[c]}
-            </button>
-          ))}
-        </div>
-      )}
-
       {error !== null && (
         <p className="st2-error" role="alert">
           {error || a.loadFailed}
@@ -125,7 +102,7 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
         <ul className="st2a-grid is-3">
           {types.map((type) => {
             const added = inGroups.includes(type.group)
-            const sub = type.members.length > 1 ? `${type.members.length} ${a.kinds}` : a[type.pick.intensity]
+            const sub = type.count > 1 ? `${type.count} ${a.kinds}` : a[type.pick.intensity]
             return (
               <li key={type.group}>
                 <button
@@ -135,8 +112,8 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
                   disabled={busy}
                   onClick={() => void pick(type.pick)}
                 >
-                  <span className="st2a-icon is-sm" aria-hidden="true">
-                    <ActivityIcon name={type.pick.icon} size={18} />
+                  <span className={`st2a-icon is-sm tone-${type.icon}`} aria-hidden="true">
+                    <ActivityIcon name={type.icon} size={18} />
                   </span>
                   <span className="st2a-tile-name">{type.group}</span>
                   <span className="st2a-tile-level">{added ? a.inList : sub}</span>

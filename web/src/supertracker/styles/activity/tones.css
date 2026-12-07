@@ -1,0 +1,72 @@
+/* Activity type colors: a gradient icon tile per activity family, keyed by
+   the icon name from the API (tone-walking, tone-running and so on). Used
+   on the Activity screen, the log sheet, Add an activity and the Home
+   Page. These are the only gradients in SuperTracker2. */
+
+:is(.st2a-icon, .st2d-icon)[class*='tone-'] {
+  color: #ffffff;
+}
+
+:is(.st2a-icon, .st2d-icon).tone-walking {
+  background: linear-gradient(135deg, #34c759, #1f9d55);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-running {
+  background: linear-gradient(135deg, #ff9f0a, #ff5e3a);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-cycling {
+  background: linear-gradient(135deg, #5ac8fa, #0a84ff);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-lifting {
+  background: linear-gradient(135deg, #8e8cf8, #5e5ce6);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-swimming {
+  background: linear-gradient(135deg, #64d2ff, #0077c8);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-yoga {
+  background: linear-gradient(135deg, #ff8fb1, #ff2d55);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-dancing {
+  background: linear-gradient(135deg, #da8fff, #bf5af2);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-hiking {
+  background: linear-gradient(135deg, #c8a27a, #8b6b47);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-basketball {
+  background: linear-gradient(135deg, #ffb340, #f47a00);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-soccer {
+  background: linear-gradient(135deg, #4cd9a0, #0f9d6e);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-tennis {
+  background: linear-gradient(135deg, #b5d334, #7cb518);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-jumprope {
+  background: linear-gradient(135deg, #ff6b6b, #d62f2f);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-rowing {
+  background: linear-gradient(135deg, #4facfe, #2b5fd9);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-gardening {
+  background: linear-gradient(135deg, #9be15d, #3fa34d);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-stretching {
+  background: linear-gradient(135deg, #5eead4, #0d9488);
+}
+
+:is(.st2a-icon, .st2d-icon).tone-other {
+  background: linear-gradient(135deg, #a1a1aa, #6b7280);
+}

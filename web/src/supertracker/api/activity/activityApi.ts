@@ -9,7 +9,7 @@ import { apiFetch } from '../../../utils/api'
 //
 // Status: done (counts toward the week), active (in progress, with
 // startedAt) or planned (not started). For an active entry, minutes is the
-// goal until it is finished.
+// goal until it is finished. Weeks run Sunday to Saturday.
 //
 // My activities: the starters come first with fixed true; they cannot be
 // removed or moved.
@@ -71,6 +71,16 @@ export type Activity = {
   fixed?: boolean
 }
 
+// One type in Add an activity: how many kinds it has and the kind logged
+// by default.
+export type ActivityTypeInfo = {
+  group: string
+  icon: ActivityIconName
+  kind: ActivityKind
+  count: number
+  pick: Activity
+}
+
 export type ActivitySet = {
   exercise: string
   sets: number
@@ -105,7 +115,7 @@ export type ActivityWeekDay = {
   countedMinutes: number
 }
 
-// Monday to Sunday, done entries only. countedMinutes is moderate plus
+// Sunday to Saturday, done entries only. countedMinutes is moderate plus
 // twice vigorous.
 export type ActivityWeek = {
   start: string
@@ -159,6 +169,13 @@ export function searchActivities(q: string, category: ActivityCategory | null): 
   if (q) params.set('q', q)
   if (category) params.set('category', category)
   return apiFetch<Activity[]>(`/supertracker/activities?${params.toString()}`)
+}
+
+// The main types, or every type matching q.
+export function getActivityTypes(q: string): Promise<ActivityTypeInfo[]> {
+  const params = new URLSearchParams()
+  if (q) params.set('q', q)
+  return apiFetch<ActivityTypeInfo[]>(`/supertracker/activities/types?${params.toString()}`)
 }
 
 export function getRecentActivities(): Promise<Activity[]> {

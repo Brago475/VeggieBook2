@@ -10,6 +10,7 @@ namespace VeggieBook.Api.SuperTracker;
 // tracked.
 //
 //   GET    /api/supertracker/activities?q=&category=          search the activity list
+//   GET    /api/supertracker/activities/types?q=               one entry per type: the main types, or every type matching q
 //   GET    /api/supertracker/activities/recent                 activities this account logged lately
 //   GET    /api/supertracker/activities/{id}/variants          every activity of the same type
 //   GET    /api/supertracker/my-activities                     the fixed starters, then the account's own list
@@ -32,10 +33,10 @@ namespace VeggieBook.Api.SuperTracker;
 // active entry, minutes is the goal until it is finished; finish takes the
 // minutes the client timed, or the time since start.
 //
-// Weeks run Monday to Sunday. Toward the weekly goal, moderate minutes count
-// once and vigorous minutes twice; light minutes are logged but not counted.
-// Intensity comes from the activity list (the original METs rule). Muscle
-// days are days with at least one done muscle strengthening activity.
+// Weeks run Sunday to Saturday. Toward the weekly goal, moderate minutes
+// count once and vigorous minutes twice; light minutes are logged but not
+// counted. Intensity comes from the activity list (the original METs rule).
+// Muscle days are days with at least one done muscle strengthening activity.
 //
 // Every activity carries its type (group) and variant (ActivityKinds).
 // Details follow the activity's kind: distance for distance activities,
@@ -77,6 +78,13 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
 
     public static readonly string[] Categories = ["walking", "conditioning", "sports", "home", "occupation", "other"];
 
+    // The main types in Add an activity, by icon, in this order.
+    private static readonly string[] TypeOrder =
+    [
+        "walking", "running", "cycling", "lifting", "swimming", "yoga", "hiking", "dancing",
+        "basketball", "soccer", "tennis", "gardening", "jumprope", "rowing", "stretching"
+    ];
+
     private Guid CurrentUserId =>
         Auth.AuthSetup.UserId(User) ?? throw new InvalidOperationException("Signed-in user has no id.");
 
@@ -112,6 +120,45 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
 
         Response.Headers.CacheControl = "no-store";
         return Ok(rows.Select(Shape));
+    }
+
+    // One entry per type with its icon, kind count and the kind to log by
+    // default. Without q: the main types (those with their own icon). With
+    // q: every type whose name, or one of whose kinds, has all the words.
+    [HttpGet("activities/types")]
+    public async Task<IActionResult> Types([FromQuery] string? q)
+    {
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, CurrentUserId)) return SuperTrackerAccess.AccountRequired();
+
+        var all = await db.Activities.AsNoTracking().Where(a => a.Active).OrderBy(a => a.Position).ToListAsync();
+        var words = (q ?? "")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Take(6)
+            .ToArray();
+
+        bool Has(string text) => words.All(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
+
+        var types = all
+            .GroupBy(a => ActivityKinds.GroupOf(a.Name).Key)
+            .Select(g => new { Key = g.Key, Members = g.ToList(), Icon = ActivityKinds.IconOf(g.First().Name) })
+            .Where(t => words.Length == 0
+                ? t.Icon != ActivityKinds.OtherIcon
+                : Has(t.Key) || t.Members.Any(m => Has(m.Name)))
+            .OrderBy(t => TypeRank(t.Icon))
+            .ThenBy(t => t.Members[0].Position)
+            .Take(SearchLimit)
+            .Select(t => new
+            {
+                group = t.Key,
+                icon = t.Icon,
+                kind = ActivityKinds.KindOf(t.Members[0].Name),
+                count = t.Members.Count,
+                pick = Shape(PickOf(t.Members))
+            })
+            .ToList();
+
+        Response.Headers.CacheControl = "no-store";
+        return Ok(types);
     }
 
     [HttpGet("activities/recent")]
@@ -507,6 +554,24 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
             .ToList();
     }
 
+    // A type's place in Add an activity: main types in TypeOrder, then the rest.
+    private static int TypeRank(string icon)
+    {
+        var i = Array.IndexOf(TypeOrder, icon);
+        return i < 0 ? TypeOrder.Length : i;
+    }
+
+    // The kind logged by default: the general kind, else the first moderate
+    // kind, else the first kind.
+    private static St2Activity PickOf(List<St2Activity> members) =>
+        members.FirstOrDefault(m =>
+        {
+            var v = ActivityKinds.GroupOf(m.Name).Variant;
+            return v.Length == 0 || v.StartsWith("General", StringComparison.OrdinalIgnoreCase);
+        })
+        ?? members.FirstOrDefault(m => m.Intensity == "moderate")
+        ?? members[0];
+
     // Distance 0 clears it; null keeps the current value.
     private static void SetDistance(St2ActivityEntry entry, string activityName, decimal? distance)
     {
@@ -608,8 +673,9 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         };
     }
 
+    // Weeks start on Sunday.
     private static DateOnly WeekStart(DateOnly day) =>
-        day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+        day.AddDays(-(int)day.DayOfWeek);
 
     private static string Iso(DateOnly day) =>
         day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
