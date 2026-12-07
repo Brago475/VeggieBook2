@@ -1,8 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import { NO_AMOUNTS, type DayEntry, type Meal } from '@web/supertracker/api/food/foodLogApi'
 import { copyPlan } from '@web/supertracker/api/plan/planApi'
-import { ActivityPage } from '@web/supertracker/components/activity/ActivityPage'
 import { AddFood } from '@web/supertracker/components/food/AddFood'
 import { AddVegetables } from '@web/supertracker/components/food/AddVegetables'
 import { EditEntry } from '@web/supertracker/components/food/EditEntry'
@@ -15,6 +14,7 @@ import { dayLabel } from '@web/supertracker/utils/dates'
 import { DayPanel } from '../../components/today/DayPanel'
 import { EatColumn } from '../../components/today/EatColumn'
 import { MoveColumn } from '../../components/today/MoveColumn'
+import { useFitScale } from '../../hooks/useFitScale'
 import '@web/supertracker/styles/supertracker.css'
 import '@web/supertracker/styles/home/today.css'
 import '@web/supertracker/styles/common/tools.css'
@@ -24,27 +24,24 @@ import '@web/supertracker/styles/plan/planner.css'
 import '../../styles/today/page.css'
 
 // Desktop Today (wider than 900px): the green day panel, then the Eat and
-// Move columns. Days after today show the shared plan view in the Eat
-// column, without what the panel already shows. Until the account has a
-// plan, the shared screens show instead (fallback). Same data as the app
-// (useToday).
+// Move columns, laid out at the mockup's size and scaled to fill larger
+// screens (useFitScale). Activity is logged inside the Move column. Days
+// after today show the shared plan view in the Eat column, without what
+// the panel already shows. Until the account has a plan, the shared
+// screens show instead (fallback). Same data as the app (useToday).
 
 type Props = {
   onLookup: () => void
   fallback: ReactNode
 }
 
-type Screen =
-  | { kind: 'none' }
-  | { kind: 'food'; meal: Meal }
-  | { kind: 'edit'; entry: DayEntry }
-  | { kind: 'vegetables' }
-  | { kind: 'activity' }
+type Screen = { kind: 'none' } | { kind: 'food'; meal: Meal } | { kind: 'edit'; entry: DayEntry } | { kind: 'vegetables' }
 
 export function TodayDesk({ onLookup, fallback }: Props) {
   const t = useStrings(ST_TRACKER)
   const { state } = useSuperTracker()
   const data = useToday()
+  const fit = useFitScale()
   const [screen, setScreen] = useState<Screen>({ kind: 'none' })
   const close = () => setScreen({ kind: 'none' })
 
@@ -54,7 +51,6 @@ export function TodayDesk({ onLookup, fallback }: Props) {
 
   const { date, today, planning, target, day, activity, planDay, todayPlan, totals, reloadFood } = data
   const dayName = dayLabel(date, t.locale, { today: t.today, yesterday: t.yesterday }).toLowerCase()
-  const activityDate = planning ? today : date
 
   if (screen.kind === 'food') {
     return (
@@ -89,23 +85,6 @@ export function TodayDesk({ onLookup, fallback }: Props) {
     )
   }
 
-  if (screen.kind === 'activity') {
-    return (
-      <div className="st2 is-site stw-screen">
-        <ActivityPage
-          date={activityDate}
-          day={activity.day}
-          error={activity.error}
-          onReload={() => void activity.reload()}
-          onBack={() => {
-            void activity.reload()
-            close()
-          }}
-        />
-      </div>
-    )
-  }
-
   const banner =
     date === today && todayPlan.day ? (
       <PlanBanner
@@ -119,61 +98,62 @@ export function TodayDesk({ onLookup, fallback }: Props) {
     ) : null
 
   return (
-    <div className="stw-today">
-      <DayPanel
-        date={date}
-        today={today}
-        plan={plan}
-        totals={totals ?? NO_AMOUNTS}
-        onDateChange={data.setDate}
-        onSearch={onLookup}
-        onMeal={(meal) => setScreen({ kind: 'food', meal })}
-      />
+    <div className="stw-fit" ref={fit.ref}>
+      <div className="stw-today" style={{ zoom: fit.scale, '--z': fit.scale } as CSSProperties}>
+        <DayPanel
+          date={date}
+          today={today}
+          plan={plan}
+          totals={totals ?? NO_AMOUNTS}
+          onDateChange={data.setDate}
+          onSearch={onLookup}
+          onMeal={(meal) => setScreen({ kind: 'food', meal })}
+        />
 
-      {planning ? (
-        <section className="stw-lane st2">
-          <PlanDayView
+        {planning ? (
+          <section className="stw-lane st2">
+            <PlanDayView
+              date={date}
+              plan={plan}
+              day={planDay.day}
+              error={planDay.error}
+              bare
+              onDateChange={data.setDate}
+              onRetry={() => void planDay.reload()}
+              onAddFood={(meal) => setScreen({ kind: 'food', meal })}
+              onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
+              onRemove={(id) => void planDay.remove(id)}
+              onEdit={(entry) => setScreen({ kind: 'edit', entry })}
+              onCopy={async (toDate) => {
+                const res = await copyPlan(date, toDate)
+                if (toDate === today) await todayPlan.reload()
+                return res.copied
+              }}
+            />
+          </section>
+        ) : (
+          <EatColumn
             date={date}
             plan={plan}
-            day={planDay.day}
-            error={planDay.error}
-            bare
-            onDateChange={data.setDate}
-            onRetry={() => void planDay.reload()}
+            day={day.day}
+            error={day.error}
+            banner={banner}
+            onRetry={() => void day.reload()}
+            onChanged={() => void day.reload()}
             onAddFood={(meal) => setScreen({ kind: 'food', meal })}
-            onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
-            onRemove={(id) => void planDay.remove(id)}
             onEdit={(entry) => setScreen({ kind: 'edit', entry })}
-            onCopy={async (toDate) => {
-              const res = await copyPlan(date, toDate)
-              if (toDate === today) await todayPlan.reload()
-              return res.copied
-            }}
+            onRemove={(id) => void day.remove(id)}
           />
-        </section>
-      ) : (
-        <EatColumn
-          date={date}
-          plan={plan}
-          day={day.day}
-          error={day.error}
-          banner={banner}
-          onRetry={() => void day.reload()}
-          onChanged={() => void day.reload()}
-          onAddFood={(meal) => setScreen({ kind: 'food', meal })}
-          onEdit={(entry) => setScreen({ kind: 'edit', entry })}
-          onRemove={(id) => void day.remove(id)}
-        />
-      )}
+        )}
 
-      <MoveColumn
-        date={activityDate}
-        today={today}
-        activity={activity.day}
-        error={activity.error}
-        onReload={() => void activity.reload()}
-        onOpenActivity={() => setScreen({ kind: 'activity' })}
-      />
+        <MoveColumn
+          date={planning ? today : date}
+          today={today}
+          activity={activity.day}
+          error={activity.error}
+          onReload={() => void activity.reload()}
+        />
+      </div>
     </div>
   )
 }

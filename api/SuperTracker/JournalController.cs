@@ -11,10 +11,12 @@ namespace VeggieBook.Api.SuperTracker;
 //
 //   GET    /api/supertracker/journal/{yyyy-MM-dd}          one day's note (entry is null when none)
 //   GET    /api/supertracker/journal?from=&to=             notes in a range of up to 90 days, newest first
-//   PUT    /api/supertracker/journal/{yyyy-MM-dd}          { note, tags }; empty note and no tags clears it
+//   PUT    /api/supertracker/journal/{yyyy-MM-dd}          { note, tags, mood? }; empty note, no tags and no mood clears it
 //   DELETE /api/supertracker/journal/{yyyy-MM-dd}          clears the note (cleared_at; the row is kept)
+//
+// Mood: left out keeps the current value; "" clears it.
 
-public record JournalRequest(string? Note, string[]? Tags);
+public record JournalRequest(string? Note, string[]? Tags, string? Mood);
 
 [ApiController]
 [Route("api/supertracker/journal")]
@@ -26,6 +28,8 @@ public class JournalController(SuperTrackerContext db, AccountsContext accounts)
 
     public static readonly string[] Tags =
         ["hungry", "full", "tired", "stressed", "energized", "ate-out", "celebration"];
+
+    public static readonly string[] Moods = ["rough", "low", "okay", "good", "great"];
 
     private Guid CurrentUserId =>
         AuthSetup.UserId(User) ?? throw new InvalidOperationException("Signed-in user has no id.");
@@ -77,10 +81,15 @@ public class JournalController(SuperTrackerContext db, AccountsContext accounts)
         if (tags.Any(t => !Tags.Contains(t)))
             return BadRequest(new { error = "Choose tags from the list.", code = "invalidTags" });
 
+        if (req.Mood is { Length: > 0 } m && !Moods.Contains(m))
+            return BadRequest(new { error = "Choose how the day went.", code = "invalidMood" });
+
         var entry = await db.JournalEntries.FirstOrDefaultAsync(j => j.UserId == uid && j.EntryDate == day);
         var now = DateTime.UtcNow;
 
-        if (note.Length == 0 && tags.Length == 0)
+        var mood = req.Mood is null ? entry?.Mood : req.Mood.Length == 0 ? null : req.Mood;
+
+        if (note.Length == 0 && tags.Length == 0 && mood is null)
         {
             if (entry is not null)
             {
@@ -97,6 +106,7 @@ public class JournalController(SuperTrackerContext db, AccountsContext accounts)
         }
         entry.Note = note;
         entry.Tags = Tags.Where(tags.Contains).ToArray();
+        entry.Mood = mood;
         entry.UpdatedAt = now;
         await db.SaveChangesAsync();
 
@@ -125,6 +135,7 @@ public class JournalController(SuperTrackerContext db, AccountsContext accounts)
         date = St2Dates.Iso(j.EntryDate),
         note = j.Note,
         tags = j.Tags,
+        mood = j.Mood,
         updatedAt = j.UpdatedAt
     };
 

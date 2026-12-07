@@ -1,5 +1,6 @@
-/* Move column on the desktop Today page. The Now card and icon tiles take
-   the activity's color from tones.css (st2d-icon tone-*). */
+/* Move column on the desktop Today page, sized as in the approved mockup.
+   Icon tiles and the Now card take the activity's color from tones.css
+   (st2d-icon tone-*). */
 
 .stw-move-head {
   display: flex;
@@ -24,13 +25,13 @@
 
 .stw-move-big {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 .stw-move-big strong {
-  font-size: 28px;
-  line-height: 1;
+  font-size: 26px;
+  letter-spacing: -0.01em;
   color: var(--text);
 }
 
@@ -49,12 +50,12 @@
   border-radius: 4px;
 }
 
-/* Minutes by day: short bars */
+/* Minutes by day: seven columns across the full width */
 
 .stw-mins {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -62,12 +63,13 @@
 
 .stw-mins li {
   display: grid;
+  flex: 1 1 0;
   justify-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .stw-mins-num {
-  height: 14px;
+  height: 13px;
   font-size: 11px;
   color: var(--text-muted);
 }
@@ -98,7 +100,7 @@
   color: var(--text);
 }
 
-/* Week stats */
+/* Week stats: three equal boxes in one row */
 
 .stw-stats {
   display: grid;
@@ -110,7 +112,7 @@
 .stw-stats div {
   display: grid;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 14px;
   background: var(--page);
   border-radius: 12px;
 }
@@ -137,8 +139,23 @@
   gap: 16px;
   width: auto;
   height: auto;
-  padding: 20px;
+  padding: 22px 20px;
   border-radius: 16px;
+}
+
+.stw-now-open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .stw-now-icon {
@@ -154,7 +171,6 @@
 
 .stw-now-text {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
 }
@@ -197,14 +213,14 @@
   font: inherit;
   font-size: 14px;
   font-weight: var(--weight-bold);
-  color: var(--text);
+  color: #e8590c;
   background: #ffffff;
   border: 0;
   border-radius: 8px;
   cursor: pointer;
 }
 
-/* Other activities */
+/* The day's other activities */
 
 .stw-acts {
   display: grid;
@@ -224,6 +240,13 @@
   border-radius: 12px;
 }
 
+.stw-move .stw-act-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
 .stw-act-main {
   display: flex;
   flex: 1 1 auto;
@@ -241,21 +264,6 @@
 
 .stw-act-main strong {
   font-size: 15px;
-}
-
-.stw-act-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.stw-act-line-text {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .stw-act-min {
@@ -284,6 +292,8 @@
   color: var(--text-muted);
 }
 
+/* Add an activity: dashed, full width */
+
 .stw-add-act {
   display: flex;
   align-items: center;
@@ -294,7 +304,7 @@
   font-size: 14px;
   font-weight: var(--weight-bold);
   color: var(--green-action);
-  background: none;
+  background: var(--surface);
   border: 1px dashed var(--green-light);
   border-radius: 10px;
   cursor: pointer;
@@ -309,6 +319,44 @@
   stroke-linecap: round;
 }
 
+/* Add an activity, inside the column */
+
+.stw-adding {
+  align-content: start;
+}
+
+.stw-sub-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stw-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--page);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.stw-back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Plans card */
 
 .stw-plans {
@@ -316,7 +364,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  background: var(--page);
+  background: #fff4ec;
   border-radius: 14px;
 }
 
@@ -324,6 +372,7 @@
   flex: 0 0 38px;
   width: 38px;
   height: 38px;
+  border-radius: 10px;
 }
 
 .stw-plans-text {
@@ -339,7 +388,7 @@
   position: relative;
   height: 6px;
   overflow: hidden;
-  background: var(--line);
+  background: #ffe1cc;
   border-radius: 3px;
 }
 

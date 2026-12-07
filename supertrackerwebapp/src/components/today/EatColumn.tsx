@@ -6,16 +6,16 @@ import { copyMeal, MEALS, NO_AMOUNTS, type Day, type DayEntry, type Meal } from 
 import { DayRow } from '@web/supertracker/components/common/DayRow'
 import { MealSheet } from '@web/supertracker/components/home/MealSheet'
 import { NutritionFacts } from '@web/supertracker/components/home/NutritionFacts'
-import { JournalSection } from '@web/supertracker/components/journal/JournalSection'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
 import { addDays, longDate } from '@web/supertracker/utils/dates'
 import { count } from '@web/supertracker/utils/format'
 import { percent } from '@web/supertracker/utils/stages'
 import { TODAY } from '../../strings/today'
+import { JournalCard } from './JournalCard'
 import '../../styles/today/eat.css'
 
 // Eat column for a logged day: today's plan banner, Nutrition facts inline,
-// a row per meal (opening the shared meal sheet) and My Journal.
+// a row per meal (opening the shared meal sheet) and the My Journal card.
 
 type Props = {
   date: string
@@ -103,22 +103,22 @@ export function EatColumn({ date, plan, day, error, banner, onRetry, onChanged, 
             <NutritionFacts date={date} plan={plan} totals={totals} compact titleId="stw-facts-title" />
           </div>
 
-          <p className="stw-lane-head">
-            <span>{TODAY.meals}</span>
-            <span>
-              {logged} {TODAY.of} {MEALS.length} {TODAY.logged}
-            </span>
-          </p>
-          <ul className="st2h-rows">
-            {MEALS.map((meal) => row(meal, t.meals[meal], entries.filter((e) => e.meal === meal), { kind: 'meal', meal }))}
-            {quick.length > 0 && row('quick', t.quickAdded, quick, { kind: 'quick' })}
-          </ul>
+          <div className="stw-sect">
+            <p className="stw-lane-head">
+              <span>{TODAY.meals}</span>
+              <span className="stw-lane-note">
+                {logged} {TODAY.of} {MEALS.length} {TODAY.logged}
+              </span>
+            </p>
+            <ul className="st2h-rows">
+              {MEALS.map((meal) => row(meal, t.meals[meal], entries.filter((e) => e.meal === meal), { kind: 'meal', meal }))}
+              {quick.length > 0 && row('quick', t.quickAdded, quick, { kind: 'quick' })}
+            </ul>
+          </div>
         </>
       )}
 
-      <div className="stw-journal">
-        <JournalSection date={date} />
-      </div>
+      <JournalCard date={date} />
 
       {openMeal !== null && (
         <MealSheet

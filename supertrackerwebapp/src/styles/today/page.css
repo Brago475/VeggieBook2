@@ -1,5 +1,8 @@
-/* Desktop Today page: no top bar, tight frame, panel plus two columns.
-   From 901 to 1279px, Eat and Move stack in the second column. */
+/* Desktop Today page, laid out as the approved mockup: the green panel
+   (400px), then Eat and Move (1 to 1.05), in the mockup's colors. The page
+   is laid out at 1340 by 984; on larger screens TodayDesk scales it up
+   evenly (zoom, --z). In a narrow frame, Eat and Move stack beside the
+   panel. */
 
 @media (min-width: 901px) {
   .site.is-bare .site-topbar {
@@ -11,11 +14,80 @@
   }
 }
 
+/* Mockup colors for the desktop Today page and its frame. */
+.site.is-bare {
+  --green: #50ad3d;
+  --green-action: #346e27;
+  --green-deep: #2c5a22;
+  --green-light: #a9d89b;
+  --green-tint: #f0fee6;
+  --text: #081e07;
+  --text-muted: #5f6360;
+  --line: #e4e6e3;
+  --page: #f6f6f6;
+}
+
+.stw-fit {
+  container-type: inline-size;
+}
+
 .stw-today {
   display: grid;
-  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-columns: 400px minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
+  min-height: calc((100vh - 16px) / var(--z, 1));
+}
+
+.stw-today > .stw-panel,
+.stw-today > .stw-lane {
+  position: static;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: visible;
+  text-align: left;
+}
+
+.stw-today > .stw-lane {
+  gap: 12px;
+  padding: 22px;
+  border-radius: 18px;
+}
+
+/* Every part of a column spans its full width. */
+.stw-today > .stw-panel > *,
+.stw-today > .stw-lane > * {
+  align-self: stretch;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+}
+
+/* Panel in the mockup's dark green with light green text. */
+.stw-today > .stw-panel {
+  background: #2c5a22;
+}
+
+.stw-panel .stw-kicker,
+.stw-panel .stw-gauge-label,
+.stw-panel .stw-gauge-ends,
+.stw-panel .stw-head,
+.stw-panel .stw-group-name,
+.stw-panel .st2h-tile-name,
+.stw-panel .stw-day {
+  color: #cfe8c6;
+}
+
+/* A heading and its content stay together. */
+.stw-sect {
+  display: grid;
+  gap: 10px;
 }
 
 .stw-screen {
@@ -23,7 +95,6 @@
   padding: 16px 0;
 }
 
-/* Plan tag beside the day title in the green panel */
 .stw-plan-tag {
   display: inline-block;
   margin-left: 10px;
@@ -37,22 +108,17 @@
   border-radius: 8px;
 }
 
-/* Plan view inside the Eat column */
 .stw-lane .st2-today {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
-@media (max-width: 1279px) {
+@container (max-width: 1180px) {
   .stw-today {
-    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+    grid-template-columns: 360px minmax(0, 1fr);
   }
 
   .stw-today > .stw-panel {
     grid-row: span 2;
-  }
-
-  .stw-today > .stw-lane {
-    min-height: 0;
   }
 }

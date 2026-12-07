@@ -1,16 +1,37 @@
 /* Eat column on the desktop Today page: white lane, inline Nutrition
-   facts, meal rows and a compact journal card. */
+   facts, meal rows and the journal card. */
 
 .stw-lane {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
-  min-height: calc(100vh - 16px);
-  padding: 22px;
+  padding: 20px;
   background: var(--surface);
   border-radius: 20px;
+}
+
+/* Section headings: bold capitals on the left, an optional plain note on
+   the right. */
+
+.stw-lane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stw-lane-note {
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* Nutrition facts inline */
@@ -28,36 +49,30 @@
   overflow: visible;
 }
 
+.stw-facts .st2n-plan {
+  margin-bottom: 10px;
+}
+
+.stw-facts .st2n-tabs {
+  margin-bottom: 8px;
+}
+
+.stw-facts .st2n-row {
+  padding: 8px 0;
+}
+
 .stw-facts .st2n-rows {
   margin-bottom: 0;
 }
 
 /* Meals */
 
-.stw-lane-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0;
-  font-size: 12px;
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.stw-lane-head span:last-child {
-  font-weight: var(--weight-regular);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .stw-lane .st2h-rows {
   gap: 8px;
 }
 
 .stw-lane .st2h-row-btn {
-  padding: 10px 12px 10px 16px;
+  padding: 10px 10px 10px 14px;
   background: var(--page);
   border-radius: 14px;
 }
@@ -73,7 +88,6 @@
 /* Journal card */
 
 .stw-journal {
-  margin-top: auto;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
