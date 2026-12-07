@@ -11,9 +11,9 @@ import { groupByType } from '../../utils/activityText'
 import { ActivityIcon } from './ActivityIcon'
 
 // Add an activity: search the whole list, or browse one category, shown by
-// type ("Walking", "Walking, uphill"). A type with several kinds says how
-// many; the exact kind is picked when logging. Types already in the list
-// carry a check. Tapping one adds the type's general kind to My activities.
+// broad type ("Walking", "Running"). A type with several kinds says how
+// many. Types already in the list carry a check. Tapping one adds it to My
+// activities when needed and opens the log sheet for it.
 
 type Props = {
   inGroups: string[]
@@ -122,14 +122,10 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
       ) : types.length === 0 ? (
         <p className="st2-hint">{a.noResults}</p>
       ) : (
-        <ul className="st2a-grid">
+        <ul className="st2a-grid is-3">
           {types.map((type) => {
             const added = inGroups.includes(type.group)
-            const sub = added
-              ? a.inList
-              : type.members.length > 1
-                ? `${type.members.length} ${a.kinds}`
-                : a[type.pick.intensity]
+            const sub = type.members.length > 1 ? `${type.members.length} ${a.kinds}` : a[type.pick.intensity]
             return (
               <li key={type.group}>
                 <button
@@ -139,14 +135,14 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
                   disabled={busy}
                   onClick={() => void pick(type.pick)}
                 >
-                  <span className="st2a-icon is-lg">
-                    <ActivityIcon name={type.pick.icon} size={24} />
+                  <span className="st2a-icon is-sm" aria-hidden="true">
+                    <ActivityIcon name={type.pick.icon} size={18} />
                   </span>
                   <span className="st2a-tile-name">{type.group}</span>
-                  <span className="st2a-tile-level">{sub}</span>
+                  <span className="st2a-tile-level">{added ? a.inList : sub}</span>
                   {added && (
                     <span className="st2a-check" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 12l5 5 9-10" />
                       </svg>
                     </span>
@@ -157,8 +153,6 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
           })}
         </ul>
       )}
-
-      <p className="st2a-hint">{a.tapToAdd}</p>
     </div>
   )
 }

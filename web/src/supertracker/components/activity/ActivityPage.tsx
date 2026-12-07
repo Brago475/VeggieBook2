@@ -1,24 +1,34 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
-import type { ActivityDay, ActivityEntry } from '../../api/activity/activityApi'
+import {
+  deleteActivity,
+  finishActivity,
+  startActivity,
+  type Activity,
+  type ActivityDay,
+  type ActivityEntry,
+} from '../../api/activity/activityApi'
 import { useMyActivities } from '../../hooks/activity/useMyActivities'
+import { useNow } from '../../hooks/activity/useNow'
 import { useShellBar, type ShellBar } from '../../hooks/shell/useShellBar'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
-import { entrySub, variantLabel } from '../../utils/activityText'
+import { byStatus, clock, elapsedSeconds, partOfDayAt, timedMinutes, variantLabel } from '../../utils/activityText'
 import { longDate, weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { ShellIcon } from '../shell/icons'
 import { ActivityIcon } from './ActivityIcon'
 import { AddActivityPage } from './AddActivityPage'
 import { LogSheet, targetOf, targetOfEntry, type LogTarget } from './LogSheet'
+import { TodayList } from './TodayList'
 import '../../styles/activity/activity.css'
 
-// The Activity screen: the week's counted minutes by day, the account's own
-// activity list by type (+ logs time; Edit order moves or removes), Add an
-// activity, and the day's logs with their details. In the app frame the top
-// bar holds Back, the title and Edit order; on the website they show at the
-// top.
+// The Activity screen: the week's counted minutes (a thin bar and a mark per
+// day), Today (the day's logs with Start, Finish, Edit and Delete), and My
+// activities as tiles that open the log sheet. Edit arranges or removes the
+// list. Add an activity opens the log sheet for the type picked. In the app
+// frame the top bar holds Back and the title; on the website they show at
+// the top.
 
 type Props = {
   date: string
@@ -30,8 +40,15 @@ type Props = {
 
 type Sheet = { target: LogTarget; entry?: ActivityEntry } | null
 
-const BAR_MAX = 80
-const BAR_FULL_MINUTES = 60
+// One tile per type, in list order.
+function oneEachType(list: Activity[]): Activity[] {
+  const seen = new Set<string>()
+  return list.filter((act) => {
+    if (seen.has(act.group)) return false
+    seen.add(act.group)
+    return true
+  })
+}
 
 export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const a = useStrings(ST_ACTIVITY)
@@ -40,26 +57,52 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const [adding, setAdding] = useState(false)
   const [ordering, setOrdering] = useState(false)
   const [sheet, setSheet] = useState<Sheet>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const bar: ShellBar = adding
     ? { title: a.addAnActivity, onBack: () => setAdding(false) }
-    : {
-        title: a.pageTitle,
-        onBack,
-        action: { label: ordering ? a.doneOrder : a.editOrder, onClick: () => setOrdering((o) => !o) },
-      }
+    : { title: a.pageTitle, onBack }
   const inFrame = useShellBar(bar)
 
+  const entries = day?.entries ?? []
+  const now = useNow(entries.some((e) => e.status === 'active'))
   const week = day?.week ?? null
   const counted = week?.countedMinutes ?? 0
   const goal = week?.goal ?? 150
   const met = counted >= goal
-  const entries = day?.entries ?? []
-  const list = my.list ?? []
+  const pct = goal > 0 ? Math.min(100, Math.round((counted / goal) * 100)) : 0
+  const fullList = my.list ?? []
+  const tiles = oneEachType(fullList)
   const dateText = longDate(date, t.locale)
 
-  const minutesFor = (group: string) =>
-    entries.filter((e) => e.group === group).reduce((sum, e) => sum + e.minutes, 0)
+  async function run(action: () => Promise<unknown>) {
+    setActionError(null)
+    try {
+      await action()
+      onReload()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : '')
+    }
+  }
+
+  // An in-progress log of the type opens as it is; otherwise a new log.
+  function openType(act: Activity) {
+    const running = entries.find((e) => e.group === act.group && e.status === 'active')
+    setSheet(running ? { target: targetOfEntry(running), entry: running } : { target: targetOf(act) })
+  }
+
+  function tileStatus(act: Activity): { text: string; on: boolean } {
+    const own = entries.filter((e) => e.group === act.group)
+    const running = own.find((e) => e.status === 'active')
+    if (running?.startedAt) return { text: `${a.inProgress}, ${clock(elapsedSeconds(running.startedAt, now))}`, on: true }
+    const doneMinutes = own.filter((e) => e.status === 'done').reduce((sum, e) => sum + e.minutes, 0)
+    if (doneMinutes > 0) return { text: `${a.doneToday}, ${count(doneMinutes)} ${a.min}`, on: true }
+    const planned = own.find((e) => e.status === 'planned')
+    if (planned) {
+      return { text: planned.partOfDay ? `${a.notStarted}, ${a.partsOfDay[planned.partOfDay]}` : a.notStarted, on: false }
+    }
+    return { text: a.tapToLog, on: false }
+  }
 
   function saved() {
     setSheet(null)
@@ -74,20 +117,17 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
             <ShellIcon name="back" size={22} stroke={2} />
           </button>
           <h1 className="st2a-title">{bar.title}</h1>
-          {bar.action && (
-            <button type="button" className="st2a-action" onClick={bar.action.onClick}>
-              {bar.action.label}
-            </button>
-          )}
         </header>
       )}
 
       {adding ? (
         <AddActivityPage
-          inGroups={list.map((x) => x.group)}
+          inGroups={fullList.map((x) => x.group)}
           onPick={async (act) => {
-            if (!list.some((x) => x.group === act.group)) await my.add(act)
+            const mine = fullList.find((x) => x.group === act.group)
+            if (!mine) await my.add(act)
             setAdding(false)
+            openType(mine ?? act)
           }}
         />
       ) : error !== null ? (
@@ -106,136 +146,147 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                 <strong>{count(counted)}</strong> {a.of} {goal} {a.min}
               </span>
             </div>
-            <ul className="st2a-bars">
+            <div
+              className="st2a-meter"
+              role="progressbar"
+              aria-label={a.thisWeek}
+              aria-valuemin={0}
+              aria-valuemax={goal}
+              aria-valuenow={Math.min(counted, goal)}
+            >
+              <span style={{ width: `${pct}%` }} />
+            </div>
+            <p className="st2a-week-left">{met ? a.goalMet : `${count(goal - counted)} ${a.minToGo}`}</p>
+            <ul className="st2a-days">
               {(week?.days ?? []).map((d) => {
-                const h = Math.max(4, Math.round(Math.min(1, d.countedMinutes / BAR_FULL_MINUTES) * BAR_MAX))
-                const cls = [d.date === date ? 'is-day' : '', d.countedMinutes > 0 ? 'is-done' : ''].join(' ').trim()
+                const done = d.minutes > 0
+                const cls = [d.date === date ? 'is-day' : '', done ? 'is-done' : ''].join(' ').trim()
                 return (
                   <li key={d.date} className={cls}>
-                    <span className="st2a-bar-num">{d.countedMinutes > 0 ? count(d.countedMinutes) : ''}</span>
-                    <span className="st2a-bar-track">
-                      <span className="st2a-bar" style={{ '--h': `${h}px` } as CSSProperties} />
+                    <span className="st2a-day-letter">{weekdayLetter(d.date, t.locale)}</span>
+                    <span className="st2a-day-mark">
+                      {done && (
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M5 12l5 5 9-10" />
+                        </svg>
+                      )}
                     </span>
-                    <span className="st2a-bar-day">{weekdayLetter(d.date, t.locale)}</span>
+                    <span className="st2a-day-min">{done ? `${count(d.minutes)} ${a.min}` : ''}</span>
                   </li>
                 )
               })}
             </ul>
-            <p className="st2a-week-left">{met ? a.goalMet : `${count(goal - counted)} ${a.minutesToGo}`}</p>
           </section>
 
-          <h2 className="st2h-section">{a.myActivities}</h2>
-          <section className="st2a-card is-list">
-            {my.list === null ? (
-              <p className="st2a-empty">{my.error !== null ? my.error || a.loadFailed : a.loading}</p>
-            ) : list.length === 0 ? (
-              <p className="st2a-empty">{a.listEmpty}</p>
-            ) : (
-              <ul className="st2a-rows">
-                {list.map((act, i) => {
-                  const mins = minutesFor(act.group)
-                  const status = mins > 0 ? `${count(mins)} ${a.minLogged}` : a.notLogged
-                  return (
-                    <li key={act.id} className="st2a-row">
-                      <span className="st2a-icon">
-                        <ActivityIcon name={act.icon} />
-                      </span>
-                      <span className="st2a-row-text">
-                        <strong>{act.group}</strong>
-                        <span>
-                          {variantLabel(act.variant, a)}, {status}
-                        </span>
-                      </span>
-                      {ordering ? (
-                        <span className="st2a-order">
-                          <button
-                            type="button"
-                            className="st2a-mini"
-                            aria-label={`${a.moveUp}: ${act.group}`}
-                            disabled={i === 0}
-                            onClick={() => void my.move(i, -1)}
-                          >
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M6 15l6-6 6 6" />
-                            </svg>
-                          </button>
-                          <button
-                            type="button"
-                            className="st2a-mini"
-                            aria-label={`${a.moveDown}: ${act.group}`}
-                            disabled={i === list.length - 1}
-                            onClick={() => void my.move(i, 1)}
-                          >
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M6 9l6 6 6-6" />
-                            </svg>
-                          </button>
-                          <button
-                            type="button"
-                            className="st2a-mini is-remove"
-                            aria-label={`${a.removeFromList}: ${act.group}`}
-                            onClick={() => void my.remove(act.id)}
-                          >
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                              <path d="M6 6l12 12M18 6L6 18" />
-                            </svg>
-                          </button>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="st2a-plus"
-                          aria-label={`${a.logTime} ${act.group}`}
-                          onClick={() => setSheet({ target: targetOf(act) })}
-                        >
-                          <ShellIcon name="plus" size={18} stroke={2.6} />
-                        </button>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
+          {actionError !== null && (
+            <p className="st2-error" role="alert">
+              {actionError || a.loadFailed}
+            </p>
+          )}
+
+          <TodayList
+            entries={byStatus(entries)}
+            now={now}
+            locale={t.locale}
+            onOpen={(e) => setSheet({ target: targetOfEntry(e), entry: e })}
+            onStart={(e) => void run(() => startActivity(e.id))}
+            onFinish={(e) =>
+              void run(() =>
+                finishActivity(
+                  e.id,
+                  e.startedAt ? timedMinutes(e.startedAt, Date.now()) : undefined,
+                  e.startedAt ? partOfDayAt(new Date(e.startedAt)) : undefined,
+                ),
+              )
+            }
+            onDelete={(e) => void run(() => deleteActivity(e.id))}
+          />
+
+          <div className="st2a-section-head">
+            <h2 className="st2a-section-title">{a.myActivities}</h2>
+            {fullList.length > 0 && (
+              <button type="button" className="st2a-edit" onClick={() => setOrdering((o) => !o)}>
+                {ordering ? a.doneOrder : a.editList}
+              </button>
             )}
-          </section>
+          </div>
 
-          {!ordering && <p className="st2a-hint">{a.listHint}</p>}
-
-          <button type="button" className="st2a-save" onClick={() => setAdding(true)}>
-            <ShellIcon name="plus" size={18} stroke={2.6} />
-            {a.addAnActivity}
-          </button>
-
-          <h2 className="st2h-section">{a.recent}</h2>
-          <section className="st2a-card is-list">
-            {entries.length === 0 ? (
-              <p className="st2a-empty">{a.nothingLogged}</p>
-            ) : (
+          {my.list === null ? (
+            <p className="st2a-empty">{my.error !== null ? my.error || a.loadFailed : a.loading}</p>
+          ) : ordering ? (
+            <section className="st2a-card is-list">
               <ul className="st2a-rows">
-                {[...entries].reverse().map((e) => (
-                  <li key={e.id}>
-                    <button
-                      type="button"
-                      className="st2a-row is-button"
-                      aria-label={`${a.changeLog} ${e.group}`}
-                      onClick={() => setSheet({ target: targetOfEntry(e), entry: e })}
-                    >
-                      <span className="st2a-icon">
-                        <ActivityIcon name={e.icon} />
-                      </span>
-                      <span className="st2a-row-text">
-                        <strong>{e.group}</strong>
-                        <span>{entrySub(e, a)}</span>
-                      </span>
-                      <span className="st2a-row-min">
-                        {count(e.minutes)} {a.min}
-                      </span>
-                    </button>
-                    {e.note !== '' && <p className="st2a-note">{e.note}</p>}
+                {fullList.map((act, i) => (
+                  <li key={act.id} className="st2a-row">
+                    <span className="st2a-icon is-sm" aria-hidden="true">
+                      <ActivityIcon name={act.icon} size={18} />
+                    </span>
+                    <span className="st2a-row-text">
+                      <strong>{act.group}</strong>
+                      <span>{variantLabel(act.variant, a)}</span>
+                    </span>
+                    <span className="st2a-order">
+                      <button
+                        type="button"
+                        className="st2a-mini"
+                        aria-label={`${a.moveUp}: ${act.group}`}
+                        disabled={i === 0}
+                        onClick={() => void my.move(i, -1)}
+                      >
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M6 15l6-6 6 6" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className="st2a-mini"
+                        aria-label={`${a.moveDown}: ${act.group}`}
+                        disabled={i === fullList.length - 1}
+                        onClick={() => void my.move(i, 1)}
+                      >
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className="st2a-mini is-remove"
+                        aria-label={`${a.removeFromList}: ${act.group}`}
+                        onClick={() => void my.remove(act.id)}
+                      >
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                          <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                      </button>
+                    </span>
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+            </section>
+          ) : (
+            <ul className="st2a-grid">
+              {tiles.map((act) => {
+                const s = tileStatus(act)
+                return (
+                  <li key={act.id}>
+                    <button type="button" className={`st2a-mine${s.on ? ' is-on' : ''}`} onClick={() => openType(act)}>
+                      <span className="st2a-icon is-sm" aria-hidden="true">
+                        <ActivityIcon name={act.icon} size={18} />
+                      </span>
+                      <span className="st2a-mine-name">{act.group}</span>
+                      <span className="st2a-mine-status">{s.text}</span>
+                    </button>
+                  </li>
+                )
+              })}
+              <li>
+                <button type="button" className="st2a-mine is-add" onClick={() => setAdding(true)}>
+                  <ShellIcon name="plus" size={20} stroke={2.4} />
+                  <span className="st2a-mine-name">{a.addAnActivity}</span>
+                </button>
+              </li>
+            </ul>
+          )}
         </>
       )}
 

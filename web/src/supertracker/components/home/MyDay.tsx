@@ -1,21 +1,23 @@
 import type { CSSProperties } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
 import type { ActivityDay } from '../../api/activity/activityApi'
+import { useNow } from '../../hooks/activity/useNow'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
 import { ST_JOURNAL } from '../../strings/journal/journal'
 import { ST_MY_DAY } from '../../strings/home/myDay'
-import { entrySub } from '../../utils/activityText'
+import { byStatus, clock, elapsedSeconds, entryLine } from '../../utils/activityText'
 import { weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { ActivityIcon } from '../activity/ActivityIcon'
+import '../../styles/activity/activity.css'
 import '../../styles/home/myday.css'
 
 // My day on the Home Page (B2): the Activity tile (the week's counted
 // minutes and a bar per day; the arrow opens Activity) beside the My
 // Journal tile (the note and feelings; the pencil opens the journal), then
-// the day's activities by type as a list to view. Logging happens on
-// Activity.
+// the day's activities to view, in progress first, each with its status.
+// Logging happens on Activity.
 
 type JournalNote = { note: string; tags: readonly string[] } | null
 
@@ -42,7 +44,8 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
   const counted = week?.countedMinutes ?? 0
   const goal = week?.goal ?? 150
   const met = counted >= goal
-  const entries = activity?.entries ?? []
+  const entries = byStatus(activity?.entries ?? [])
+  const now = useNow(entries.some((e) => e.status === 'active'))
   const tagNames = j.tags as Record<string, string>
   const tags = journal?.tags ?? []
   const noteText = journal && journal.note !== '' ? journal.note : null
@@ -123,20 +126,31 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
           <p className="st2d-empty">{d.noActivity}</p>
         ) : (
           <ul className="st2d-rows">
-            {entries.map((e) => (
-              <li key={e.id} className="st2d-row">
-                <span className="st2d-icon is-row" aria-hidden="true">
-                  <ActivityIcon name={e.icon} />
-                </span>
-                <span className="st2d-row-text">
-                  <strong>{e.group}</strong>
-                  <span>{entrySub(e, a)}</span>
-                </span>
-                <strong className="st2d-row-min">
-                  {count(e.minutes)} {a.min}
-                </strong>
-              </li>
-            ))}
+            {entries.map((e) => {
+              const right =
+                e.status === 'done'
+                  ? `${count(e.minutes)} ${a.min}`
+                  : e.status === 'active' && e.startedAt
+                    ? clock(elapsedSeconds(e.startedAt, now))
+                    : ''
+              const statusText = e.status === 'active' ? a.inProgress : e.status === 'planned' ? a.notStarted : a.done
+              return (
+                <li key={e.id} className="st2d-row">
+                  <span className="st2d-icon is-row" aria-hidden="true">
+                    <ActivityIcon name={e.icon} />
+                  </span>
+                  <span className="st2d-row-text">
+                    <strong>{e.group}</strong>
+                    <span className="st2d-row-line">
+                      <span className={`st2-dot is-${e.status}`} aria-hidden="true" />
+                      <span className="visually-hidden">{statusText}, </span>
+                      <span className="st2d-row-line-text">{entryLine(e, a, t.locale)}</span>
+                    </span>
+                  </span>
+                  {right !== '' && <strong className="st2d-row-min">{right}</strong>}
+                </li>
+              )
+            })}
           </ul>
         )}
         <button type="button" className="st2d-see" onClick={onOpenActivity}>

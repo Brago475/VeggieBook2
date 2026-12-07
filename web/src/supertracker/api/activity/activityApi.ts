@@ -3,8 +3,13 @@ import { apiFetch } from '../../../utils/api'
 // SuperTracker2 activity endpoints (api/SuperTracker/ActivityController.cs).
 // Dates are the calendar day on this device, as yyyy-MM-dd. Activity names
 // are English only (the original SuperTracker list). icon, kind, group and
-// variant come from api/SuperTracker/ActivityKinds.cs: group is the type
-// ("Walking, uphill"), variant the rest ("2.9-3.5 mph"), empty for general.
+// variant come from api/SuperTracker/ActivityKinds.cs: group is the broad
+// type ("Walking"), variant the rest of the name ("3 mph, moderate pace"),
+// empty for general.
+//
+// Status: done (counts toward the week), active (in progress, with
+// startedAt) or planned (not started). For an active entry, minutes is the
+// goal until it is finished.
 
 export type Intensity = 'light' | 'moderate' | 'vigorous'
 
@@ -17,6 +22,14 @@ export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number]
 export type ActivityKind = 'distance' | 'strength' | 'other'
 
 export type DistanceUnit = 'mi' | 'laps'
+
+export const ENTRY_STATUSES = ['done', 'active', 'planned'] as const
+
+export type EntryStatus = (typeof ENTRY_STATUSES)[number]
+
+export const PARTS_OF_DAY = ['morning', 'afternoon', 'evening'] as const
+
+export type PartOfDay = (typeof PARTS_OF_DAY)[number]
 
 export const ACTIVITY_ICONS = [
   'walking',
@@ -75,6 +88,9 @@ export type ActivityEntry = {
   distance: number | null
   distanceUnit: DistanceUnit | null
   note: string
+  status: EntryStatus
+  startedAt: string | null
+  partOfDay: PartOfDay | null
   sets: ActivitySet[]
 }
 
@@ -84,7 +100,8 @@ export type ActivityWeekDay = {
   countedMinutes: number
 }
 
-// Monday to Sunday. countedMinutes is moderate plus twice vigorous.
+// Monday to Sunday, done entries only. countedMinutes is moderate plus
+// twice vigorous.
 export type ActivityWeek = {
   start: string
   end: string
@@ -105,11 +122,13 @@ export type ActivityDay = {
 }
 
 // Details beyond minutes. On edit, a detail left out keeps its value;
-// distance 0 clears it; sets replace the old ones.
+// distance 0 clears it; partOfDay '' clears it; sets replace the old ones.
 export type ActivityExtra = {
   distance?: number
   note?: string
   sets?: ActivitySet[]
+  status?: EntryStatus
+  partOfDay?: PartOfDay | ''
 }
 
 export const MIN_MINUTES = 1
@@ -187,6 +206,23 @@ export function editActivity(id: number, minutes: number, extra: ActivityExtra =
   return apiFetch<{ id: number }>(`/supertracker/activity-entries/${id}`, {
     method: 'PUT',
     body: { minutes, ...extra },
+  })
+}
+
+// Not started to in progress.
+export function startActivity(id: number): Promise<{ id: number }> {
+  return apiFetch<{ id: number }>(`/supertracker/activity-entries/${id}/start`, { method: 'POST' })
+}
+
+// In progress to done. Without minutes, the server uses the time since start.
+export function finishActivity(
+  id: number,
+  minutes?: number,
+  partOfDay?: PartOfDay,
+): Promise<{ id: number; minutes: number }> {
+  return apiFetch<{ id: number; minutes: number }>(`/supertracker/activity-entries/${id}/finish`, {
+    method: 'POST',
+    body: { minutes, partOfDay },
   })
 }
 

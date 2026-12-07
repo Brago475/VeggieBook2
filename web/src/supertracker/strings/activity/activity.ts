@@ -1,6 +1,6 @@
-// SuperTracker2 activity: the Today sheet, the Activity screen, Add an
-// activity and the log sheet. English only for now: es repeats en until the
-// Spanish version is written.
+// SuperTracker2 activity: the Activity screen, Add an activity and the log
+// sheet. English only for now: es repeats en until the Spanish version is
+// written.
 
 const en = {
   title: 'Activity',
@@ -72,6 +72,7 @@ const en = {
   myActivities: 'My activities',
   editOrder: 'Edit order',
   doneOrder: 'Done',
+  editList: 'Edit',
   logTime: 'Log time for',
   moveUp: 'Move up',
   moveDown: 'Move down',
@@ -83,6 +84,23 @@ const en = {
   addAnActivity: 'Add an activity',
   nothingLogged: 'Nothing logged yet.',
   changeLog: 'Change',
+  minToGo: 'min to go',
+
+  // Today on the Activity screen
+  today: 'Today',
+  nothingToday: 'Nothing yet today.',
+  doneCount: 'done',
+  startedWord: 'started',
+  about: 'about',
+  start: 'Start',
+  finish: 'Finish',
+  moreFor: 'More for',
+  edit: 'Edit',
+  delete: 'Delete',
+  tapToLog: 'Tap to log',
+  doneToday: 'Done today',
+  inProgress: 'In progress',
+  notStarted: 'Not started',
 
   // Add an activity
   tapToAdd: 'Tap an activity to add it to My activities. You pick the exact kind when you log it.',
@@ -121,9 +139,30 @@ const en = {
     distance: 'For example: ran the whole way without stopping',
     other: 'For example: felt stronger than last week',
   },
+  howDidItGo: 'How did it go?',
   removeEntry: 'Remove this activity',
+  deleteEntry: 'Delete this activity',
   errDistance: 'Enter a distance from 0 to 1000.',
   errExercise: 'Fill in each exercise: a name, sets and reps.',
+  statusLabel: 'Status',
+  statuses: {
+    done: 'Done',
+    active: 'Doing now',
+    planned: 'Not started',
+  },
+  when: 'When?',
+  partsOfDay: {
+    morning: 'Morning',
+    afternoon: 'Afternoon',
+    evening: 'Evening',
+  },
+  timer: 'Timer',
+  goal: 'Goal',
+  logIt: 'Log it',
+  startNow: 'Start now',
+  saveForLater: 'Save for later',
+  saveAsDone: 'Save as done',
+  close: 'Close',
   exerciseNames: [
     'Bench press',
     'Squat',

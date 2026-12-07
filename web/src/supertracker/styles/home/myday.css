@@ -1,7 +1,8 @@
 /* SuperTracker2 Home Page, My day (B2): the Activity and My Journal tiles
    and the day's activity list. Uses only the VeggieBook tokens. The st2d-
    prefix keeps these apart from every other screen. Everything shrinks
-   with the screen; long names end in "…". */
+   with the screen; long names end in "…". The status dot (st2-dot) comes
+   from activity.css. */
 
 .st2d-tiles {
   display: grid;
@@ -17,7 +18,7 @@
   min-width: 0;
   padding: 16px 14px;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: 14px;
 }
 
 .st2d-tile-top {
@@ -35,13 +36,13 @@
   height: 36px;
   color: var(--green-action);
   background: var(--green-tint);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .st2d-icon.is-row {
-  flex-basis: 40px;
-  width: 40px;
-  height: 40px;
+  flex-basis: 36px;
+  width: 36px;
+  height: 36px;
 }
 
 .st2d-go {
@@ -163,8 +164,7 @@
   font-weight: var(--weight-bold);
   color: var(--green-action);
   background: var(--green-tint);
-  border: 1px solid var(--green-light);
-  border-radius: var(--r-pill);
+  border-radius: 8px;
 }
 
 .st2d-list {
@@ -173,7 +173,7 @@
   min-width: 0;
   padding: 4px 16px 14px;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: 14px;
 }
 
 .st2d-rows {
@@ -186,9 +186,9 @@
 .st2d-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 12px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -196,6 +196,7 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -207,18 +208,26 @@
   color: var(--text);
 }
 
-.st2d-row-text span {
-  overflow: hidden;
+.st2d-row-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   font-size: 13px;
+  color: var(--text-muted);
+}
+
+.st2d-row-line-text {
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text-muted);
 }
 
 .st2d-row-min {
   flex: 0 0 auto;
   font-size: 15px;
-  color: var(--green-action);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 
 .st2d-empty {
@@ -236,9 +245,19 @@
   font-weight: var(--weight-bold);
   color: var(--green-action);
   background: var(--surface);
-  border: 1.5px solid var(--green-light);
-  border-radius: var(--r-pill);
+  border: 1px solid var(--green-light);
+  border-radius: 8px;
   cursor: pointer;
+}
+
+@media (hover: hover) {
+  .st2d-go:hover {
+    filter: brightness(0.94);
+  }
+
+  .st2d-see:hover {
+    background: var(--page);
+  }
 }
 
 .st2d-go:focus-visible,
