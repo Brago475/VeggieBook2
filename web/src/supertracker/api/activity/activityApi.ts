@@ -2,13 +2,41 @@ import { apiFetch } from '../../../utils/api'
 
 // SuperTracker2 activity endpoints (api/SuperTracker/ActivityController.cs).
 // Dates are the calendar day on this device, as yyyy-MM-dd. Activity names
-// are English only (the original SuperTracker list).
+// are English only (the original SuperTracker list). icon and kind come from
+// api/SuperTracker/ActivityKinds.cs.
 
 export type Intensity = 'light' | 'moderate' | 'vigorous'
 
 export const ACTIVITY_CATEGORIES = ['walking', 'conditioning', 'sports', 'home', 'occupation', 'other'] as const
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number]
+
+// distance: time and distance; strength: exercises with sets, reps and
+// weight; other: time only.
+export type ActivityKind = 'distance' | 'strength' | 'other'
+
+export type DistanceUnit = 'mi' | 'laps'
+
+export const ACTIVITY_ICONS = [
+  'walking',
+  'running',
+  'cycling',
+  'lifting',
+  'swimming',
+  'yoga',
+  'dancing',
+  'hiking',
+  'basketball',
+  'soccer',
+  'tennis',
+  'jumprope',
+  'rowing',
+  'gardening',
+  'stretching',
+  'other',
+] as const
+
+export type ActivityIconName = (typeof ACTIVITY_ICONS)[number]
 
 export type Activity = {
   id: number
@@ -17,6 +45,16 @@ export type Activity = {
   intensity: Intensity
   mets: number
   muscle: boolean
+  icon: ActivityIconName
+  kind: ActivityKind
+  distanceUnit: DistanceUnit | null
+}
+
+export type ActivitySet = {
+  exercise: string
+  sets: number
+  reps: number
+  weightLb: number
 }
 
 export type ActivityEntry = {
@@ -26,7 +64,19 @@ export type ActivityEntry = {
   category: ActivityCategory
   intensity: Intensity
   muscle: boolean
+  icon: ActivityIconName
+  kind: ActivityKind
   minutes: number
+  distance: number | null
+  distanceUnit: DistanceUnit | null
+  note: string
+  sets: ActivitySet[]
+}
+
+export type ActivityWeekDay = {
+  date: string
+  minutes: number
+  countedMinutes: number
 }
 
 // Monday to Sunday. countedMinutes is moderate plus twice vigorous.
@@ -40,6 +90,7 @@ export type ActivityWeek = {
   goal: number
   muscleDays: number
   muscleGoal: number
+  days: ActivityWeekDay[]
 }
 
 export type ActivityDay = {
@@ -48,8 +99,17 @@ export type ActivityDay = {
   week: ActivityWeek
 }
 
+// Details beyond minutes. On edit, a detail left out keeps its value;
+// distance 0 clears it; sets replace the old ones.
+export type ActivityExtra = {
+  distance?: number
+  note?: string
+  sets?: ActivitySet[]
+}
+
 export const MIN_MINUTES = 1
 export const MAX_MINUTES = 1440
+export const MAX_NOTE = 500
 
 // Minutes toward the weekly goal: vigorous counts twice, light not at all.
 export function countedMinutes(intensity: Intensity, minutes: number): number {
@@ -76,21 +136,48 @@ export function getRecentActivities(): Promise<Activity[]> {
   return apiFetch<Activity[]>('/supertracker/activities/recent')
 }
 
+export function getMyActivities(): Promise<Activity[]> {
+  return apiFetch<Activity[]>('/supertracker/my-activities')
+}
+
+export function addMyActivity(activityId: number): Promise<{ activityId: number }> {
+  return apiFetch<{ activityId: number }>('/supertracker/my-activities', {
+    method: 'POST',
+    body: { activityId },
+  })
+}
+
+export function orderMyActivities(activityIds: number[]): Promise<void> {
+  return apiFetch<void>('/supertracker/my-activities/order', {
+    method: 'PUT',
+    body: { activityIds },
+  })
+}
+
+export function removeMyActivity(activityId: number): Promise<void> {
+  return apiFetch<void>(`/supertracker/my-activities/${activityId}`, { method: 'DELETE' })
+}
+
 export function getActivityDay(date: string): Promise<ActivityDay> {
   return apiFetch<ActivityDay>(`/supertracker/days/${date}/activities`)
 }
 
-export function addActivity(date: string, activityId: number, minutes: number): Promise<{ id: number }> {
+export function addActivity(
+  date: string,
+  activityId: number,
+  minutes: number,
+  extra: ActivityExtra = {},
+): Promise<{ id: number }> {
   return apiFetch<{ id: number }>(`/supertracker/days/${date}/activities`, {
     method: 'POST',
-    body: { activityId, minutes },
+    body: { activityId, minutes, ...extra },
   })
 }
 
-export function editActivity(id: number, minutes: number): Promise<{ id: number }> {
+export function editActivity(id: number, minutes: number, extra: ActivityExtra = {}): Promise<{ id: number }> {
   return apiFetch<{ id: number }>(`/supertracker/activity-entries/${id}`, {
     method: 'PUT',
-    body: { minutes },
+    body: { minutes, ...extra },
   })
 }
 

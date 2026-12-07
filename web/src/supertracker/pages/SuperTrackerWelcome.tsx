@@ -6,6 +6,7 @@ import { WelcomeScreen } from '../components/setup/WelcomeScreen'
 import { AppShell } from '../components/shell/AppShell'
 import { LOCKED } from '../config'
 import { useSuperTracker } from '../hooks/common/useSuperTracker'
+import { ST_PLAN } from '../strings/plan/plan'
 import { ST_SETUP } from '../strings/setup/setup'
 import { TrackerHome, type TrackerTab } from './TrackerHome'
 import '../styles/supertracker.css'
@@ -15,8 +16,9 @@ import '../styles/supertracker.css'
 // The section comes from the address: the VeggieBook2 app passes it in from
 // utils/routes.ts, the website (supertrackerwebapp) from its own routes.
 // In the app (onExit given) it runs in its own frame (AppShell): mini menu
-// top bar and bottom bar, no VeggieBook masthead. The website hides the tab
-// bar and uses the full page width (site).
+// top bar and bottom bar, no VeggieBook masthead. My plan's Edit sits in the
+// app's top bar. The website hides the tab bar and uses the full page
+// width (site).
 
 type Props = {
   tab?: TrackerTab
@@ -28,9 +30,11 @@ type Props = {
 
 export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site = false, onExit }: Props) {
   const t = useStrings(ST_SETUP)
+  const p = useStrings(ST_PLAN)
   const { state, reload, save, refresh } = useSuperTracker()
   const [editing, setEditing] = useState(false)
   const inApp = !site && onExit !== undefined
+  const current = tab ?? 'today'
 
   function tracking(): boolean {
     if (state.status === 'loading' || state.status === 'guest' || state.status === 'error') return false
@@ -78,6 +82,7 @@ export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site
           tab={tab}
           onTabChange={onTabChange}
           hideTabBar={inApp || hideTabBar}
+          editInFrame={inApp}
         />
       )
     }
@@ -88,12 +93,15 @@ export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site
 
   if (!inApp || !onExit) return content
 
+  const showTracker = tracking()
+
   return (
     <AppShell
-      tab={tracking() ? (tab ?? 'today') : null}
+      tab={showTracker ? current : null}
       onTab={changeTab}
       onAdd={() => changeTab('lookup')}
       onExit={onExit}
+      action={showTracker && current === 'plan' ? { label: p.edit, onClick: () => setEditing(true) } : null}
     >
       {content}
     </AppShell>

@@ -7,12 +7,14 @@ import { cmToFeetInches } from '../../utils/units'
 import '../../styles/plan/plan.css'
 
 // "My plan": daily calories, food group servings, limits and the
-// weekly activity goal, from api/SuperTracker/CaloriePlan.cs.
+// weekly activity goal, from api/SuperTracker/CaloriePlan.cs. The frame's
+// top bar shows the title. Edit shows here only when onEdit is given; in
+// the app it sits in the top bar instead.
 
 type Props = {
   profile: Profile
   plan: Plan
-  onEdit: () => void
+  onEdit?: () => void
 }
 
 const GROUPS: FoodGroup[] = ['vegetables', 'fruits', 'dairy', 'wholeGrains', 'protein', 'healthyFats']
@@ -36,13 +38,12 @@ export function MyPlan({ profile, plan, onEdit }: Props) {
   return (
     <div className="st2-plan">
       <header className="st2-plan-head">
-        <div>
-          <h1 className="library-title st2-title">{t.title}</h1>
-          <p className="st2-hint">{t.basedOn}</p>
-        </div>
-        <button type="button" className="st2-guide" onClick={onEdit}>
-          {t.edit}
-        </button>
+        <p className="st2-hint">{t.basedOn}</p>
+        {onEdit && (
+          <button type="button" className="st2-guide" onClick={onEdit}>
+            {t.edit}
+          </button>
+        )}
       </header>
 
       <section className="st2-plan-calories">

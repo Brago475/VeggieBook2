@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
 // Line icons for the SuperTracker2 frame (24 grid, 1.8 stroke), shared by
-// the app and the website. They take the text color.
+// the app and the website. They take the text color. The today section
+// uses the house (Home).
 
 export type ShellIconName =
   | 'today'
@@ -19,12 +20,7 @@ export type ShellIconName =
   | 'plus'
 
 const PATHS: Record<ShellIconName, ReactNode> = {
-  today: (
-    <>
-      <rect x="3" y="4.5" width="18" height="16.5" rx="2" />
-      <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
-    </>
-  ),
+  today: <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />,
   lookup: (
     <>
       <circle cx="11" cy="11" r="6.5" />

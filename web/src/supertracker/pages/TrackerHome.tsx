@@ -34,6 +34,7 @@ import '../styles/plan/planner.css'
 //
 // The app and the website pass the tab in from the address. The website
 // also treats Reports as a tab. Changing the tab closes any open full screen.
+// editInFrame: the frame's top bar holds My plan's Edit (the app).
 
 export type TrackerTab = Tab | 'reports'
 
@@ -45,6 +46,7 @@ type Props = {
   tab?: TrackerTab
   onTabChange?: (tab: TrackerTab) => void
   hideTabBar?: boolean
+  editInFrame?: boolean
 }
 
 type Screen = { kind: 'none' } | { kind: 'addGoal' } | { kind: 'goal'; id: number } | { kind: 'reports' }
@@ -57,6 +59,7 @@ export function TrackerHome({
   tab: tabProp,
   onTabChange,
   hideTabBar = false,
+  editInFrame = false,
 }: Props) {
   const t = useStrings(ST_TRACKER)
   const g = useStrings(ST_GOALS)
@@ -183,7 +186,7 @@ export function TrackerHome({
           }}
         />
       ) : (
-        <MyPlan profile={profile} plan={plan} onEdit={onEdit} />
+        <MyPlan profile={profile} plan={plan} onEdit={editInFrame ? undefined : onEdit} />
       )}
     </div>
   )

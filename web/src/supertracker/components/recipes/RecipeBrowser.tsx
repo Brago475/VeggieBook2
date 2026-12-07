@@ -14,7 +14,8 @@ import '../../styles/recipes/recipes.css'
 // Recipes tab: VeggieBook recipes with an estimate per serving. While the
 // day is short on vegetables, recipes that help most (and fit the calories
 // left) come first. Search and vegetable chips filter the full list.
-// Recipes go to the log or the plan (target).
+// Recipes go to the log or the plan (target). The frame's top bar shows
+// the title.
 
 type Props = {
   date: string
@@ -77,10 +78,7 @@ export function RecipeBrowser({ date, dayName, plan, totals, target = LOG_TARGET
 
   return (
     <div className="st2-addfood">
-      <header className="st2-setup-head">
-        <h1 className="library-title st2-title">{r.title}</h1>
-        <p className="st2-hint">{r.intro}</p>
-      </header>
+      <p className="st2-hint">{r.intro}</p>
 
       {error !== null ? (
         <>

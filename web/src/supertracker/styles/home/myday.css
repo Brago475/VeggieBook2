@@ -1,0 +1,242 @@
+/* SuperTracker2 Home Page, My day (B2): the Activity and My Journal tiles
+   and the day's activity list. Uses only the VeggieBook tokens. The st2d-
+   prefix keeps these apart from every other screen. */
+
+.st2d-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.st2d-tile {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 14px;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.st2d-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.st2d-icon {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: 12px;
+}
+
+.st2d-icon.is-row {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.st2d-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--surface);
+  background: var(--green-action);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.st2d-tile-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2d-big {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.st2d-big strong {
+  font-size: 30px;
+  line-height: 1;
+  color: var(--green-action);
+}
+
+.st2d-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2d-bars li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.st2d-bar-track {
+  display: flex;
+  align-items: flex-end;
+  height: 30px;
+}
+
+.st2d-bar {
+  width: 12px;
+  height: var(--h, 3px);
+  background: var(--line);
+  border-radius: 4px;
+}
+
+.st2d-bars li.is-done .st2d-bar {
+  background: var(--green);
+}
+
+.st2d-bars li.is-day .st2d-bar {
+  background: var(--green-action);
+}
+
+.st2d-bar-day {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.st2d-bars li.is-day .st2d-bar-day {
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
+
+.st2d-small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.st2d-note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.st2d-note.is-empty {
+  color: var(--text-muted);
+}
+
+.st2d-note:empty {
+  display: none;
+}
+
+.st2d-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2d-chip {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--green-tint);
+  border: 1px solid var(--green-light);
+  border-radius: var(--r-pill);
+}
+
+.st2d-list {
+  display: grid;
+  padding: 4px 16px 14px;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.st2d-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2d-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.st2d-row-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st2d-row-text strong {
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.st2d-row-text span {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+
+.st2d-row-min {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--green-action);
+}
+
+.st2d-empty {
+  margin: 0;
+  padding: 14px 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.st2d-see {
+  height: 40px;
+  margin-top: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--surface);
+  border: 1.5px solid var(--green-light);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.st2d-go:focus-visible,
+.st2d-see:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

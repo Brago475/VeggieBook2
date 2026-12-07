@@ -28,7 +28,8 @@ namespace VeggieBook.Api.SuperTracker;
 // Details follow the activity's kind (ActivityKinds): distance for distance
 // activities, sets for strength activities, a note for any. On edit, a
 // detail left out keeps its value; distance 0 clears it; sets replace the
-// old ones, which get removed_at.
+// old ones, which get removed_at. The first read of the list gives a new
+// account its starter list (ActivityStarter).
 
 public record ActivitySetRequest(string? Exercise, int? Sets, int? Reps, decimal? WeightLb);
 
@@ -123,6 +124,8 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
     {
         var uid = CurrentUserId;
         if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+
+        await ActivityStarter.EnsureAsync(db, uid);
 
         var rows = await (
                 from m in db.MyActivities

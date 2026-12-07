@@ -20,8 +20,21 @@
   --stage: var(--danger);
 }
 
+/* Today sits closer to the top bar than the other tabs. */
+.st2-app-main:has(.st2-home) {
+  padding-top: 8px;
+}
+
+/* The page shrinks with the screen; long text ends in "…" instead of
+   pushing a row past the edge. */
 .st2-home .st2h-today {
-  gap: 18px;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.st2h-today > * {
+  min-width: 0;
 }
 
 /* --- day bar ---------------------------------------------------------- */
@@ -45,7 +58,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 6px;
+  gap: 0 6px;
   min-width: 0;
   text-align: center;
 }
@@ -67,7 +80,7 @@
 .st2h-cal {
   display: grid;
   gap: 14px;
-  padding: 16px 4px;
+  padding: 10px 4px 16px;
   background: var(--surface);
   border-radius: 20px;
 }
@@ -134,8 +147,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  padding: 0 28px;
+  padding: 0 clamp(10px, 6vw, 28px);
   font-size: 13px;
+  white-space: nowrap;
   color: var(--text-muted);
 }
 
@@ -236,6 +250,7 @@
 
 .st2h-rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -247,6 +262,7 @@
   flex-direction: row;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .st2h-ring {

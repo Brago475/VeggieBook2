@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Plan } from '../api/common/superTrackerApi'
 import type { DayEntry, Meal } from '../api/food/foodLogApi'
 import { copyPlan } from '../api/plan/planApi'
-import { AddActivity } from '../components/activity/AddActivity'
+import { ActivityPage } from '../components/activity/ActivityPage'
 import { AddFood } from '../components/food/AddFood'
 import { AddVegetables } from '../components/food/AddVegetables'
 import { EditEntry } from '../components/food/EditEntry'
@@ -11,8 +11,8 @@ import { PlanBanner } from '../components/plan/PlanBanner'
 import { PlanDayView } from '../components/plan/PlanDayView'
 import type { TodayData } from '../hooks/home/useToday'
 
-// App Home: Today, or the plan view for a day after today, and the screens
-// Home opens (Add food, Edit food, quick vegetables, Add activity).
+// App Home Page: the day, or the plan view for a day after today, and the
+// screens it opens (Add food, Edit food, quick vegetables, Activity).
 
 type Props = {
   plan: Plan
@@ -68,12 +68,12 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
 
   if (screen.kind === 'activity') {
     return (
-      <AddActivity
-        date={date}
-        dayName={dayName}
-        week={activity.day?.week ?? null}
-        onAdded={() => void activity.reload()}
-        onDone={close}
+      <ActivityPage
+        date={planning ? today : date}
+        day={activity.day}
+        error={activity.error}
+        onReload={() => void activity.reload()}
+        onBack={close}
       />
     )
   }
@@ -129,10 +129,7 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
       onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
       onRemove={(id) => void day.remove(id)}
       onEdit={(entry) => setScreen({ kind: 'edit', entry })}
-      onActivityRetry={() => void activity.reload()}
-      onAddActivity={() => setScreen({ kind: 'activity' })}
-      onRemoveActivity={(id) => void activity.remove(id)}
-      onEditActivity={activity.edit}
+      onOpenActivity={() => setScreen({ kind: 'activity' })}
       onWeighIn={onWeighIn}
     />
   )

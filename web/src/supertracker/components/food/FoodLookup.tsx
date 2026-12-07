@@ -15,7 +15,7 @@ import { PortionFields } from './PortionFields'
 
 // Food-A-Pedia: look up any USDA food for any portion, compare two foods
 // side by side, and add the food to a meal on the day being viewed, in the
-// log or the plan (target).
+// log or the plan (target). The frame's top bar shows the title.
 
 type Props = {
   date: string
@@ -201,10 +201,7 @@ export function FoodLookup({ date, dayName, target = LOG_TARGET, onAdded }: Prop
 
   return (
     <div className="st2-addfood">
-      <header className="st2-setup-head">
-        <h1 className="library-title st2-title">{l.title}</h1>
-        <p className="st2-hint">{l.intro}</p>
-      </header>
+      <p className="st2-hint">{l.intro}</p>
 
       {notice !== null && (
         <p className="st2-added" role="status">

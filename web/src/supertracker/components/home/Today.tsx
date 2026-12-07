@@ -5,27 +5,26 @@ import { saveComboFromMeal } from '../../api/food/combosApi'
 import { copyMeal, MEALS, NO_AMOUNTS, type Day, type DayEntry, type Meal } from '../../api/food/foodLogApi'
 import type { Plan } from '../../api/common/superTrackerApi'
 import { useJournalDay } from '../../hooks/journal/useJournalDay'
-import { ST_ACTIVITY } from '../../strings/activity/activity'
-import { ST_JOURNAL } from '../../strings/journal/journal'
 import { ST_LABEL } from '../../strings/home/label'
 import { ST_TRACKER } from '../../strings/common/tracker'
-import { addDays, longDate } from '../../utils/dates'
+import { addDays, longDate, todayKey } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { percent, stage } from '../../utils/stages'
-import { ActivitySection } from '../activity/ActivitySection'
 import { JournalSection } from '../journal/JournalSection'
 import { BottomSheet } from '../common/BottomSheet'
 import { DayNav } from '../common/DayNav'
 import { DayRow } from '../common/DayRow'
 import { CalorieCard } from './CalorieCard'
 import { MealSheet } from './MealSheet'
+import { MyDay } from './MyDay'
 import { TodayLabel } from './TodayLabel'
 import { WeighInReminder } from './WeighInReminder'
 import '../../styles/home/home.css'
 
-// One day: the weigh-in reminder when due, today's plan banner, the
-// calorie card, the Today so far row, a row per meal, and the Activity and
-// My Journal rows. Each row opens its details.
+// One day on the Home Page: the weigh-in reminder when due, today's plan
+// banner, the calorie card, the Today so far row, a row per meal, then My
+// day (the Activity and My Journal tiles and the day's activity list).
+// Meal rows and the journal open sheets; the Activity tile opens Activity.
 
 type Props = {
   date: string
@@ -43,27 +42,11 @@ type Props = {
   onQuickVegetables: () => void
   onRemove: (id: number) => void
   onEdit: (entry: DayEntry) => void
-  onActivityRetry: () => void
-  onAddActivity: () => void
-  onRemoveActivity: (id: number) => void
-  onEditActivity: (id: number, minutes: number) => Promise<void>
+  onOpenActivity: () => void
   onWeighIn: () => void
 }
 
-type Open =
-  | { kind: 'label' }
-  | { kind: 'meal'; meal: Meal }
-  | { kind: 'quick' }
-  | { kind: 'activity' }
-  | { kind: 'journal' }
-  | null
-
-const NOTE_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 4h14v16H5z" />
-    <path d="M8 9h8M8 13h8M8 17h5" />
-  </svg>
-)
+type Open = { kind: 'label' } | { kind: 'meal'; meal: Meal } | { kind: 'quick' } | { kind: 'journal' } | null
 
 export function Today({
   date,
@@ -80,15 +63,10 @@ export function Today({
   onAddFood,
   onRemove,
   onEdit,
-  onActivityRetry,
-  onAddActivity,
-  onRemoveActivity,
-  onEditActivity,
+  onOpenActivity,
   onWeighIn,
 }: Props) {
   const t = useStrings(ST_TRACKER)
-  const a = useStrings(ST_ACTIVITY)
-  const j = useStrings(ST_JOURNAL)
   const l = useStrings(ST_LABEL)
   const journal = useJournalDay(date)
   const [open, setOpen] = useState<Open>(null)
@@ -142,26 +120,6 @@ export function Today({
     )
   }
 
-  const week = activity?.week ?? null
-  const counted = week?.countedMinutes ?? 0
-  const weekGoal = week?.goal ?? 150
-  const dayEntries = activity?.entries ?? []
-  const dayMinutes = dayEntries.reduce((s, e) => s + e.minutes, 0)
-  const activityTitle = dayEntries.length > 0 ? dayEntries.map((e) => e.name).join(', ') : t.noActivity
-  const activitySub =
-    activityError !== null
-      ? a.loadFailed
-      : counted >= weekGoal
-        ? `${count(counted)} ${t.minWeek}, ${t.weekMet}`
-        : `${count(counted)} ${t.minWeek}, ${count(weekGoal - counted)} ${t.toGoMin}`
-
-  const note = journal.entry
-  const journalSub = note
-    ? note.note !== ''
-      ? note.note
-      : note.tags.map((tag) => j.tags[tag]).join(', ')
-    : t.journalEmpty
-
   const openMeal = open?.kind === 'meal' ? open.meal : null
   const editAndClose = (entry: DayEntry) => {
     close()
@@ -213,32 +171,15 @@ export function Today({
             {quick.length > 0 && mealRow('quick', t.quickAdded, quick, { kind: 'quick' })}
           </ul>
 
-          <h2 className="st2h-section">{t.activityLabel}</h2>
-          <ul className="st2h-rows">
-            <DayRow
-              title={activityTitle}
-              sub={activitySub}
-              pct={percent(counted, weekGoal)}
-              stage={stage(counted, weekGoal, Infinity)}
-              center={`${count(dayMinutes)}m`}
-              ringLabel={`${count(counted)} ${t.minWeek}`}
-              icon="add"
-              onOpen={() => show({ kind: 'activity' })}
-            />
-          </ul>
-
-          <h2 className="st2h-section">{t.journalLabel}</h2>
-          <ul className="st2h-rows">
-            <DayRow
-              title={t.journalLabel}
-              sub={journalSub}
-              pct={note ? 100 : 0}
-              center={NOTE_ICON}
-              ringLabel={note ? t.journalDone : t.journalEmpty}
-              icon={note ? 'go' : 'add'}
-              onOpen={() => show({ kind: 'journal' })}
-            />
-          </ul>
+          <MyDay
+            date={date}
+            today={todayKey()}
+            activity={activity}
+            activityError={activityError}
+            journal={journal.entry}
+            onOpenActivity={onOpenActivity}
+            onOpenJournal={() => show({ kind: 'journal' })}
+          />
         </>
       )}
 
@@ -283,22 +224,6 @@ export function Today({
           onRemove={onRemove}
           onEdit={editAndClose}
         />
-      )}
-
-      {open?.kind === 'activity' && (
-        <BottomSheet title={t.activityLabel} sub={dateText} closeLabel={t.close} onClose={close}>
-          <ActivitySection
-            day={activity}
-            error={activityError}
-            onRetry={onActivityRetry}
-            onAdd={() => {
-              close()
-              onAddActivity()
-            }}
-            onRemove={onRemoveActivity}
-            onEdit={onEditActivity}
-          />
-        </BottomSheet>
       )}
 
       {open?.kind === 'journal' && (

@@ -1,17 +1,19 @@
-// SuperTracker2 activity on Today and Add activity. English only for now:
-// es repeats en until the Spanish version is written.
+// SuperTracker2 activity: the Today sheet, the Activity screen, Add an
+// activity and the log sheet. English only for now: es repeats en until the
+// Spanish version is written.
 
 const en = {
   title: 'Activity',
   loadFailed: 'Activity could not load.',
   retry: 'Try again',
+  loading: 'Loading...',
 
   of: 'of',
   min: 'min',
   minutesWord: 'minutes',
   minutesLabel: 'Minutes',
   minutesThisWeek: 'minutes this week',
-  minutesToGo: 'minutes to go this week',
+  minutesToGo: 'min to go this week',
   goalMet: 'Weekly goal met',
   rule: 'Goal: 150 minutes a week. Vigorous minutes count twice.',
   muscleDays: 'Muscle strengthening days',
@@ -61,6 +63,78 @@ const en = {
   added: 'Added',
   done: 'Done',
   errMinutes: 'Enter minutes from 1 to 1440.',
+
+  // Activity screen
+  pageTitle: 'Activity',
+  goBack: 'Back',
+  thisWeek: 'This week',
+  myActivities: 'My activities',
+  editOrder: 'Edit order',
+  doneOrder: 'Done',
+  logTime: 'Log time for',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  removeFromList: 'Remove from your list',
+  minLogged: 'min logged',
+  notLogged: 'Not logged yet',
+  listHint: 'Tap + to log time. Use Edit order to arrange your list.',
+  listEmpty: 'Your list is empty. Add the activities you do most.',
+  addAnActivity: 'Add an activity',
+  nothingLogged: 'Nothing logged yet.',
+  changeLog: 'Change',
+
+  // Add an activity
+  tapToAdd: 'Tap an activity to add it to My activities.',
+  inList: 'In your list',
+
+  // Log sheet
+  less: 'Less',
+  more: 'More',
+  howFar: 'How far?',
+  distanceLabel: 'Distance',
+  mi: 'mi',
+  laps: 'laps',
+  pace: 'Pace',
+  perMile: 'per mile',
+  howHard: 'How hard?',
+  levelHint: 'Set by the activity. For a different level, pick another version of it.',
+  moderateNote: 'Moderate minutes count toward your weekly goal.',
+  vigorousNote: 'Vigorous minutes count twice toward your weekly goal.',
+  exercises: 'Exercises',
+  exercise: 'Exercise',
+  sets: 'Sets',
+  reps: 'Reps',
+  weightLb: 'Weight (lb)',
+  addExercise: 'Add exercise',
+  removeExercise: 'Remove exercise',
+  totalLifted: 'Total lifted',
+  setsWord: 'sets',
+  exercisesWord: 'exercises',
+  lbLifted: 'lb lifted',
+  lb: 'lb',
+  progressNote: 'Progress note',
+  notePlaceholder: {
+    strength: 'For example: new best on bench press',
+    distance: 'For example: ran the whole way without stopping',
+    other: 'For example: felt stronger than last week',
+  },
+  removeEntry: 'Remove this activity',
+  errDistance: 'Enter a distance from 0 to 1000.',
+  errExercise: 'Fill in each exercise: a name, sets and reps.',
+  exerciseNames: [
+    'Bench press',
+    'Squat',
+    'Deadlift',
+    'Shoulder press',
+    'Bicep curl',
+    'Tricep extension',
+    'Lat pulldown',
+    'Leg press',
+    'Seated row',
+    'Lunge',
+    'Push-up',
+    'Pull-up',
+  ],
 }
 
 export const ST_ACTIVITY = { en, es: en }
