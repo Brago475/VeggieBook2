@@ -1,0 +1,380 @@
+/* Move column on the desktop Today page. The Now card and icon tiles take
+   the activity's color from tones.css (st2d-icon tone-*). */
+
+.stw-move-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stw-move .stw-move-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.stw-move-kicker {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stw-move-big {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.stw-move-big strong {
+  font-size: 28px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.stw-bar {
+  height: 8px;
+  overflow: hidden;
+  background: var(--page);
+  border-radius: 4px;
+}
+
+.stw-bar span {
+  display: block;
+  width: calc(var(--pct, 0) * 1%);
+  height: 100%;
+  background: var(--green);
+  border-radius: 4px;
+}
+
+/* Minutes by day: short bars */
+
+.stw-mins {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stw-mins li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.stw-mins-num {
+  height: 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.stw-mins-track {
+  display: flex;
+  align-items: flex-end;
+  width: 22px;
+  height: 52px;
+  overflow: hidden;
+  background: var(--page);
+  border-radius: 6px;
+}
+
+.stw-mins-track span {
+  width: 100%;
+  height: calc(var(--pct, 0) * 1%);
+  background: #ff7a1a;
+}
+
+.stw-mins-day {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stw-mins li.is-day .stw-mins-day {
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+/* Week stats */
+
+.stw-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.stw-stats div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--page);
+  border-radius: 12px;
+}
+
+.stw-stats dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stw-stats dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--text);
+}
+
+/* Now card (in progress) */
+
+.stw-move .stw-now {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  width: auto;
+  height: auto;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.stw-now-icon {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+}
+
+.stw-now-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stw-now-kicker {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.stw-now-name {
+  font-size: 18px;
+}
+
+.stw-now-line {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.9;
+}
+
+.stw-now-side {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.stw-now-clock {
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stw-now-btn {
+  height: 34px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+  background: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Other activities */
+
+.stw-acts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stw-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.stw-act-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.stw-act-main strong {
+  font-size: 15px;
+}
+
+.stw-act-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stw-act-line-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stw-act-min {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stw-act-start {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--surface);
+  border: 1.5px solid var(--green-light);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.stw-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.stw-add-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: none;
+  border: 1px dashed var(--green-light);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.stw-add-act svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* Plans card */
+
+.stw-plans {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-radius: 14px;
+}
+
+.stw-move .stw-plans-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+}
+
+.stw-plans-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.stw-plans-bar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 3px;
+}
+
+.stw-plans-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--pct, 0) * 1%);
+  border-radius: 3px;
+}
+
+.stw-plans-bar span:first-child {
+  background: #ffc59e;
+}
+
+.stw-plans-bar span:last-child {
+  background: #ff7a1a;
+}
+
+.stw-plans-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .stw-now-btn:hover,
+  .stw-act-start:hover {
+    filter: brightness(0.96);
+  }
+
+  .stw-add-act:hover {
+    background: var(--green-tint);
+  }
+}
+
+.stw-move button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

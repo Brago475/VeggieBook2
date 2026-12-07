@@ -7,6 +7,8 @@ export const TODAY = {
   groups: 'Food groups',
   week: 'This week',
   calSoFar: 'cal so far',
+  meals: 'Meals',
+  logged: 'logged',
   of: 'of',
   dayLetters: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
   short: {
@@ -16,4 +18,19 @@ export const TODAY = {
     wholeGrains: 'Grains',
     healthyFats: 'Fats',
   },
+
+  move: 'Move',
+  minThisWeek: 'min this week',
+  minutesByDay: 'Active minutes by day',
+  activeDays: 'Active days',
+  minutes: 'Minutes',
+  toGo: 'To go',
+  todaysActivity: "Today's activity",
+  dayActivity: "This day's activity",
+  now: 'Now',
+  noActivity: 'No activity logged yet.',
+  afterPlans: 'After your plans today',
+  plansReach: 'Your plans bring the week to',
+  goalMet: 'Weekly goal met',
+  muscleDays: 'Muscle strengthening days',
 }

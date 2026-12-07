@@ -1,4 +1,5 @@
-/* Desktop Today page: no top bar, tight frame, panel plus two columns. */
+/* Desktop Today page: no top bar, tight frame, panel plus two columns.
+   From 901 to 1279px, Eat and Move stack in the second column. */
 
 @media (min-width: 901px) {
   .site.is-bare .site-topbar {
@@ -20,4 +21,18 @@
 .stw-screen {
   max-width: 720px;
   padding: 16px 0;
+}
+
+@media (max-width: 1279px) {
+  .stw-today {
+    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  }
+
+  .stw-today > .stw-panel {
+    grid-row: span 2;
+  }
+
+  .stw-today > .stw-lane {
+    min-height: 0;
+  }
 }
