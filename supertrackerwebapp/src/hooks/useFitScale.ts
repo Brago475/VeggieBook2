@@ -1,12 +1,12 @@
 import { useLayoutEffect, useState } from 'react'
 
-// Scale for the desktop Today page. The page is laid out at the mockup's
-// size; on larger screens it scales up evenly to fill the width or the
-// height, whichever runs out first. Never below 1.
+// Scale for the desktop Today page. The page is laid out at a base size;
+// on larger screens it scales up evenly to fill the width or the height,
+// whichever runs out first. Never below 1.
 
-const BASE_WIDTH = 1340
-const BASE_HEIGHT = 984
-const MAX_SCALE = 1.6
+const BASE_WIDTH = 1420
+const BASE_HEIGHT = 1030
+const MAX_SCALE = 1.45
 
 export function useFitScale() {
   const [el, setEl] = useState<HTMLDivElement | null>(null)
