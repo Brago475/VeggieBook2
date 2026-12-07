@@ -1,6 +1,6 @@
 /* SuperTracker2 activity: the older Today sheet (st2-act-), the Activity
-   screen (st2a-), Today (st2t-), the log sheet (st2l-) and the status dot
-   (st2-dot). Uses only the VeggieBook tokens. Flat, small corners, green
+   screen (st2a-), the day's logs (st2t-), the log sheet (st2l-) and the
+   status dot. Uses only the VeggieBook tokens. Flat, small corners, green
    for done and in progress, gray for not started. Cards and lists shrink
    with the screen; long names end in "…". */
 
@@ -143,10 +143,9 @@
 }
 
 /* --- status dot ----------------------------------------------------------
-   Scoped to where it is used, so a dot style from another screen cannot
-   stretch it. */
+   st2-dot is also the day dot on Goals (goals.css), so these rules apply
+   only inside the activity rows and the status buttons. */
 
-.st2-dot,
 :is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot {
   box-sizing: border-box;
   display: inline-block;
@@ -163,14 +162,13 @@
   background: var(--surface);
   border: 1.5px solid var(--green-action);
   border-radius: 50%;
+  opacity: 1;
 }
 
-.st2-dot.is-done,
 :is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot.is-done {
   background: var(--green-action);
 }
 
-.st2-dot.is-planned,
 :is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot.is-planned {
   background: var(--surface);
   border-color: var(--text-muted);
@@ -790,7 +788,7 @@
   color: var(--text);
 }
 
-/* --- Today ---------------------------------------------------------------- */
+/* --- the day's logs ------------------------------------------------------- */
 
 .st2t {
   display: grid;
