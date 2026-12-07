@@ -1,8 +1,8 @@
 /* SuperTracker2 Nutrition facts (the Today so far label): header, plan
    line, Today so far / What is left tabs, the day's calories, nutrients
    with their share of the goal, and food group servings. The st2n- prefix
-   keeps it apart from the shared nutrition pop-up. Uses only the
-   VeggieBook tokens. */
+   keeps it apart from the shared nutrition pop-up. Compact sizes, with a
+   smaller step on narrow screens. Uses only the VeggieBook tokens. */
 
 .dialog-overlay.st2n-overlay {
   align-items: center;
@@ -13,12 +13,12 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 440px;
-  max-height: calc(100dvh - 48px);
+  max-width: 400px;
+  max-height: calc(100dvh - 40px);
   padding: 0;
   overflow: hidden;
   background: var(--surface);
-  border-radius: 24px;
+  border-radius: 20px;
   box-shadow: var(--shadow-md);
 }
 
@@ -27,8 +27,8 @@
 .st2n-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 22px 20px 6px 24px;
+  gap: 8px;
+  padding: 16px 14px 4px 20px;
 }
 
 .st2n-sprout {
@@ -38,26 +38,29 @@
 }
 
 .st2n-sprout svg {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
 }
 
 .st2n-title {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 24px;
+  overflow: hidden;
+  font-size: 20px;
   font-weight: var(--weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--text);
 }
 
 .st2n-close {
   display: flex;
-  flex: 0 0 40px;
+  flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   color: var(--text);
   background: none;
@@ -69,13 +72,13 @@
 .st2n-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 24px 24px;
+  padding: 0 20px 20px;
   overflow-y: auto;
 }
 
 .st2n-plan {
-  margin: 0 0 18px;
-  font-size: 17px;
+  margin: 0 0 14px;
+  font-size: 15px;
   color: var(--text-muted);
 }
 
@@ -88,20 +91,21 @@
 .st2n-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 22px;
-  padding: 0;
+  margin-bottom: 16px;
   background: var(--page);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .st2n-tab {
-  height: 46px;
+  height: 38px;
+  padding: 0 8px;
   font: inherit;
-  font-size: 17px;
+  font-size: 15px;
+  white-space: nowrap;
   color: var(--text);
   background: transparent;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
 }
 
@@ -116,21 +120,21 @@
 .st2n-top {
   display: grid;
   gap: 2px;
-  padding-bottom: 18px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 
 .st2n-date {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: var(--weight-bold);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .st2n-big {
-  margin-top: 6px;
-  font-size: 60px;
+  margin-top: 4px;
+  font-size: 44px;
   font-weight: var(--weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -142,7 +146,7 @@
 }
 
 .st2n-big-label {
-  font-size: 18px;
+  font-size: 15px;
   color: var(--text-muted);
 }
 
@@ -153,10 +157,10 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  padding: 16px 0 12px;
-  font-size: 13px;
+  padding: 12px 0 8px;
+  font-size: 11px;
   font-weight: var(--weight-bold);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -169,7 +173,7 @@
 }
 
 .st2n-rows {
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -178,22 +182,25 @@
 .st2n-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 12px 0;
+  padding: 9px 0;
   border-top: 1px solid var(--line);
 }
 
 .st2n-name {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 17px;
+  overflow: hidden;
+  font-size: 15px;
   font-weight: var(--weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--text);
 }
 
 .st2n-row.is-sub {
-  margin-left: 24px;
+  margin-left: 20px;
 }
 
 .st2n-row.is-sub .st2n-name {
@@ -202,7 +209,7 @@
 
 .st2n-amount {
   flex: 0 0 auto;
-  font-size: 16px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text-muted);
@@ -210,19 +217,19 @@
 
 .st2n-pill {
   flex: 0 0 auto;
-  min-width: 56px;
-  padding: 3px 10px;
-  font-size: 14px;
+  min-width: 48px;
+  padding: 2px 8px;
+  font-size: 13px;
   font-weight: var(--weight-bold);
   text-align: center;
   white-space: nowrap;
   color: var(--green-action);
   background: var(--green-tint);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .st2n-pill.is-wide {
-  min-width: 92px;
+  min-width: 80px;
 }
 
 .st2n-pill.is-empty {
@@ -239,9 +246,9 @@
 .st2n-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
-  padding: 12px 0;
+  padding: 9px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -256,20 +263,20 @@
 }
 
 .st2n-group-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
 }
 
 .st2n-group-name {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 17px;
+  font-size: 15px;
   color: var(--text);
 }
 
 .st2n-group-value {
   flex: 0 0 auto;
-  font-size: 17px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--green-action);
@@ -277,6 +284,58 @@
 
 .st2n-group[data-stage='over'] .st2n-group-value {
   color: var(--danger);
+}
+
+/* --- narrow screens ----------------------------------------------------- */
+
+@media (max-width: 380px) {
+  .st2n-head {
+    padding: 14px 10px 2px 16px;
+  }
+
+  .st2n-title {
+    font-size: 18px;
+  }
+
+  .st2n-body {
+    padding: 0 16px 16px;
+  }
+
+  .st2n-plan {
+    font-size: 14px;
+  }
+
+  .st2n-tab {
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .st2n-big {
+    font-size: 38px;
+  }
+
+  .st2n-name,
+  .st2n-group-name,
+  .st2n-group-value {
+    font-size: 14px;
+  }
+
+  .st2n-amount {
+    font-size: 13px;
+  }
+
+  .st2n-pill {
+    min-width: 44px;
+    font-size: 12px;
+  }
+
+  .st2n-pill.is-wide {
+    min-width: 72px;
+  }
+
+  .st2n-row.is-sub {
+    margin-left: 14px;
+  }
 }
 
 /* --- hover and focus ---------------------------------------------------- */
