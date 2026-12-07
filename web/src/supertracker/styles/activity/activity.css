@@ -142,24 +142,37 @@
   border-radius: var(--r-md);
 }
 
-/* --- status dot ----------------------------------------------------------- */
+/* --- status dot ----------------------------------------------------------
+   Scoped to where it is used, so a dot style from another screen cannot
+   stretch it. */
 
-.st2-dot {
+.st2-dot,
+:is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot {
   box-sizing: border-box;
   display: inline-block;
   flex: 0 0 8px;
+  align-self: center;
   width: 8px;
+  min-width: 8px;
+  max-width: 8px;
   height: 8px;
+  min-height: 8px;
+  max-height: 8px;
+  margin: 0;
+  padding: 0;
   background: var(--surface);
   border: 1.5px solid var(--green-action);
   border-radius: 50%;
 }
 
-.st2-dot.is-done {
+.st2-dot.is-done,
+:is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot.is-done {
   background: var(--green-action);
 }
 
-.st2-dot.is-planned {
+.st2-dot.is-planned,
+:is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot.is-planned {
+  background: var(--surface);
   border-color: var(--text-muted);
   opacity: 0.6;
 }

@@ -12,16 +12,20 @@ namespace VeggieBook.Api.SuperTracker;
 //   GET    /api/supertracker/activities?q=&category=          search the activity list
 //   GET    /api/supertracker/activities/recent                 activities this account logged lately
 //   GET    /api/supertracker/activities/{id}/variants          every activity of the same type
-//   GET    /api/supertracker/my-activities                     the account's own list, in order
+//   GET    /api/supertracker/my-activities                     the fixed starters, then the account's own list
 //   POST   /api/supertracker/my-activities                     { activityId } adds to the end
-//   PUT    /api/supertracker/my-activities/order               { activityIds } sets the order
-//   DELETE /api/supertracker/my-activities/{activityId}        hides it from the list (removed_at)
+//   PUT    /api/supertracker/my-activities/order               { activityIds } sets the order of own activities
+//   DELETE /api/supertracker/my-activities/{activityId}        hides an own activity (removed_at)
 //   GET    /api/supertracker/days/{yyyy-MM-dd}/activities      the day's activities and its week
 //   POST   /api/supertracker/days/{yyyy-MM-dd}/activities      { activityId, minutes, distance?, note?, sets?, status?, partOfDay? }
 //   PUT    /api/supertracker/activity-entries/{id}             { minutes, distance?, note?, sets?, status?, partOfDay? }
 //   POST   /api/supertracker/activity-entries/{id}/start       not started to in progress
 //   POST   /api/supertracker/activity-entries/{id}/finish      { minutes?, partOfDay? } in progress to done
 //   DELETE /api/supertracker/activity-entries/{id}             hides the entry (deleted_at)
+//
+// My activities: the starters (ActivityStarter) come first with fixed true
+// and cannot be removed or moved; adding a starter, or an activity of a
+// starter's type, changes nothing.
 //
 // Status is done (default), active (in progress, with a start time) or
 // planned (not started). Only done entries count toward the week. For an
@@ -37,8 +41,7 @@ namespace VeggieBook.Api.SuperTracker;
 // Details follow the activity's kind: distance for distance activities,
 // sets for strength activities, a note for any. On edit, a detail left out
 // keeps its value; distance 0 clears it; partOfDay "" clears it; sets
-// replace the old ones, which get removed_at. The first read of the list
-// gives a new account its starter list (ActivityStarter).
+// replace the old ones, which get removed_at.
 
 public record ActivitySetRequest(string? Exercise, int? Sets, int? Reps, decimal? WeightLb);
 
@@ -155,20 +158,22 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         var uid = CurrentUserId;
         if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
 
-        await ActivityStarter.EnsureAsync(db, uid);
+        var starters = await StartersAsync();
+        var starterGroups = starters.Select(a => ActivityKinds.GroupOf(a.Name).Key).ToHashSet();
 
-        var rows = await (
-                from m in db.MyActivities
-                where m.UserId == uid
-                join a in db.Activities on m.ActivityId equals a.Id
-                where a.Active
-                orderby m.Position, m.CreatedAt
-                select a)
-            .AsNoTracking()
-            .ToListAsync();
+        var own = (await (
+                    from m in db.MyActivities
+                    where m.UserId == uid
+                    join a in db.Activities on m.ActivityId equals a.Id
+                    where a.Active
+                    orderby m.Position, m.CreatedAt
+                    select a)
+                .AsNoTracking()
+                .ToListAsync())
+            .Where(a => !ActivityStarter.IsStarter(a.Id) && !starterGroups.Contains(ActivityKinds.GroupOf(a.Name).Key));
 
         Response.Headers.CacheControl = "no-store";
-        return Ok(rows.Select(Shape));
+        return Ok(starters.Select(a => Mine(a, true)).Concat(own.Select(a => Mine(a, false))));
     }
 
     [HttpPost("my-activities")]
@@ -177,24 +182,30 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         var uid = CurrentUserId;
         if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
 
-        if (req.ActivityId is not int activityId
-            || !await db.Activities.AsNoTracking().AnyAsync(a => a.Id == activityId && a.Active))
-            return BadActivity();
+        var activity = req.ActivityId is int id
+            ? await db.Activities.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id && a.Active)
+            : null;
+        if (activity is null) return BadActivity();
+
+        // A starter, or an activity of a starter's type, is already in the list.
+        var starterGroups = (await StartersAsync()).Select(a => ActivityKinds.GroupOf(a.Name).Key).ToHashSet();
+        if (ActivityStarter.IsStarter(activity.Id) || starterGroups.Contains(ActivityKinds.GroupOf(activity.Name).Key))
+            return Ok(new { activityId = activity.Id });
 
         var mine = await db.MyActivities.Where(m => m.UserId == uid).ToListAsync();
-        if (mine.Any(m => m.ActivityId == activityId)) return Ok(new { activityId });
+        if (mine.Any(m => m.ActivityId == activity.Id)) return Ok(new { activityId = activity.Id });
         if (mine.Count >= MaxMyActivities)
             return BadRequest(new { error = "Your list can hold up to 30 activities.", code = "listFull" });
 
         db.MyActivities.Add(new St2MyActivity
         {
             UserId = uid,
-            ActivityId = activityId,
+            ActivityId = activity.Id,
             Position = (short)(mine.Count == 0 ? 0 : mine.Max(m => m.Position) + 1),
             CreatedAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
-        return Ok(new { activityId });
+        return Ok(new { activityId = activity.Id });
     }
 
     [HttpPut("my-activities/order")]
@@ -218,12 +229,15 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         return NoContent();
     }
 
-    // Hides the activity from the account's list. The row is kept.
+    // Hides an own activity from the account's list. The row is kept.
+    // Starters cannot be removed.
     [HttpDelete("my-activities/{activityId:int}")]
     public async Task<IActionResult> RemoveMyActivity(int activityId)
     {
         var uid = CurrentUserId;
         if (await SuperTrackerAccess.IsGuestAsync(accounts, uid)) return SuperTrackerAccess.AccountRequired();
+        if (ActivityStarter.IsStarter(activityId))
+            return Bad("Starter activities stay in your list.", "fixedActivity");
 
         var row = await db.MyActivities.FirstOrDefaultAsync(m => m.UserId == uid && m.ActivityId == activityId);
         if (row is null) return NotFound();
@@ -481,6 +495,18 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         return NoContent();
     }
 
+    // The starter activities that are still active, in starter order.
+    private async Task<List<St2Activity>> StartersAsync()
+    {
+        var rows = await db.Activities.AsNoTracking()
+            .Where(a => ActivityStarter.StarterIds.Contains(a.Id) && a.Active)
+            .ToListAsync();
+        return ActivityStarter.StarterIds
+            .Select(id => rows.FirstOrDefault(a => a.Id == id))
+            .OfType<St2Activity>()
+            .ToList();
+    }
+
     // Distance 0 clears it; null keeps the current value.
     private static void SetDistance(St2ActivityEntry entry, string activityName, decimal? distance)
     {
@@ -558,6 +584,27 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
             icon = ActivityKinds.IconOf(a.Name),
             kind = ActivityKinds.KindOf(a.Name),
             distanceUnit = ActivityKinds.UnitOf(a.Name)
+        };
+    }
+
+    // An activity in My activities; fixed marks a starter.
+    private static object Mine(St2Activity a, bool isFixed)
+    {
+        var g = ActivityKinds.GroupOf(a.Name);
+        return new
+        {
+            id = a.Id,
+            name = a.Name,
+            group = g.Key,
+            variant = g.Variant,
+            category = a.Category,
+            intensity = a.Intensity,
+            mets = a.Mets,
+            muscle = a.Muscle,
+            icon = ActivityKinds.IconOf(a.Name),
+            kind = ActivityKinds.KindOf(a.Name),
+            distanceUnit = ActivityKinds.UnitOf(a.Name),
+            @fixed = isFixed
         };
     }
 

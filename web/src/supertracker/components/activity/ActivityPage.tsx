@@ -25,10 +25,11 @@ import '../../styles/activity/activity.css'
 
 // The Activity screen: the week's counted minutes (a thin bar and a mark per
 // day), Today (the day's logs with Start, Finish, Edit and Delete), and My
-// activities as tiles that open the log sheet. Edit arranges or removes the
-// list. Add an activity opens the log sheet for the type picked. In the app
-// frame the top bar holds Back and the title; on the website they show at
-// the top.
+// activities as tiles that open the log sheet. The starters always show
+// first; Edit arranges or removes the account's own activities only. Add an
+// activity opens the log sheet for the type picked. Everything shown comes
+// from the account's own logs and list. In the app frame the top bar holds
+// Back and the title; on the website they show at the top.
 
 type Props = {
   date: string
@@ -72,6 +73,8 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const met = counted >= goal
   const pct = goal > 0 ? Math.min(100, Math.round((counted / goal) * 100)) : 0
   const fullList = my.list ?? []
+  const ownList = fullList.filter((x) => !x.fixed)
+  const editing = ordering && ownList.length > 0
   const tiles = oneEachType(fullList)
   const dateText = longDate(date, t.locale)
 
@@ -204,19 +207,19 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
 
           <div className="st2a-section-head">
             <h2 className="st2a-section-title">{a.myActivities}</h2>
-            {fullList.length > 0 && (
+            {ownList.length > 0 && (
               <button type="button" className="st2a-edit" onClick={() => setOrdering((o) => !o)}>
-                {ordering ? a.doneOrder : a.editList}
+                {editing ? a.doneOrder : a.editList}
               </button>
             )}
           </div>
 
           {my.list === null ? (
             <p className="st2a-empty">{my.error !== null ? my.error || a.loadFailed : a.loading}</p>
-          ) : ordering ? (
+          ) : editing ? (
             <section className="st2a-card is-list">
               <ul className="st2a-rows">
-                {fullList.map((act, i) => (
+                {ownList.map((act, i) => (
                   <li key={act.id} className="st2a-row">
                     <span className="st2a-icon is-sm" aria-hidden="true">
                       <ActivityIcon name={act.icon} size={18} />
@@ -241,7 +244,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                         type="button"
                         className="st2a-mini"
                         aria-label={`${a.moveDown}: ${act.group}`}
-                        disabled={i === fullList.length - 1}
+                        disabled={i === ownList.length - 1}
                         onClick={() => void my.move(i, 1)}
                       >
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

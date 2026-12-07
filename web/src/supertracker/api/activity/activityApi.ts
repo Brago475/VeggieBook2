@@ -10,6 +10,9 @@ import { apiFetch } from '../../../utils/api'
 // Status: done (counts toward the week), active (in progress, with
 // startedAt) or planned (not started). For an active entry, minutes is the
 // goal until it is finished.
+//
+// My activities: the starters come first with fixed true; they cannot be
+// removed or moved.
 
 export type Intensity = 'light' | 'moderate' | 'vigorous'
 
@@ -64,6 +67,8 @@ export type Activity = {
   icon: ActivityIconName
   kind: ActivityKind
   distanceUnit: DistanceUnit | null
+  // Only in My activities: true for a starter.
+  fixed?: boolean
 }
 
 export type ActivitySet = {
@@ -175,6 +180,7 @@ export function addMyActivity(activityId: number): Promise<{ activityId: number 
   })
 }
 
+// The order of the account's own activities; starters stay first.
 export function orderMyActivities(activityIds: number[]): Promise<void> {
   return apiFetch<void>('/supertracker/my-activities/order', {
     method: 'PUT',
