@@ -13,12 +13,15 @@ import { MealSection } from './MealSection'
 
 // A future day as a plan: calories and food groups planned against My plan,
 // the planned meals, and Copy this plan to another day.
+// bare: the page already shows the day, calories and food groups (the
+// website's day panel), so those are left out here.
 
 type Props = {
   date: string
   plan: Plan
   day: PlanDay | null
   error: string | null
+  bare?: boolean
   onDateChange: (date: string) => void
   onRetry: () => void
   onAddFood: (meal: Meal) => void
@@ -33,6 +36,7 @@ export function PlanDayView({
   plan,
   day,
   error,
+  bare = false,
   onDateChange,
   onRetry,
   onAddFood,
@@ -92,13 +96,15 @@ export function PlanDayView({
 
   return (
     <div className="st2-today">
-      <DayNav
-        date={date}
-        onChange={(d) => {
-          setNotice(null)
-          onDateChange(d)
-        }}
-      />
+      {!bare && (
+        <DayNav
+          date={date}
+          onChange={(d) => {
+            setNotice(null)
+            onDateChange(d)
+          }}
+        />
+      )}
       <p className="st2-plan-note">{p.note}</p>
 
       {error !== null ? (
@@ -110,17 +116,19 @@ export function PlanDayView({
         </section>
       ) : (
         <>
-          <section className="st2-cal">
-            <p className="st2-cal-big">
-              {count(totals.kcal)} <span>{p.caloriesPlanned}</span>
-            </p>
-            <div className="st2-bar" aria-hidden="true">
-              <span style={{ width: `${pct}%` }} />
-            </div>
-            <p className="st2-hint">
-              {count(Math.abs(left))} {left >= 0 ? p.leftInPlan : p.overPlan} ({count(plan.calories)})
-            </p>
-          </section>
+          {!bare && (
+            <section className="st2-cal">
+              <p className="st2-cal-big">
+                {count(totals.kcal)} <span>{p.caloriesPlanned}</span>
+              </p>
+              <div className="st2-bar" aria-hidden="true">
+                <span style={{ width: `${pct}%` }} />
+              </div>
+              <p className="st2-hint">
+                {count(Math.abs(left))} {left >= 0 ? p.leftInPlan : p.overPlan} ({count(plan.calories)})
+              </p>
+            </section>
+          )}
 
           <div className="st2-today-actions">
             <button type="button" className="st2-start" onClick={() => onAddFood('breakfast')}>
@@ -131,23 +139,25 @@ export function PlanDayView({
             </button>
           </div>
 
-          <section className="st2-plan-section">
-            <h2 className="st2-plan-h2">{p.groupsTitle}</h2>
-            <ul className="st2-grows">
-              {servingRow(t.vegetables, totals.vegetables, s.vegetables.min)}
-              {servingRow(t.fruits, totals.fruits, s.fruits.min)}
-              {servingRow(t.dairy, totals.dairy, s.dairy.min)}
-              {servingRow(t.wholeGrains, totals.wholeGrains, s.wholeGrains.min)}
-              <GroupBar
-                label={t.protein}
-                have={totals.proteinG}
-                goal={plan.proteinGrams.min}
-                met={totals.proteinG >= plan.proteinGrams.min}
-                text={`${count(totals.proteinG)} ${t.of} ${plan.proteinGrams.min} ${t.grams}`}
-              />
-              {servingRow(t.healthyFats, totals.healthyFats, s.healthyFats.min)}
-            </ul>
-          </section>
+          {!bare && (
+            <section className="st2-plan-section">
+              <h2 className="st2-plan-h2">{p.groupsTitle}</h2>
+              <ul className="st2-grows">
+                {servingRow(t.vegetables, totals.vegetables, s.vegetables.min)}
+                {servingRow(t.fruits, totals.fruits, s.fruits.min)}
+                {servingRow(t.dairy, totals.dairy, s.dairy.min)}
+                {servingRow(t.wholeGrains, totals.wholeGrains, s.wholeGrains.min)}
+                <GroupBar
+                  label={t.protein}
+                  have={totals.proteinG}
+                  goal={plan.proteinGrams.min}
+                  met={totals.proteinG >= plan.proteinGrams.min}
+                  text={`${count(totals.proteinG)} ${t.of} ${plan.proteinGrams.min} ${t.grams}`}
+                />
+                {servingRow(t.healthyFats, totals.healthyFats, s.healthyFats.min)}
+              </ul>
+            </section>
+          )}
 
           <div className="st2-meals">
             {MEALS.map((meal) => (

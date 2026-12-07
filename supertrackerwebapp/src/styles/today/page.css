@@ -23,6 +23,26 @@
   padding: 16px 0;
 }
 
+/* Plan tag beside the day title in the green panel */
+.stw-plan-tag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0;
+  vertical-align: middle;
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: 8px;
+}
+
+/* Plan view inside the Eat column */
+.stw-lane .st2-today {
+  display: grid;
+  gap: 14px;
+}
+
 @media (max-width: 1279px) {
   .stw-today {
     grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);

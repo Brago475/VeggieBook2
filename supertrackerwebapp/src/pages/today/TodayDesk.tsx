@@ -25,8 +25,9 @@ import '../../styles/today/page.css'
 
 // Desktop Today (wider than 900px): the green day panel, then the Eat and
 // Move columns. Days after today show the shared plan view in the Eat
-// column. Until the account has a plan, the shared screens show instead
-// (fallback). Same data as the app (useToday).
+// column, without what the panel already shows. Until the account has a
+// plan, the shared screens show instead (fallback). Same data as the app
+// (useToday).
 
 type Props = {
   onLookup: () => void
@@ -136,6 +137,7 @@ export function TodayDesk({ onLookup, fallback }: Props) {
             plan={plan}
             day={planDay.day}
             error={planDay.error}
+            bare
             onDateChange={data.setDate}
             onRetry={() => void planDay.reload()}
             onAddFood={(meal) => setScreen({ kind: 'food', meal })}
