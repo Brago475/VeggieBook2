@@ -2,8 +2,9 @@ import { apiFetch } from '../../../utils/api'
 
 // SuperTracker2 activity endpoints (api/SuperTracker/ActivityController.cs).
 // Dates are the calendar day on this device, as yyyy-MM-dd. Activity names
-// are English only (the original SuperTracker list). icon and kind come from
-// api/SuperTracker/ActivityKinds.cs.
+// are English only (the original SuperTracker list). icon, kind, group and
+// variant come from api/SuperTracker/ActivityKinds.cs: group is the type
+// ("Walking, uphill"), variant the rest ("2.9-3.5 mph"), empty for general.
 
 export type Intensity = 'light' | 'moderate' | 'vigorous'
 
@@ -41,6 +42,8 @@ export type ActivityIconName = (typeof ACTIVITY_ICONS)[number]
 export type Activity = {
   id: number
   name: string
+  group: string
+  variant: string
   category: ActivityCategory
   intensity: Intensity
   mets: number
@@ -61,6 +64,8 @@ export type ActivityEntry = {
   id: number
   activityId: number
   name: string
+  group: string
+  variant: string
   category: ActivityCategory
   intensity: Intensity
   muscle: boolean
@@ -134,6 +139,10 @@ export function searchActivities(q: string, category: ActivityCategory | null): 
 
 export function getRecentActivities(): Promise<Activity[]> {
   return apiFetch<Activity[]>('/supertracker/activities/recent')
+}
+
+export function getVariants(activityId: number): Promise<Activity[]> {
+  return apiFetch<Activity[]>(`/supertracker/activities/${activityId}/variants`)
 }
 
 export function getMyActivities(): Promise<Activity[]> {

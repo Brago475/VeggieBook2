@@ -1,12 +1,14 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
 import {
   addActivity,
   deleteActivity,
   editActivity,
+  getVariants,
   MAX_MINUTES,
   MAX_NOTE,
   parseMinutes,
+  type Activity,
   type ActivityEntry,
   type ActivityIconName,
   type ActivityKind,
@@ -16,23 +18,52 @@ import {
 } from '../../api/activity/activityApi'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
-import { pace, volumeLb } from '../../utils/activityText'
+import { pace, variantLabel, volumeLb } from '../../utils/activityText'
 import { count } from '../../utils/format'
 import { BottomSheet } from '../common/BottomSheet'
 import { ActivityIcon } from './ActivityIcon'
 
-// Logs time for one activity, or changes a logged one. Asks what fits the
-// activity: distance and pace for distance activities, exercises with sets,
-// reps and weight for strength. How hard comes from the activity list (the
-// original METs rule), so it is shown, not picked.
+// Logs time for one activity type, or changes a logged one. Which one? picks
+// the exact kind of the type (its level follows the original METs rule, so
+// How hard is shown, not picked). Then it asks what fits: distance and pace
+// for distance activities, exercises with sets, reps and weight for
+// strength. A logged activity keeps its kind.
 
 export type LogTarget = {
   activityId: number
   name: string
+  group: string
+  variant: string
   icon: ActivityIconName
   kind: ActivityKind
   intensity: Intensity
   unit: DistanceUnit
+}
+
+export function targetOf(act: Activity): LogTarget {
+  return {
+    activityId: act.id,
+    name: act.name,
+    group: act.group,
+    variant: act.variant,
+    icon: act.icon,
+    kind: act.kind,
+    intensity: act.intensity,
+    unit: act.distanceUnit ?? 'mi',
+  }
+}
+
+export function targetOfEntry(e: ActivityEntry): LogTarget {
+  return {
+    activityId: e.activityId,
+    name: e.name,
+    group: e.group,
+    variant: e.variant,
+    icon: e.icon,
+    kind: e.kind,
+    intensity: e.intensity,
+    unit: e.distanceUnit ?? (e.icon === 'swimming' ? 'laps' : 'mi'),
+  }
 }
 
 type Row = {
@@ -78,6 +109,8 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
   const strength = target.kind === 'strength'
   const hasDistance = target.kind === 'distance'
 
+  const [chosen, setChosen] = useState<LogTarget>(target)
+  const [variants, setVariants] = useState<Activity[] | null>(null)
   const [minutes, setMinutes] = useState(() => String(entry?.minutes ?? (strength ? 45 : 30)))
   const [distance, setDistance] = useState(() => (entry?.distance != null ? String(entry.distance) : ''))
   const [rows, setRows] = useState<Row[]>(() =>
@@ -92,11 +125,25 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // The other kinds of this type, for Which one? A logged activity keeps its kind.
+  useEffect(() => {
+    if (entry) return
+    let cancelled = false
+    getVariants(target.activityId)
+      .then((list) => {
+        if (!cancelled) setVariants(list)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [entry, target.activityId])
+
   const mins = parseMinutes(minutes)
   const dist = distance.trim() === '' ? 0 : num(distance)
   const distOk = Number.isFinite(dist) && dist >= 0 && dist <= MAX_DISTANCE
-  const paceText = target.unit === 'mi' && mins !== null && distOk && dist > 0 ? pace(mins, dist) : null
-  const distStep = target.unit === 'laps' ? 1 : 0.5
+  const paceText = chosen.unit === 'mi' && mins !== null && distOk && dist > 0 ? pace(mins, dist) : null
+  const distStep = chosen.unit === 'laps' ? 1 : 0.5
 
   const parsed = rows.map((r) => ({
     exercise: r.exercise.trim(),
@@ -161,7 +208,7 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
     }
     try {
       if (entry) await editActivity(entry.id, mins, extra)
-      else await addActivity(date, target.activityId, mins, extra)
+      else await addActivity(date, chosen.activityId, mins, extra)
       onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : '')
@@ -183,16 +230,44 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
   }
 
   const levelNote =
-    target.intensity === 'light' ? a.lightNote : target.intensity === 'vigorous' ? a.vigorousNote : a.moderateNote
+    chosen.intensity === 'light' ? a.lightNote : chosen.intensity === 'vigorous' ? a.vigorousNote : a.moderateNote
+  const canPick = !entry && variants !== null && variants.length > 1
 
   return (
-    <BottomSheet title={target.name} sub={dateText} closeLabel={t.close} onClose={onClose}>
+    <BottomSheet title={chosen.group} sub={dateText} closeLabel={t.close} onClose={onClose}>
       <div className="st2a-log-head">
         <span className="st2a-icon is-lg">
-          <ActivityIcon name={target.icon} size={24} />
+          <ActivityIcon name={chosen.icon} size={24} />
         </span>
         <span className="st2-hint">{levelNote}</span>
       </div>
+
+      {canPick ? (
+        <label className="st2a-field">
+          <span className="st2a-label">{a.whichOne}</span>
+          <select
+            className="st2a-select"
+            value={chosen.activityId}
+            onChange={(e) => {
+              const pick = variants.find((v) => v.id === Number(e.target.value))
+              if (pick) setChosen(targetOf(pick))
+            }}
+          >
+            {variants.map((v) => (
+              <option key={v.id} value={v.id}>
+                {variantLabel(v.variant, a)} ({a[v.intensity]})
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        chosen.variant !== '' && (
+          <div className="st2a-field">
+            <span className="st2a-label">{a.whichOne}</span>
+            <p className="st2a-variant">{variantLabel(chosen.variant, a)}</p>
+          </div>
+        )
+      )}
 
       {strength && (
         <section className="st2a-field">
@@ -302,7 +377,7 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
                 value={distance}
                 onChange={(e) => setDistance(e.target.value)}
               />
-              <span>{target.unit === 'laps' ? a.laps : a.mi}</span>
+              <span>{chosen.unit === 'laps' ? a.laps : a.mi}</span>
             </label>
             <button type="button" className="st2a-step" aria-label={a.more} onClick={() => stepDistance(distStep)}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
@@ -325,12 +400,12 @@ export function LogSheet({ date, dateText, target, entry, onSaved, onClose }: Pr
         <h3 className="st2a-label">{a.howHard}</h3>
         <div className="st2a-levels">
           {LEVELS.map((l) => (
-            <span key={l} className={`st2a-level${l === target.intensity ? ' is-on' : ''}`}>
+            <span key={l} className={`st2a-level${l === chosen.intensity ? ' is-on' : ''}`}>
               {a[l]}
             </span>
           ))}
         </div>
-        <p className="st2-hint">{a.levelHint}</p>
+        {canPick && <p className="st2-hint">{a.levelHint}</p>}
       </section>
 
       <label className="st2a-field">

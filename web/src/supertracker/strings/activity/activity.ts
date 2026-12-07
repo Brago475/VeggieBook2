@@ -22,6 +22,7 @@ const en = {
   moderate: 'Moderate',
   vigorous: 'Vigorous',
   muscleTag: 'Muscle',
+  general: 'General',
 
   dayTitle: 'Activities',
   nothing: 'No activity yet',
@@ -76,7 +77,7 @@ const en = {
   moveDown: 'Move down',
   removeFromList: 'Remove from your list',
   minLogged: 'min logged',
-  notLogged: 'Not logged yet',
+  notLogged: 'not logged yet',
   listHint: 'Tap + to log time. Use Edit order to arrange your list.',
   listEmpty: 'Your list is empty. Add the activities you do most.',
   addAnActivity: 'Add an activity',
@@ -84,10 +85,12 @@ const en = {
   changeLog: 'Change',
 
   // Add an activity
-  tapToAdd: 'Tap an activity to add it to My activities.',
+  tapToAdd: 'Tap an activity to add it to My activities. You pick the exact kind when you log it.',
   inList: 'In your list',
+  kinds: 'kinds',
 
   // Log sheet
+  whichOne: 'Which one?',
   less: 'Less',
   more: 'More',
   howFar: 'How far?',
@@ -97,7 +100,7 @@ const en = {
   pace: 'Pace',
   perMile: 'per mile',
   howHard: 'How hard?',
-  levelHint: 'Set by the activity. For a different level, pick another version of it.',
+  levelHint: 'Set by the kind you pick above.',
   moderateNote: 'Moderate minutes count toward your weekly goal.',
   vigorousNote: 'Vigorous minutes count twice toward your weekly goal.',
   exercises: 'Exercises',

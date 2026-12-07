@@ -5,7 +5,7 @@ import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
 import { ST_JOURNAL } from '../../strings/journal/journal'
 import { ST_MY_DAY } from '../../strings/home/myDay'
-import { entryDetail } from '../../utils/activityText'
+import { entrySub } from '../../utils/activityText'
 import { weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { ActivityIcon } from '../activity/ActivityIcon'
@@ -14,7 +14,8 @@ import '../../styles/home/myday.css'
 // My day on the Home Page (B2): the Activity tile (the week's counted
 // minutes and a bar per day; the arrow opens Activity) beside the My
 // Journal tile (the note and feelings; the pencil opens the journal), then
-// the day's activities as a list to view. Logging happens on Activity.
+// the day's activities by type as a list to view. Logging happens on
+// Activity.
 
 type JournalNote = { note: string; tags: readonly string[] } | null
 
@@ -128,8 +129,8 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
                   <ActivityIcon name={e.icon} />
                 </span>
                 <span className="st2d-row-text">
-                  <strong>{e.name}</strong>
-                  <span>{entryDetail(e, a)}</span>
+                  <strong>{e.group}</strong>
+                  <span>{entrySub(e, a)}</span>
                 </span>
                 <strong className="st2d-row-min">
                   {count(e.minutes)} {a.min}

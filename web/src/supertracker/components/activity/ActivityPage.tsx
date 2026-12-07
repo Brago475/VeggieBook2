@@ -1,23 +1,24 @@
 import { useState, type CSSProperties } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
-import type { Activity, ActivityDay, ActivityEntry } from '../../api/activity/activityApi'
+import type { ActivityDay, ActivityEntry } from '../../api/activity/activityApi'
 import { useMyActivities } from '../../hooks/activity/useMyActivities'
 import { useShellBar, type ShellBar } from '../../hooks/shell/useShellBar'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
-import { entryDetail } from '../../utils/activityText'
+import { entrySub, variantLabel } from '../../utils/activityText'
 import { longDate, weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { ShellIcon } from '../shell/icons'
 import { ActivityIcon } from './ActivityIcon'
 import { AddActivityPage } from './AddActivityPage'
-import { LogSheet, type LogTarget } from './LogSheet'
+import { LogSheet, targetOf, targetOfEntry, type LogTarget } from './LogSheet'
 import '../../styles/activity/activity.css'
 
 // The Activity screen: the week's counted minutes by day, the account's own
-// activity list (+ logs time; Edit order moves or removes), Add an activity,
-// and the day's logs with their details. In the app frame the top bar holds
-// Back, the title and Edit order; on the website they show at the top.
+// activity list by type (+ logs time; Edit order moves or removes), Add an
+// activity, and the day's logs with their details. In the app frame the top
+// bar holds Back, the title and Edit order; on the website they show at the
+// top.
 
 type Props = {
   date: string
@@ -31,28 +32,6 @@ type Sheet = { target: LogTarget; entry?: ActivityEntry } | null
 
 const BAR_MAX = 80
 const BAR_FULL_MINUTES = 60
-
-function targetOf(act: Activity): LogTarget {
-  return {
-    activityId: act.id,
-    name: act.name,
-    icon: act.icon,
-    kind: act.kind,
-    intensity: act.intensity,
-    unit: act.distanceUnit ?? 'mi',
-  }
-}
-
-function targetOfEntry(e: ActivityEntry): LogTarget {
-  return {
-    activityId: e.activityId,
-    name: e.name,
-    icon: e.icon,
-    kind: e.kind,
-    intensity: e.intensity,
-    unit: e.distanceUnit ?? (e.icon === 'swimming' ? 'laps' : 'mi'),
-  }
-}
 
 export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const a = useStrings(ST_ACTIVITY)
@@ -79,8 +58,8 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const list = my.list ?? []
   const dateText = longDate(date, t.locale)
 
-  const minutesFor = (activityId: number) =>
-    entries.filter((e) => e.activityId === activityId).reduce((sum, e) => sum + e.minutes, 0)
+  const minutesFor = (group: string) =>
+    entries.filter((e) => e.group === group).reduce((sum, e) => sum + e.minutes, 0)
 
   function saved() {
     setSheet(null)
@@ -105,9 +84,9 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
 
       {adding ? (
         <AddActivityPage
-          inList={list.map((x) => x.id)}
+          inGroups={list.map((x) => x.group)}
           onPick={async (act) => {
-            if (!list.some((x) => x.id === act.id)) await my.add(act)
+            if (!list.some((x) => x.group === act.group)) await my.add(act)
             setAdding(false)
           }}
         />
@@ -154,22 +133,25 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
             ) : (
               <ul className="st2a-rows">
                 {list.map((act, i) => {
-                  const mins = minutesFor(act.id)
+                  const mins = minutesFor(act.group)
+                  const status = mins > 0 ? `${count(mins)} ${a.minLogged}` : a.notLogged
                   return (
                     <li key={act.id} className="st2a-row">
                       <span className="st2a-icon">
                         <ActivityIcon name={act.icon} />
                       </span>
                       <span className="st2a-row-text">
-                        <strong>{act.name}</strong>
-                        <span>{mins > 0 ? `${count(mins)} ${a.minLogged}` : a.notLogged}</span>
+                        <strong>{act.group}</strong>
+                        <span>
+                          {variantLabel(act.variant, a)}, {status}
+                        </span>
                       </span>
                       {ordering ? (
                         <span className="st2a-order">
                           <button
                             type="button"
                             className="st2a-mini"
-                            aria-label={`${a.moveUp}: ${act.name}`}
+                            aria-label={`${a.moveUp}: ${act.group}`}
                             disabled={i === 0}
                             onClick={() => void my.move(i, -1)}
                           >
@@ -180,7 +162,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                           <button
                             type="button"
                             className="st2a-mini"
-                            aria-label={`${a.moveDown}: ${act.name}`}
+                            aria-label={`${a.moveDown}: ${act.group}`}
                             disabled={i === list.length - 1}
                             onClick={() => void my.move(i, 1)}
                           >
@@ -191,7 +173,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                           <button
                             type="button"
                             className="st2a-mini is-remove"
-                            aria-label={`${a.removeFromList}: ${act.name}`}
+                            aria-label={`${a.removeFromList}: ${act.group}`}
                             onClick={() => void my.remove(act.id)}
                           >
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -203,7 +185,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                         <button
                           type="button"
                           className="st2a-plus"
-                          aria-label={`${a.logTime} ${act.name}`}
+                          aria-label={`${a.logTime} ${act.group}`}
                           onClick={() => setSheet({ target: targetOf(act) })}
                         >
                           <ShellIcon name="plus" size={18} stroke={2.6} />
@@ -234,15 +216,15 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
                     <button
                       type="button"
                       className="st2a-row is-button"
-                      aria-label={`${a.changeLog} ${e.name}`}
+                      aria-label={`${a.changeLog} ${e.group}`}
                       onClick={() => setSheet({ target: targetOfEntry(e), entry: e })}
                     >
                       <span className="st2a-icon">
                         <ActivityIcon name={e.icon} />
                       </span>
                       <span className="st2a-row-text">
-                        <strong>{e.name}</strong>
-                        <span>{entryDetail(e, a)}</span>
+                        <strong>{e.group}</strong>
+                        <span>{entrySub(e, a)}</span>
                       </span>
                       <span className="st2a-row-min">
                         {count(e.minutes)} {a.min}

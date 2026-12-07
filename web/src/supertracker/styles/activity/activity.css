@@ -1,6 +1,6 @@
 /* SuperTracker2 activity: the Today sheet (st2-act-), the Activity screen,
    Add an activity and the log sheet (st2a-). Uses only the VeggieBook
-   tokens. */
+   tokens. Cards and lists shrink with the screen; long names end in "…". */
 
 /* --- weekly ring (Today sheet) ---------------------------------------- */
 
@@ -153,6 +153,10 @@
   min-width: 0;
 }
 
+.st2a > * {
+  min-width: 0;
+}
+
 .st2a-head {
   display: flex;
   align-items: center;
@@ -198,11 +202,16 @@
 
 .st2a-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
   padding: 16px;
   background: var(--surface);
   border-radius: 20px;
+}
+
+.st2a-card > * {
+  min-width: 0;
 }
 
 .st2a-card.is-list {
@@ -294,12 +303,14 @@
 }
 
 .st2a-rows {
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .st2a-rows > li {
+  min-width: 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -311,12 +322,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   padding: 12px 0;
 }
 
 .st2a-row.is-button {
-  width: 100%;
   font: inherit;
   text-align: left;
   color: var(--text);
@@ -577,6 +589,7 @@
 .st2a-field {
   display: grid;
   gap: 10px;
+  min-width: 0;
 }
 
 .st2a-label {
@@ -584,6 +597,30 @@
   font-size: 13px;
   font-weight: var(--weight-bold);
   color: var(--text-muted);
+}
+
+.st2a-select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.st2a-variant {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+  background: var(--page);
+  border-radius: 14px;
 }
 
 .st2a-stepper {
@@ -803,24 +840,11 @@
 .st2a-mini:focus-visible,
 .st2a-save:focus-visible,
 .st2a-tile:focus-visible,
+.st2a-select:focus-visible,
 .st2a-step:focus-visible,
 .st2a-ex-remove:focus-visible,
 .st2a-ex-add:focus-visible,
 .st2a-remove-link:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 2px;
-}
-
-/* --- website ---------------------------------------------------------- */
-
-@media (min-width: 900px) {
-  .st2a {
-    max-width: 560px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .st2a-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }

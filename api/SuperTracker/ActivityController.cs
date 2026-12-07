@@ -11,6 +11,7 @@ namespace VeggieBook.Api.SuperTracker;
 //
 //   GET    /api/supertracker/activities?q=&category=          search the activity list
 //   GET    /api/supertracker/activities/recent                 activities this account logged lately
+//   GET    /api/supertracker/activities/{id}/variants          every activity of the same type
 //   GET    /api/supertracker/my-activities                     the account's own list, in order
 //   POST   /api/supertracker/my-activities                     { activityId } adds to the end
 //   PUT    /api/supertracker/my-activities/order               { activityIds } sets the order
@@ -25,11 +26,12 @@ namespace VeggieBook.Api.SuperTracker;
 // Intensity comes from the activity list (the original METs rule). Muscle
 // days are days with at least one muscle strengthening activity.
 //
-// Details follow the activity's kind (ActivityKinds): distance for distance
-// activities, sets for strength activities, a note for any. On edit, a
-// detail left out keeps its value; distance 0 clears it; sets replace the
-// old ones, which get removed_at. The first read of the list gives a new
-// account its starter list (ActivityStarter).
+// Every activity carries its type (group) and variant (ActivityKinds).
+// Details follow the activity's kind: distance for distance activities,
+// sets for strength activities, a note for any. On edit, a detail left out
+// keeps its value; distance 0 clears it; sets replace the old ones, which
+// get removed_at. The first read of the list gives a new account its
+// starter list (ActivityStarter).
 
 public record ActivitySetRequest(string? Exercise, int? Sets, int? Reps, decimal? WeightLb);
 
@@ -117,6 +119,21 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
 
         Response.Headers.CacheControl = "no-store";
         return Ok(ids.Where(byId.ContainsKey).Select(id => Shape(byId[id])));
+    }
+
+    // Every active activity of the same type, in list order.
+    [HttpGet("activities/{id:int}/variants")]
+    public async Task<IActionResult> Variants(int id)
+    {
+        if (await SuperTrackerAccess.IsGuestAsync(accounts, CurrentUserId)) return SuperTrackerAccess.AccountRequired();
+
+        var all = await db.Activities.AsNoTracking().Where(a => a.Active).OrderBy(a => a.Position).ToListAsync();
+        var self = all.FirstOrDefault(a => a.Id == id);
+        if (self is null) return NotFound();
+
+        var key = ActivityKinds.GroupOf(self.Name).Key;
+        Response.Headers.CacheControl = "no-store";
+        return Ok(all.Where(a => ActivityKinds.GroupOf(a.Name).Key == key).Select(Shape));
     }
 
     [HttpGet("my-activities")]
@@ -239,27 +256,33 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         return Ok(new
         {
             date = Iso(day),
-            entries = rows.Where(r => r.e.DoneOn == day).Select(r => new
+            entries = rows.Where(r => r.e.DoneOn == day).Select(r =>
             {
-                id = r.e.Id,
-                activityId = r.a.Id,
-                name = r.a.Name,
-                category = r.a.Category,
-                intensity = r.a.Intensity,
-                muscle = r.a.Muscle,
-                icon = ActivityKinds.IconOf(r.a.Name),
-                kind = ActivityKinds.KindOf(r.a.Name),
-                minutes = r.e.Minutes,
-                distance = r.e.Distance,
-                distanceUnit = r.e.DistanceUnit,
-                note = r.e.Note,
-                sets = (setsOf.TryGetValue(r.e.Id, out var list) ? list : []).Select(s => new
+                var g = ActivityKinds.GroupOf(r.a.Name);
+                return new
                 {
-                    exercise = s.Exercise,
-                    sets = s.Sets,
-                    reps = s.Reps,
-                    weightLb = s.WeightLb
-                })
+                    id = r.e.Id,
+                    activityId = r.a.Id,
+                    name = r.a.Name,
+                    group = g.Key,
+                    variant = g.Variant,
+                    category = r.a.Category,
+                    intensity = r.a.Intensity,
+                    muscle = r.a.Muscle,
+                    icon = ActivityKinds.IconOf(r.a.Name),
+                    kind = ActivityKinds.KindOf(r.a.Name),
+                    minutes = r.e.Minutes,
+                    distance = r.e.Distance,
+                    distanceUnit = r.e.DistanceUnit,
+                    note = r.e.Note,
+                    sets = (setsOf.TryGetValue(r.e.Id, out var list) ? list : []).Select(s => new
+                    {
+                        exercise = s.Exercise,
+                        sets = s.Sets,
+                        reps = s.Reps,
+                        weightLb = s.WeightLb
+                    })
+                };
             }),
             week = new
             {
@@ -434,18 +457,24 @@ public class ActivityController(SuperTrackerContext db, AccountsContext accounts
         _ => 0
     };
 
-    private static object Shape(St2Activity a) => new
+    private static object Shape(St2Activity a)
     {
-        id = a.Id,
-        name = a.Name,
-        category = a.Category,
-        intensity = a.Intensity,
-        mets = a.Mets,
-        muscle = a.Muscle,
-        icon = ActivityKinds.IconOf(a.Name),
-        kind = ActivityKinds.KindOf(a.Name),
-        distanceUnit = ActivityKinds.UnitOf(a.Name)
-    };
+        var g = ActivityKinds.GroupOf(a.Name);
+        return new
+        {
+            id = a.Id,
+            name = a.Name,
+            group = g.Key,
+            variant = g.Variant,
+            category = a.Category,
+            intensity = a.Intensity,
+            mets = a.Mets,
+            muscle = a.Muscle,
+            icon = ActivityKinds.IconOf(a.Name),
+            kind = ActivityKinds.KindOf(a.Name),
+            distanceUnit = ActivityKinds.UnitOf(a.Name)
+        };
+    }
 
     private static DateOnly WeekStart(DateOnly day) =>
         day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
