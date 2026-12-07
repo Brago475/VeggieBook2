@@ -6,12 +6,15 @@ import { clock, elapsedSeconds, entryLine } from '../../utils/activityText'
 import { count } from '../../utils/format'
 import { ActivityIcon } from './ActivityIcon'
 
-// Today on the Activity screen: one card with a row per log, in progress
-// first, then not started, then done. Each row shows a status dot, the
-// minutes or the running timer, Start or Finish when it applies, and a
-// menu (Edit, Delete) that opens below the dots.
+// The logs of one day on the Activity screen ("Today" or the day picked in
+// the week): one card with a row per log, in progress first, then not
+// started, then done. Each row shows a status dot, the minutes or the
+// running timer, Start or Finish when it applies, and a menu (Edit, Delete)
+// that opens below the dots.
 
 type Props = {
+  title: string
+  emptyText: string
   entries: ActivityEntry[]
   now: number
   locale: string
@@ -21,7 +24,7 @@ type Props = {
   onDelete: (entry: ActivityEntry) => void
 }
 
-export function TodayList({ entries, now, locale, onOpen, onStart, onFinish, onDelete }: Props) {
+export function TodayList({ title, emptyText, entries, now, locale, onOpen, onStart, onFinish, onDelete }: Props) {
   const a = useStrings(ST_ACTIVITY)
   const [menu, setMenu] = useState<number | null>(null)
 
@@ -46,7 +49,7 @@ export function TodayList({ entries, now, locale, onOpen, onStart, onFinish, onD
   return (
     <section className="st2t">
       <div className="st2t-head">
-        <h2 className="st2t-title">{a.today}</h2>
+        <h2 className="st2t-title">{title}</h2>
         {entries.length > 0 && (
           <span className="st2t-count">
             {doneCount} {a.of} {entries.length} {a.doneCount}
@@ -55,7 +58,7 @@ export function TodayList({ entries, now, locale, onOpen, onStart, onFinish, onD
       </div>
 
       {entries.length === 0 ? (
-        <p className="st2t-empty">{a.nothingToday}</p>
+        <p className="st2t-empty">{emptyText}</p>
       ) : (
         <ul className="st2t-list">
           {entries.map((e) => {

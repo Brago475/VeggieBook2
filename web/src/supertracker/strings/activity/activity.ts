@@ -9,6 +9,7 @@ const en = {
   loading: 'Loading...',
 
   of: 'of',
+  to: 'to',
   min: 'min',
   minutesWord: 'minutes',
   minutesLabel: 'Minutes',
@@ -69,6 +70,7 @@ const en = {
   pageTitle: 'Activity',
   goBack: 'Back',
   thisWeek: 'This week',
+  show: 'Show',
   myActivities: 'My activities',
   editOrder: 'Edit order',
   doneOrder: 'Done',
@@ -86,9 +88,10 @@ const en = {
   changeLog: 'Change',
   minToGo: 'min to go',
 
-  // Today on the Activity screen
+  // The day's logs on the Activity screen
   today: 'Today',
   nothingToday: 'Nothing yet today.',
+  nothingThisDay: 'Nothing logged this day.',
   doneCount: 'done',
   startedWord: 'started',
   about: 'about',

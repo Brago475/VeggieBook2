@@ -8,13 +8,14 @@ import {
   type ActivityDay,
   type ActivityEntry,
 } from '../../api/activity/activityApi'
+import { useActivityDay } from '../../hooks/activity/useActivityDay'
 import { useMyActivities } from '../../hooks/activity/useMyActivities'
 import { useNow } from '../../hooks/activity/useNow'
 import { useShellBar, type ShellBar } from '../../hooks/shell/useShellBar'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
 import { byStatus, clock, elapsedSeconds, partOfDayAt, timedMinutes, variantLabel } from '../../utils/activityText'
-import { longDate, weekdayLetter } from '../../utils/dates'
+import { weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { ShellIcon } from '../shell/icons'
 import { ActivityIcon } from './ActivityIcon'
@@ -22,14 +23,16 @@ import { AddActivityPage } from './AddActivityPage'
 import { LogSheet, targetOf, targetOfEntry, type LogTarget } from './LogSheet'
 import { TodayList } from './TodayList'
 import '../../styles/activity/activity.css'
+import '../../styles/activity/week.css'
 
-// The Activity screen: the week's counted minutes (a thin bar and a mark per
-// day), Today (the day's logs with Start, Finish, Edit and Delete), and My
-// activities as tiles that open the log sheet. The starters always show
-// first; Edit arranges or removes the account's own activities only. Add an
-// activity opens the log sheet for the type picked. Everything shown comes
-// from the account's own logs and list. In the app frame the top bar holds
-// Back and the title; on the website they show at the top.
+// The Activity screen: the week's counted minutes (its dates, a thin bar
+// and a button per day), the logs of the day shown (Start, Finish, Edit,
+// Delete), and My activities as tiles that open the log sheet for that day.
+// Tapping a day in the week shows that day's logs; it starts on the day
+// picked on Home. The starters always show first; Edit arranges or removes
+// the account's own activities only. Everything shown comes from the
+// account's own logs and list. In the app frame the top bar holds Back and
+// the title; on the website they show at the top.
 
 type Props = {
   date: string
@@ -51,6 +54,18 @@ function oneEachType(list: Activity[]): Activity[] {
   })
 }
 
+// yyyy-MM-dd as a local date.
+function localDate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+// Today on this device as yyyy-MM-dd.
+function todayIso(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const a = useStrings(ST_ACTIVITY)
   const t = useStrings(ST_TRACKER)
@@ -60,12 +75,22 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const [sheet, setSheet] = useState<Sheet>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
+  // The day whose logs show; back to Home's day when that changes.
+  const [shown, setShown] = useState(date)
+  const [base, setBase] = useState(date)
+  if (base !== date) {
+    setBase(date)
+    setShown(date)
+  }
+  const other = useActivityDay(shown)
+  const shownDay = shown === date ? day : other.day
+
   const bar: ShellBar = adding
     ? { title: a.addAnActivity, onBack: () => setAdding(false) }
     : { title: a.pageTitle, onBack }
   const inFrame = useShellBar(bar)
 
-  const entries = day?.entries ?? []
+  const entries = shownDay?.entries ?? []
   const now = useNow(entries.some((e) => e.status === 'active'))
   const week = day?.week ?? null
   const counted = week?.countedMinutes ?? 0
@@ -76,13 +101,25 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   const ownList = fullList.filter((x) => !x.fixed)
   const editing = ordering && ownList.length > 0
   const tiles = oneEachType(fullList)
-  const dateText = longDate(date, t.locale)
+
+  const short = (iso: string) => localDate(iso).toLocaleDateString(t.locale, { month: 'short', day: 'numeric' })
+  const full = (iso: string) =>
+    localDate(iso).toLocaleDateString(t.locale, { weekday: 'long', month: 'short', day: 'numeric' })
+  const isToday = shown === todayIso()
+  const listTitle = isToday ? a.today : full(shown)
+  const dateText = isToday ? `${a.today}, ${full(shown)}` : full(shown)
+  const range = week ? `${short(week.start)} ${a.to} ${short(week.end)}` : ''
+
+  function reloadAll() {
+    onReload()
+    void other.reload()
+  }
 
   async function run(action: () => Promise<unknown>) {
     setActionError(null)
     try {
       await action()
-      onReload()
+      reloadAll()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : '')
     }
@@ -99,7 +136,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
     const running = own.find((e) => e.status === 'active')
     if (running?.startedAt) return { text: `${a.inProgress}, ${clock(elapsedSeconds(running.startedAt, now))}`, on: true }
     const doneMinutes = own.filter((e) => e.status === 'done').reduce((sum, e) => sum + e.minutes, 0)
-    if (doneMinutes > 0) return { text: `${a.doneToday}, ${count(doneMinutes)} ${a.min}`, on: true }
+    if (doneMinutes > 0) return { text: `${isToday ? a.doneToday : a.done}, ${count(doneMinutes)} ${a.min}`, on: true }
     const planned = own.find((e) => e.status === 'planned')
     if (planned) {
       return { text: planned.partOfDay ? `${a.notStarted}, ${a.partsOfDay[planned.partOfDay]}` : a.notStarted, on: false }
@@ -109,7 +146,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
 
   function saved() {
     setSheet(null)
-    onReload()
+    reloadAll()
   }
 
   return (
@@ -144,7 +181,10 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
         <>
           <section className="st2a-card">
             <div className="st2a-week-top">
-              <strong className="st2a-card-title">{a.thisWeek}</strong>
+              <span className="st2a-week-title">
+                <strong className="st2a-card-title">{a.thisWeek}</strong>
+                {range !== '' && <span className="st2a-week-range">{range}</span>}
+              </span>
               <span className="st2a-week-num">
                 <strong>{count(counted)}</strong> {a.of} {goal} {a.min}
               </span>
@@ -163,18 +203,28 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
             <ul className="st2a-days">
               {(week?.days ?? []).map((d) => {
                 const done = d.minutes > 0
-                const cls = [d.date === date ? 'is-day' : '', done ? 'is-done' : ''].join(' ').trim()
+                const cls = [d.date === todayIso() ? 'is-day' : '', done ? 'is-done' : '', d.date === shown ? 'is-shown' : '']
+                  .filter(Boolean)
+                  .join(' ')
                 return (
                   <li key={d.date} className={cls}>
-                    <span className="st2a-day-letter">{weekdayLetter(d.date, t.locale)}</span>
-                    <span className="st2a-day-mark">
-                      {done && (
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M5 12l5 5 9-10" />
-                        </svg>
-                      )}
-                    </span>
-                    <span className="st2a-day-min">{done ? `${count(d.minutes)} ${a.min}` : ''}</span>
+                    <button
+                      type="button"
+                      className="st2a-day-btn"
+                      aria-pressed={d.date === shown}
+                      aria-label={`${a.show} ${full(d.date)}`}
+                      onClick={() => setShown(d.date)}
+                    >
+                      <span className="st2a-day-letter">{weekdayLetter(d.date, t.locale)}</span>
+                      <span className="st2a-day-mark">
+                        {done && (
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M5 12l5 5 9-10" />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="st2a-day-min">{done ? `${count(d.minutes)} ${a.min}` : ''}</span>
+                    </button>
                   </li>
                 )
               })}
@@ -188,6 +238,8 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
           )}
 
           <TodayList
+            title={listTitle}
+            emptyText={isToday ? a.nothingToday : a.nothingThisDay}
             entries={byStatus(entries)}
             now={now}
             locale={t.locale}
@@ -295,8 +347,8 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
 
       {sheet !== null && (
         <LogSheet
-          key={sheet.entry?.id ?? `new-${sheet.target.activityId}`}
-          date={date}
+          key={sheet.entry?.id ?? `new-${shown}-${sheet.target.activityId}`}
+          date={shown}
           dateText={dateText}
           target={sheet.target}
           entry={sheet.entry}
