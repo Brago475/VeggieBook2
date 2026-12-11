@@ -72,6 +72,8 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
         date={planning ? today : date}
         day={activity.day}
         error={activity.error}
+        weighInDue={weighInDue}
+        onWeighIn={onWeighIn}
         onReload={() => void activity.reload()}
         onBack={close}
       />

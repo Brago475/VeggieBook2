@@ -18,6 +18,7 @@ import { ST_TRACKER } from '../../strings/common/tracker'
 import { byStatus, clock, elapsedSeconds, partOfDayAt, timedMinutes, variantLabel } from '../../utils/activityText'
 import { weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
+import { WeighInReminder } from '../home/WeighInReminder'
 import { ShellIcon } from '../shell/icons'
 import { ActivityIcon } from './ActivityIcon'
 import { AddActivityPage } from './AddActivityPage'
@@ -28,20 +29,22 @@ import '../../styles/activity/activity.css'
 import '../../styles/activity/week.css'
 import '../../styles/activity/tones.css'
 
-// The Activity screen: the week's counted minutes (its dates, a thin bar
-// and a button per day), the week by activity type, the logs of the day
-// shown (Start, Finish, Edit, Delete), and My activities as tiles in their
-// type's color that open the log sheet for that day. Tapping a day in the
-// week shows that day's logs; it starts on the day picked on Home. The
-// starters always show first; Edit arranges or removes the account's own
-// activities only. Everything shown comes from the account's own logs and
-// list. In the app frame the top bar holds Back and the title; on the
-// website they show at the top.
+// The Activity screen: the weekly weigh-in reminder when due, the week's
+// counted minutes (its dates, a thin bar and a button per day), the week by
+// activity type, the logs of the day shown (Start, Finish, Edit, Delete),
+// and My activities as tiles in their type's color that open the log sheet
+// for that day. Tapping a day in the week shows that day's logs; it starts
+// on the day picked on Home. The starters always show first; Edit arranges
+// or removes the account's own activities only. Everything shown comes from
+// the account's own logs and list. In the app frame the top bar holds Back
+// and the title; on the website they show at the top.
 
 type Props = {
   date: string
   day: ActivityDay | null
   error: string | null
+  weighInDue?: boolean
+  onWeighIn?: () => void
   onReload: () => void
   onBack: () => void
 }
@@ -70,7 +73,7 @@ function todayIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
+export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, onReload, onBack }: Props) {
   const a = useStrings(ST_ACTIVITY)
   const t = useStrings(ST_TRACKER)
   const my = useMyActivities()
@@ -184,6 +187,8 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
         </section>
       ) : (
         <>
+          {weighInDue && onWeighIn && <WeighInReminder onWeighIn={onWeighIn} />}
+
           <section className="st2a-card">
             <div className="st2a-week-top">
               <span className="st2a-week-title">

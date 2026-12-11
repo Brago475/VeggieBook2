@@ -1,0 +1,75 @@
+/* SuperTracker2 weekly weigh-in reminder on the Home Page, the Activity
+   screen and the website Today. Uses only the VeggieBook tokens. */
+
+.st2-wib {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--green-tint);
+  border-radius: 14px;
+}
+
+.st2-wib-icon {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--green-action);
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.st2-wib-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.st2-wib-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st2-wib-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--green-action);
+}
+
+.st2-wib-sub {
+  font-size: 13px;
+  color: var(--green-deep);
+}
+
+.st2-wib-btn {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--surface);
+  border: 1px solid var(--green-action);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .st2-wib-btn:hover {
+    filter: brightness(0.96);
+  }
+}
+
+.st2-wib-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
