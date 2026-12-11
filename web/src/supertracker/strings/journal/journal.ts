@@ -3,7 +3,8 @@
 
 const en = {
   title: 'Journal',
-  prompt: 'How did this day go?',
+  howWasToday: 'How was today?',
+  prompt: 'What went well today?',
   write: 'Write a note',
   edit: 'Edit',
   private: 'Only you can see this.',
@@ -16,7 +17,16 @@ const en = {
   clear: 'Clear note',
   loading: 'Loading...',
   loadFailed: 'Your note could not load.',
+  moodFailed: "That didn't save. Try again.",
   errLong: 'Keep your note to 1,000 characters or fewer.',
+
+  moods: {
+    rough: 'Rough',
+    low: 'Low',
+    okay: 'Okay',
+    good: 'Good',
+    great: 'Great',
+  } as Record<string, string>,
 
   tags: {
     hungry: 'Hungry',

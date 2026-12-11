@@ -1,5 +1,5 @@
-/* SuperTracker2 My Journal on Today and in My Reports. Uses only the
-   VeggieBook tokens. */
+/* SuperTracker2 My Journal on Today and in My Reports. Uses the
+   VeggieBook tokens; the mood dot colors match the website journal card. */
 
 .st2-journal-form,
 .st2-journal-body {
@@ -8,6 +8,91 @@
   gap: var(--sp-2);
   padding: 0 var(--sp-4) var(--sp-3);
 }
+
+/* --- How was today? -------------------------------------------------- */
+
+.st2-journal-mood-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+
+.st2-journal-ask {
+  margin: 0;
+  font-size: var(--font-label);
+  color: var(--text-muted);
+}
+
+.st2-journal-moods {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.st2-journal-mood {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  font: inherit;
+  font-size: var(--font-label);
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.st2-journal-mood.is-on {
+  font-weight: var(--weight-bold);
+  color: var(--green-deep);
+  background: var(--green-tint);
+  border-color: var(--green-deep);
+}
+
+.st2-journal-mood:disabled {
+  cursor: default;
+}
+
+.st2-journal-mood:focus-visible {
+  outline: 2px solid var(--green-deep);
+  outline-offset: 2px;
+}
+
+.st2-journal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.st2-journal-dot.is-rough {
+  background: #e4e6e3;
+}
+
+.st2-journal-dot.is-low {
+  background: #d6efcd;
+}
+
+.st2-journal-dot.is-okay {
+  background: #a9d89b;
+}
+
+.st2-journal-dot.is-good {
+  background: #50ad3d;
+}
+
+.st2-journal-dot.is-great {
+  background: #2f8a2a;
+}
+
+.st2-journal-error {
+  margin: 0;
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+
+/* --- note and tags ---------------------------------------------------- */
 
 .st2-journal-tags {
   display: flex;
