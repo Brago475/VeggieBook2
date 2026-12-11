@@ -4,11 +4,13 @@ import { getActivityTypes, type Activity, type ActivityTypeInfo } from '../../ap
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ActivityIcon } from './ActivityIcon'
 import '../../styles/activity/tones.css'
+import '../../styles/activity/addActivity.css'
 
 // Add an activity: the main types (Walking, Running, Cycling and so on),
 // each with its color, icon and number of kinds; search finds every other
-// type. Types already in the list carry a check. Tapping one adds it to My
-// activities when needed and opens the log sheet for it.
+// type. Types already in the list say "In your list" under the name.
+// Tapping one adds it to My activities when needed and opens the log sheet
+// for it.
 
 type Props = {
   inGroups: string[]
@@ -105,25 +107,12 @@ export function AddActivityPage({ inGroups, onPick }: Props) {
             const sub = type.count > 1 ? `${type.count} ${a.kinds}` : a[type.pick.intensity]
             return (
               <li key={type.group}>
-                <button
-                  type="button"
-                  className={`st2a-tile${added ? ' is-in' : ''}`}
-                  aria-pressed={added}
-                  disabled={busy}
-                  onClick={() => void pick(type.pick)}
-                >
+                <button type="button" className="st2a-tile" disabled={busy} onClick={() => void pick(type.pick)}>
                   <span className={`st2a-icon is-sm tone-${type.icon}`} aria-hidden="true">
                     <ActivityIcon name={type.icon} size={18} />
                   </span>
                   <span className="st2a-tile-name">{type.group}</span>
-                  <span className="st2a-tile-level">{added ? a.inList : sub}</span>
-                  {added && (
-                    <span className="st2a-check" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12l5 5 9-10" />
-                      </svg>
-                    </span>
-                  )}
+                  <span className={added ? 'st2a-tile-level is-in' : 'st2a-tile-level'}>{added ? a.inList : sub}</span>
                 </button>
               </li>
             )

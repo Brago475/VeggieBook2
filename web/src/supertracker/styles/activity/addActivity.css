@@ -1,0 +1,12 @@
+/* SuperTracker2 Add an activity: every type tile looks the same, with a
+   thin border so tiles show on white; types already in My activities say
+   so in green under the name. Loaded after activity.css. */
+
+.st2a-add .st2a-tile {
+  border-color: var(--line);
+}
+
+.st2a-tile-level.is-in {
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
