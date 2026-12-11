@@ -5,10 +5,12 @@ import { copyPlan } from '@web/supertracker/api/plan/planApi'
 import { AddFood } from '@web/supertracker/components/food/AddFood'
 import { AddVegetables } from '@web/supertracker/components/food/AddVegetables'
 import { EditEntry } from '@web/supertracker/components/food/EditEntry'
+import { WeighInReminder } from '@web/supertracker/components/home/WeighInReminder'
 import { PlanBanner } from '@web/supertracker/components/plan/PlanBanner'
 import { PlanDayView } from '@web/supertracker/components/plan/PlanDayView'
 import { useSuperTracker } from '@web/supertracker/hooks/common/useSuperTracker'
 import { useToday } from '@web/supertracker/hooks/home/useToday'
+import { useWeighIns } from '@web/supertracker/hooks/progress/useWeighIns'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
 import { dayLabel } from '@web/supertracker/utils/dates'
 import { DayPanel } from '../../components/today/DayPanel'
@@ -22,25 +24,29 @@ import '@web/supertracker/styles/food/combos.css'
 import '@web/supertracker/styles/food/lookup.css'
 import '@web/supertracker/styles/plan/planner.css'
 import '../../styles/today/page.css'
+import '../../styles/today/weighIn.css'
 
-// Desktop Today (wider than 900px): the green day panel, then the Eat and
-// Move columns, laid out at the mockup's size and scaled to fill larger
-// screens (useFitScale). Activity is logged inside the Move column. Days
-// after today show the shared plan view in the Eat column, without what
-// the panel already shows. Until the account has a plan, the shared
-// screens show instead (fallback). Same data as the app (useToday).
+// Desktop Today (wider than 900px): the weekly weigh-in reminder when due,
+// the green day panel, then the Eat and Move columns, laid out at the
+// mockup's size and scaled to fill larger screens (useFitScale). Activity
+// is logged inside the Move column. Days after today show the shared plan
+// view in the Eat column, without what the panel already shows. Until the
+// account has a plan, the shared screens show instead (fallback). Same data
+// as the app (useToday, useWeighIns).
 
 type Props = {
   onLookup: () => void
+  onWeighIn: () => void
   fallback: ReactNode
 }
 
 type Screen = { kind: 'none' } | { kind: 'food'; meal: Meal } | { kind: 'edit'; entry: DayEntry } | { kind: 'vegetables' }
 
-export function TodayDesk({ onLookup, fallback }: Props) {
+export function TodayDesk({ onLookup, onWeighIn, fallback }: Props) {
   const t = useStrings(ST_TRACKER)
   const { state } = useSuperTracker()
   const data = useToday()
+  const weigh = useWeighIns()
   const fit = useFitScale()
   const [screen, setScreen] = useState<Screen>({ kind: 'none' })
   const close = () => setScreen({ kind: 'none' })
@@ -51,6 +57,8 @@ export function TodayDesk({ onLookup, fallback }: Props) {
 
   const { date, today, planning, target, day, activity, planDay, todayPlan, totals, reloadFood } = data
   const dayName = dayLabel(date, t.locale, { today: t.today, yesterday: t.yesterday }).toLowerCase()
+  const w = weigh.data
+  const weighInDue = w !== null && w.thisWeek === null && date >= w.weekStart && date <= w.weekEnd
 
   if (screen.kind === 'food') {
     return (
@@ -99,7 +107,12 @@ export function TodayDesk({ onLookup, fallback }: Props) {
 
   return (
     <div className="stw-fit" ref={fit.ref}>
-      <div className="stw-today" style={{ zoom: fit.scale, '--z': fit.scale } as CSSProperties}>
+      <div
+        className={weighInDue ? 'stw-today has-banner' : 'stw-today'}
+        style={{ zoom: fit.scale, '--z': fit.scale } as CSSProperties}
+      >
+        {weighInDue && <WeighInReminder onWeighIn={onWeighIn} />}
+
         <DayPanel
           date={date}
           today={today}

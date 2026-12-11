@@ -1,0 +1,11 @@
+/* Weekly weigh-in reminder on the desktop Today page: one row across the
+   panel and both columns, above them. The card itself comes from the
+   shared weighInReminder.css. */
+
+.stw-today.has-banner {
+  grid-template-rows: auto 1fr;
+}
+
+.stw-today > .st2-wib {
+  grid-column: 1 / -1;
+}
