@@ -1,0 +1,180 @@
+/* SuperTracker2 Move card on the Activity screen, as on the website Today:
+   the week's counted minutes, active minutes by day and three week stats.
+   The icon color comes from tones.css. Loaded after activity.css. */
+
+.st2a-card.st2mv {
+  gap: 12px;
+}
+
+.st2mv-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.st2a-icon.st2mv-icon {
+  flex-basis: 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.st2mv-head-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st2mv-kicker,
+.st2mv-label {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st2mv-label {
+  margin: 4px 0 0;
+}
+
+.st2mv-big {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.st2mv-big strong {
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.st2mv-bar {
+  height: 8px;
+  overflow: hidden;
+  background: var(--page);
+  border-radius: 4px;
+}
+
+.st2mv-bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 4px;
+}
+
+/* Active minutes by day: a button per day */
+
+.st2mv-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2mv-days li {
+  min-width: 0;
+}
+
+.st2mv-day {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 4px 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.st2mv-num {
+  min-height: 15px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.st2mv-track {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  width: 26px;
+  height: 64px;
+  overflow: hidden;
+  background: var(--page);
+  border-radius: 8px;
+}
+
+.st2mv-track span {
+  display: block;
+  width: 100%;
+  background: #ff7a1a;
+  border-radius: 8px;
+}
+
+.st2mv-letter {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.st2mv-days li.is-day .st2mv-letter {
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2mv-days li.is-shown .st2mv-track {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--green-light);
+}
+
+/* Week stats */
+
+.st2mv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.st2mv-stats div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--page);
+  border-radius: 12px;
+}
+
+.st2mv-stats dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.st2mv-stats dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .st2mv-day:hover {
+    background: var(--page);
+  }
+}
+
+.st2mv-day:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

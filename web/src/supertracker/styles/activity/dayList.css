@@ -1,0 +1,241 @@
+/* SuperTracker2 the day's activities on the Activity screen, as on the
+   website Today: a Now card for the activity in progress, a row per other
+   activity, and Add an activity. Colors come from tones.css; the status dot
+   from activity.css. */
+
+.st2dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.st2dl-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Now card */
+
+.st2dl .st2dl-now {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 18px 16px;
+  border-radius: 16px;
+}
+
+.st2dl-now-open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.st2dl-now-icon {
+  display: flex;
+  flex: 0 0 48px;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+}
+
+.st2dl-now-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st2dl-now-kicker {
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.st2dl-now-name {
+  overflow: hidden;
+  font-size: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.st2dl-now-line {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.9;
+}
+
+.st2dl-now-side {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 8px;
+}
+
+.st2dl-now-clock {
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.st2dl-now-btn {
+  height: 34px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: #e8590c;
+  background: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Rows */
+
+.st2dl-rows {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2dl-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.st2a-icon.st2dl-icon {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.st2dl-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.st2dl-main strong {
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.st2dl-min {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.st2dl-start {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--surface);
+  border: 1.5px solid var(--green-light);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.st2dl-empty {
+  margin: 0;
+  padding: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-radius: 14px;
+}
+
+/* Add an activity */
+
+.st2dl-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: transparent;
+  border: 1.5px dashed var(--green-light);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.st2dl-add svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .st2dl-now-btn:hover,
+  .st2dl-start:hover {
+    filter: brightness(0.96);
+  }
+
+  .st2dl-row:hover {
+    border-color: var(--green-light);
+  }
+
+  .st2dl-add:hover {
+    background: var(--green-tint);
+  }
+}
+
+.st2dl-now-open:focus-visible,
+.st2dl-now-btn:focus-visible,
+.st2dl-main:focus-visible,
+.st2dl-start:focus-visible,
+.st2dl-add:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

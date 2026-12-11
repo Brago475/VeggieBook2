@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
 import {
-  deleteActivity,
   finishActivity,
   startActivity,
   type Activity,
@@ -14,30 +13,29 @@ import { useNow } from '../../hooks/activity/useNow'
 import { useWeekByType } from '../../hooks/activity/useWeekByType'
 import { useShellBar, type ShellBar } from '../../hooks/shell/useShellBar'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
+import { ST_MOVE } from '../../strings/activity/move'
 import { ST_TRACKER } from '../../strings/common/tracker'
 import { byStatus, clock, elapsedSeconds, partOfDayAt, timedMinutes, variantLabel } from '../../utils/activityText'
-import { weekdayLetter } from '../../utils/dates'
 import { count } from '../../utils/format'
 import { WeighInReminder } from '../home/WeighInReminder'
 import { ShellIcon } from '../shell/icons'
 import { ActivityIcon } from './ActivityIcon'
 import { AddActivityPage } from './AddActivityPage'
 import { LogSheet, targetOf, targetOfEntry, type LogTarget } from './LogSheet'
+import { MoveCard } from './MoveCard'
 import { TodayList } from './TodayList'
 import { WeekByType } from './WeekByType'
 import '../../styles/activity/activity.css'
-import '../../styles/activity/week.css'
 import '../../styles/activity/tones.css'
 
-// The Activity screen: the weekly weigh-in reminder when due, the week's
-// counted minutes (its dates, a thin bar and a button per day), the week by
-// activity type, the logs of the day shown (Start, Finish, Edit, Delete),
-// and My activities as tiles in their type's color that open the log sheet
-// for that day. Tapping a day in the week shows that day's logs; it starts
-// on the day picked on Home. The starters always show first; Edit arranges
-// or removes the account's own activities only. Everything shown comes from
-// the account's own logs and list. In the app frame the top bar holds Back
-// and the title; on the website they show at the top.
+// The Activity screen, as on the website Today: the weekly weigh-in
+// reminder when due, the Move card (tap a day to show its activities), the
+// activities of the day shown (a Now card while one is in progress, Start,
+// Finish, Add an activity), the week by activity type, and My activities as
+// tiles in their type's color that open the log sheet for that day. It
+// starts on the day picked on Home. The starters always show first; Edit
+// arranges or removes the account's own activities only. In the app frame
+// the top bar holds Back and the title; on the website they show at the top.
 
 type Props = {
   date: string
@@ -75,6 +73,7 @@ function todayIso(): string {
 
 export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, onReload, onBack }: Props) {
   const a = useStrings(ST_ACTIVITY)
+  const mv = useStrings(ST_MOVE)
   const t = useStrings(ST_TRACKER)
   const my = useMyActivities()
   const [adding, setAdding] = useState(false)
@@ -82,7 +81,7 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
   const [sheet, setSheet] = useState<Sheet>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // The day whose logs show; back to Home's day when that changes.
+  // The day whose activities show; back to Home's day when that changes.
   const [shown, setShown] = useState(date)
   const [base, setBase] = useState(date)
   if (base !== date) {
@@ -100,23 +99,17 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
 
   const entries = shownDay?.entries ?? []
   const now = useNow(entries.some((e) => e.status === 'active'))
-  const week = day?.week ?? null
-  const counted = week?.countedMinutes ?? 0
-  const goal = week?.goal ?? 150
-  const met = counted >= goal
-  const pct = goal > 0 ? Math.min(100, Math.round((counted / goal) * 100)) : 0
   const fullList = my.list ?? []
   const ownList = fullList.filter((x) => !x.fixed)
   const editing = ordering && ownList.length > 0
   const tiles = oneEachType(fullList)
 
-  const short = (iso: string) => localDate(iso).toLocaleDateString(t.locale, { month: 'short', day: 'numeric' })
   const full = (iso: string) =>
     localDate(iso).toLocaleDateString(t.locale, { weekday: 'long', month: 'short', day: 'numeric' })
-  const isToday = shown === todayIso()
-  const listTitle = isToday ? a.today : full(shown)
+  const today = todayIso()
+  const isToday = shown === today
+  const listTitle = isToday ? mv.todaysActivity : full(shown)
   const dateText = isToday ? `${a.today}, ${full(shown)}` : full(shown)
-  const range = week ? `${short(week.start)} ${a.to} ${short(week.end)}` : ''
 
   function reloadAll() {
     onReload()
@@ -189,59 +182,7 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
         <>
           {weighInDue && onWeighIn && <WeighInReminder onWeighIn={onWeighIn} />}
 
-          <section className="st2a-card">
-            <div className="st2a-week-top">
-              <span className="st2a-week-title">
-                <strong className="st2a-card-title">{a.thisWeek}</strong>
-                {range !== '' && <span className="st2a-week-range">{range}</span>}
-              </span>
-              <span className="st2a-week-num">
-                <strong>{count(counted)}</strong> {a.of} {goal} {a.min}
-              </span>
-            </div>
-            <div
-              className="st2a-meter"
-              role="progressbar"
-              aria-label={a.thisWeek}
-              aria-valuemin={0}
-              aria-valuemax={goal}
-              aria-valuenow={Math.min(counted, goal)}
-            >
-              <span style={{ width: `${pct}%` }} />
-            </div>
-            <p className="st2a-week-left">{met ? a.goalMet : `${count(goal - counted)} ${a.minToGo}`}</p>
-            <ul className="st2a-days">
-              {(week?.days ?? []).map((d) => {
-                const done = d.minutes > 0
-                const cls = [d.date === todayIso() ? 'is-day' : '', done ? 'is-done' : '', d.date === shown ? 'is-shown' : '']
-                  .filter(Boolean)
-                  .join(' ')
-                return (
-                  <li key={d.date} className={cls}>
-                    <button
-                      type="button"
-                      className="st2a-day-btn"
-                      aria-pressed={d.date === shown}
-                      aria-label={`${a.show} ${full(d.date)}`}
-                      onClick={() => setShown(d.date)}
-                    >
-                      <span className="st2a-day-letter">{weekdayLetter(d.date, t.locale)}</span>
-                      <span className="st2a-day-mark">
-                        {done && (
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M5 12l5 5 9-10" />
-                          </svg>
-                        )}
-                      </span>
-                      <span className="st2a-day-min">{done ? `${count(d.minutes)} ${a.min}` : ''}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-
-          <WeekByType types={types} />
+          <MoveCard week={day?.week ?? null} shown={shown} today={today} onShow={setShown} />
 
           {actionError !== null && (
             <p className="st2-error" role="alert">
@@ -266,8 +207,10 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
                 ),
               )
             }
-            onDelete={(e) => void run(() => deleteActivity(e.id))}
+            onAdd={() => setAdding(true)}
           />
+
+          <WeekByType types={types} />
 
           <div className="st2a-section-head">
             <h2 className="st2a-section-title">{a.myActivities}</h2>
@@ -346,12 +289,6 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
                   </li>
                 )
               })}
-              <li>
-                <button type="button" className="st2a-mine is-add" onClick={() => setAdding(true)}>
-                  <ShellIcon name="plus" size={20} stroke={2.4} />
-                  <span className="st2a-mine-name">{a.addAnActivity}</span>
-                </button>
-              </li>
             </ul>
           )}
         </>
