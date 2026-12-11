@@ -1,0 +1,92 @@
+/* This week by activity on the Move column: total, a bar split by type
+   color, and one row per type with a thin bar. Colors come from tones.css
+   (st2d-icon tone-*). */
+
+.stw-wk {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.stw-wk .stw-lane-note strong {
+  font-size: 18px;
+  color: var(--text);
+}
+
+.stw-mix {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.stw-move .stw-mix .stw-mix-seg {
+  display: block;
+  flex: none;
+  height: 100%;
+  border-radius: 0;
+}
+
+.stw-types {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stw-type {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 56px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+}
+
+.stw-move .stw-type-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.stw-type-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.stw-type-note {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stw-type-min {
+  font-size: 14px;
+  text-align: right;
+}
+
+.stw-type-bar {
+  grid-column: 2;
+  height: 5px;
+  overflow: hidden;
+  background: var(--page);
+  border-radius: 3px;
+}
+
+.stw-move .stw-type-bar .stw-type-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.stw-wk-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}

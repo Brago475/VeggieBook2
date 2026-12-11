@@ -1,6 +1,7 @@
 import type { JournalTag, Mood } from '@web/supertracker/api/journal/journalApi'
 
-// Text for the desktop journal card and This week by activity.
+// Text for the desktop journal card, the Move day timeline and This week by
+// activity.
 
 export const JOURNAL_CARD = {
   title: 'My Journal',
@@ -41,10 +42,19 @@ export const TAG_LABELS: Record<JournalTag, string> = {
   celebration: 'Celebration',
 }
 
+export const MOVE_DAY = {
+  running: 'Running',
+  notStarted: 'Not started',
+  done: 'Done',
+  anytime: 'Anytime',
+  since: 'Since',
+}
+
 export const WEEK_TYPES = {
   title: 'This week by activity',
   time: 'time',
   times: 'times',
   inProgress: 'In progress',
   planned: 'Planned',
+  realMinutes: 'Real minutes. The Move total counts vigorous minutes twice.',
 }

@@ -1,5 +1,5 @@
-/* Desktop Today cards: buttons, the My Journal card and This week by
-   activity, as in the approved mockup. */
+/* Desktop Today cards: buttons and the My Journal card, as in the approved
+   mockup. This week by activity is in weekTypes.css. */
 
 /* Buttons: solid green, or white with a green border */
 
@@ -39,11 +39,6 @@
   stroke: currentColor;
   stroke-width: 2.4;
   stroke-linecap: round;
-}
-
-.stw-move .stw-act-start {
-  height: 36px;
-  border-width: 1px;
 }
 
 /* My Journal */
@@ -180,46 +175,6 @@
   color: var(--green-action);
   background: var(--green-tint);
   border-color: var(--green-action);
-}
-
-/* This week by activity */
-
-.stw-types {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stw-type {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-}
-
-.stw-move .stw-type-icon {
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-}
-
-.stw-type-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 14px;
-}
-
-.stw-type-note {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.stw-type-min {
-  width: 56px;
-  font-size: 14px;
-  text-align: right;
 }
 
 @media (hover: hover) {
