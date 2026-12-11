@@ -9,10 +9,13 @@ import { addDays, dayLabel, todayKey } from '../../utils/dates'
 import { count, servings, tenth } from '../../utils/format'
 import { DayNav } from '../common/DayNav'
 import { GroupBar } from '../common/GroupBar'
+import { WeekRings } from '../home/WeekRings'
 import { MealSection } from './MealSection'
+import '../../styles/home/home.css'
 
-// A future day as a plan: calories and food groups planned against My plan,
-// the planned meals, and Copy this plan to another day.
+// A future day as a plan: the same day bar and week rings as Home, then
+// calories and food groups planned against My plan, the planned meals, and
+// Copy this plan to another day.
 // bare: the page already shows the day, calories and food groups (the
 // website's day panel), so those are left out here.
 
@@ -61,6 +64,11 @@ export function PlanDayView({
   const today = todayKey()
   const copyDays = Array.from({ length: PLAN_DAYS + 1 }, (_, i) => addDays(today, i)).filter((d) => d !== date)
 
+  function changeDay(next: string) {
+    setNotice(null)
+    onDateChange(next)
+  }
+
   function servingRow(label: string, have: number, goal: number) {
     return (
       <GroupBar
@@ -95,15 +103,12 @@ export function PlanDayView({
   }
 
   return (
-    <div className="st2-today">
+    <div className={bare ? 'st2-today' : 'st2-today st2h-today'}>
       {!bare && (
-        <DayNav
-          date={date}
-          onChange={(d) => {
-            setNotice(null)
-            onDateChange(d)
-          }}
-        />
+        <>
+          <DayNav date={date} onChange={changeDay} />
+          <WeekRings date={date} goal={plan.calories} dayKcal={totals.kcal} onChange={changeDay} />
+        </>
       )}
       <p className="st2-plan-note">{p.note}</p>
 
