@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
-import type { ActivityDay } from '../../api/activity/activityApi'
+import type { ActivityDay, ActivityEntry } from '../../api/activity/activityApi'
 import { useNow } from '../../hooks/activity/useNow'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
@@ -12,13 +12,15 @@ import { count } from '../../utils/format'
 import { ActivityIcon } from '../activity/ActivityIcon'
 import '../../styles/activity/activity.css'
 import '../../styles/activity/tones.css'
+import '../../styles/activity/dayList.css'
 import '../../styles/home/myday.css'
 
-// My day on the Home Page (B2): the Activity tile (the week's counted
-// minutes and a bar per day, Sunday first; the arrow opens Activity) beside
-// the My Journal tile (the note and feelings; the pencil opens the
-// journal), then the day's activities to view in their type's color, in
-// progress first, each with its status. Logging happens on Activity.
+// My day on the Home Page (B2): the Activity tile in the Move card's look
+// (the week's counted minutes and an orange bar per day, Sunday first; the
+// arrow opens Activity) beside the My Journal tile (the note and feelings;
+// the pencil opens the journal), then the day's activities: a Now card for
+// each one in progress (timer and Finish; the card opens Activity), then
+// the others in their type's color with their status.
 
 type JournalNote = { note: string; tags: readonly string[] } | null
 
@@ -30,12 +32,13 @@ type Props = {
   journal: JournalNote
   onOpenActivity: () => void
   onOpenJournal: () => void
+  onFinish: (entry: ActivityEntry) => void
 }
 
 const BAR_MAX = 30
 const BAR_FULL_MINUTES = 60
 
-export function MyDay({ date, today, activity, activityError, journal, onOpenActivity, onOpenJournal }: Props) {
+export function MyDay({ date, today, activity, activityError, journal, onOpenActivity, onOpenJournal, onFinish }: Props) {
   const d = useStrings(ST_MY_DAY)
   const a = useStrings(ST_ACTIVITY)
   const t = useStrings(ST_TRACKER)
@@ -46,7 +49,9 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
   const goal = week?.goal ?? 150
   const met = counted >= goal
   const entries = byStatus(activity?.entries ?? [])
-  const now = useNow(entries.some((e) => e.status === 'active'))
+  const running = entries.filter((e) => e.status === 'active')
+  const others = entries.filter((e) => e.status !== 'active')
+  const now = useNow(running.length > 0)
   const tagNames = j.tags as Record<string, string>
   const tags = journal?.tags ?? []
   const noteText = journal && journal.note !== '' ? journal.note : null
@@ -57,8 +62,8 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
       <div className="st2d-tiles">
         <section className="st2d-tile">
           <div className="st2d-tile-top">
-            <span className="st2d-icon" aria-hidden="true">
-              <ActivityIcon name="other" size={18} />
+            <span className="st2d-icon tone-running" aria-hidden="true">
+              <ActivityIcon name="running" size={18} />
             </span>
             <button type="button" className="st2d-go" aria-label={d.openActivity} onClick={onOpenActivity}>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -122,37 +127,65 @@ export function MyDay({ date, today, activity, activityError, journal, onOpenAct
       </div>
 
       <h2 className="st2h-section">{date === today ? d.todaysActivity : d.dayActivity}</h2>
+
+      {running.length > 0 && (
+        <div className="st2dl">
+          {running.map((e) => (
+            <div key={e.id} className={`st2a-icon st2dl-now tone-${e.icon}`}>
+              <button
+                type="button"
+                className="st2dl-now-open"
+                aria-label={`${d.openActivity}: ${e.group}`}
+                onClick={onOpenActivity}
+              >
+                <span className="st2dl-now-icon" aria-hidden="true">
+                  <ActivityIcon name={e.icon} size={26} />
+                </span>
+                <span className="st2dl-now-text">
+                  <span className="st2dl-now-kicker">{a.now}</span>
+                  <strong className="st2dl-now-name">{e.group}</strong>
+                  <span className="st2dl-now-line">{entryLine(e, a, t.locale)}</span>
+                </span>
+              </button>
+              <div className="st2dl-now-side">
+                <strong className="st2dl-now-clock">{e.startedAt ? clock(elapsedSeconds(e.startedAt, now)) : ''}</strong>
+                <button type="button" className="st2dl-now-btn" onClick={() => onFinish(e)}>
+                  {a.finish}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <section className="st2d-list">
         {entries.length === 0 ? (
           <p className="st2d-empty">{d.noActivity}</p>
         ) : (
-          <ul className="st2d-rows">
-            {entries.map((e) => {
-              const right =
-                e.status === 'done'
-                  ? `${count(e.minutes)} ${a.min}`
-                  : e.status === 'active' && e.startedAt
-                    ? clock(elapsedSeconds(e.startedAt, now))
-                    : ''
-              const statusText = e.status === 'active' ? a.inProgress : e.status === 'planned' ? a.notStarted : a.done
-              return (
-                <li key={e.id} className="st2d-row">
-                  <span className={`st2d-icon is-row tone-${e.icon}`} aria-hidden="true">
-                    <ActivityIcon name={e.icon} />
-                  </span>
-                  <span className="st2d-row-text">
-                    <strong>{e.group}</strong>
-                    <span className="st2d-row-line">
-                      <span className={`st2-dot is-${e.status}`} aria-hidden="true" />
-                      <span className="visually-hidden">{statusText}, </span>
-                      <span className="st2d-row-line-text">{entryLine(e, a, t.locale)}</span>
+          others.length > 0 && (
+            <ul className="st2d-rows">
+              {others.map((e) => {
+                const right = e.status === 'done' ? `${count(e.minutes)} ${a.min}` : ''
+                const statusText = e.status === 'planned' ? a.notStarted : a.done
+                return (
+                  <li key={e.id} className="st2d-row">
+                    <span className={`st2d-icon is-row tone-${e.icon}`} aria-hidden="true">
+                      <ActivityIcon name={e.icon} />
                     </span>
-                  </span>
-                  {right !== '' && <strong className="st2d-row-min">{right}</strong>}
-                </li>
-              )
-            })}
-          </ul>
+                    <span className="st2d-row-text">
+                      <strong>{e.group}</strong>
+                      <span className="st2d-row-line">
+                        <span className={`st2-dot is-${e.status}`} aria-hidden="true" />
+                        <span className="visually-hidden">{statusText}, </span>
+                        <span className="st2d-row-line-text">{entryLine(e, a, t.locale)}</span>
+                      </span>
+                    </span>
+                    {right !== '' && <strong className="st2d-row-min">{right}</strong>}
+                  </li>
+                )
+              })}
+            </ul>
+          )
         )}
         <button type="button" className="st2d-see" onClick={onOpenActivity}>
           {d.seeAll}

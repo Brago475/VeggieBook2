@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useStrings } from '../../../i18n/useStrings'
-import type { ActivityDay } from '../../api/activity/activityApi'
+import type { ActivityDay, ActivityEntry } from '../../api/activity/activityApi'
 import { saveComboFromMeal } from '../../api/food/combosApi'
 import { copyMeal, MEALS, NO_AMOUNTS, type Day, type DayEntry, type Meal } from '../../api/food/foodLogApi'
 import type { Plan } from '../../api/common/superTrackerApi'
@@ -23,8 +23,9 @@ import '../../styles/home/home.css'
 
 // One day on the Home Page: the weigh-in reminder when due, today's plan
 // banner, the calorie card, the Today so far row, a row per meal, then My
-// day (the Activity and My Journal tiles and the day's activity list).
-// Meal rows and the journal open sheets; the Activity tile opens Activity.
+// day (the Activity and My Journal tiles, a Now card for an activity in
+// progress, and the day's activity list). Meal rows and the journal open
+// sheets; the Activity tile opens Activity.
 
 type Props = {
   date: string
@@ -43,6 +44,7 @@ type Props = {
   onRemove: (id: number) => void
   onEdit: (entry: DayEntry) => void
   onOpenActivity: () => void
+  onFinishActivity: (entry: ActivityEntry) => void
   onWeighIn: () => void
 }
 
@@ -64,6 +66,7 @@ export function Today({
   onRemove,
   onEdit,
   onOpenActivity,
+  onFinishActivity,
   onWeighIn,
 }: Props) {
   const t = useStrings(ST_TRACKER)
@@ -179,6 +182,7 @@ export function Today({
             journal={journal.entry}
             onOpenActivity={onOpenActivity}
             onOpenJournal={() => show({ kind: 'journal' })}
+            onFinish={onFinishActivity}
           />
         </>
       )}

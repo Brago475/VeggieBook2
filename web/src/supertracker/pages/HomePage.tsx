@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { finishActivity, type ActivityEntry } from '../api/activity/activityApi'
 import type { Plan } from '../api/common/superTrackerApi'
 import type { DayEntry, Meal } from '../api/food/foodLogApi'
 import { copyPlan } from '../api/plan/planApi'
@@ -10,9 +11,11 @@ import { Today } from '../components/home/Today'
 import { PlanBanner } from '../components/plan/PlanBanner'
 import { PlanDayView } from '../components/plan/PlanDayView'
 import type { TodayData } from '../hooks/home/useToday'
+import { partOfDayAt, timedMinutes } from '../utils/activityText'
 
 // App Home Page: the day, or the plan view for a day after today, and the
 // screens it opens (Add food, Edit food, quick vegetables, Activity).
+// Finish on Home's Now card ends the activity with its timed minutes.
 
 type Props = {
   plan: Plan
@@ -33,6 +36,18 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
   const close = () => setScreen({ kind: 'home' })
   const { date, setDate, today, planning, target, day, activity, planDay, todayPlan, totals, reloadFood } = data
+
+  async function finishRunning(e: ActivityEntry) {
+    try {
+      await finishActivity(
+        e.id,
+        e.startedAt ? timedMinutes(e.startedAt, Date.now()) : undefined,
+        e.startedAt ? partOfDayAt(new Date(e.startedAt)) : undefined,
+      )
+    } finally {
+      await activity.reload()
+    }
+  }
 
   if (screen.kind === 'food') {
     return (
@@ -132,6 +147,7 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
       onRemove={(id) => void day.remove(id)}
       onEdit={(entry) => setScreen({ kind: 'edit', entry })}
       onOpenActivity={() => setScreen({ kind: 'activity' })}
+      onFinishActivity={(e) => void finishRunning(e)}
       onWeighIn={onWeighIn}
     />
   )

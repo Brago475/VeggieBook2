@@ -1,8 +1,9 @@
 /* SuperTracker2 Home Page, My day (B2): the Activity and My Journal tiles
-   and the day's activity list. Uses only the VeggieBook tokens. The st2d-
-   prefix keeps these apart from every other screen. Everything shrinks
-   with the screen; long names end in "…". The status dot (st2-dot) comes
-   from activity.css. */
+   and the day's activity list. Uses only the VeggieBook tokens, plus the
+   Move card's orange for the day bars. The st2d- prefix keeps these apart
+   from every other screen. Everything shrinks with the screen; long names
+   end in "…". The status dot (st2-dot) comes from activity.css; the icon
+   colors from tones.css. */
 
 .st2d-tiles {
   display: grid;
@@ -108,11 +109,11 @@
 }
 
 .st2d-bars li.is-done .st2d-bar {
-  background: var(--green);
+  background: #ff7a1a;
 }
 
-.st2d-bars li.is-day .st2d-bar {
-  background: var(--green-action);
+.st2d-bars li.is-day:not(.is-done) .st2d-bar {
+  background: var(--text-muted);
 }
 
 .st2d-bar-day {
@@ -122,7 +123,7 @@
 
 .st2d-bars li.is-day .st2d-bar-day {
   font-weight: var(--weight-bold);
-  color: var(--green-action);
+  color: var(--text);
 }
 
 .st2d-small {
