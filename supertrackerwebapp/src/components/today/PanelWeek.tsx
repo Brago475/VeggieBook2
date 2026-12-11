@@ -1,7 +1,7 @@
 import type { Plan } from '@web/supertracker/api/common/superTrackerApi'
+import { useFoodWeek } from '@web/supertracker/hooks/food/useFoodWeek'
 import { count } from '@web/supertracker/utils/format'
 import { percent, stage } from '@web/supertracker/utils/stages'
-import { useFoodWeek } from '../../hooks/useFoodWeek'
 import { TODAY } from '../../strings/today'
 import '../../styles/today/week.css'
 

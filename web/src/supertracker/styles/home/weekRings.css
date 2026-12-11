@@ -1,0 +1,104 @@
+/* SuperTracker2 week rings on the Home Page, under the day bar: one ring
+   per day, Sunday to Saturday, filling toward the calorie goal. Uses only
+   the VeggieBook tokens. */
+
+.st2wr {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2wr li {
+  min-width: 0;
+}
+
+.st2wr-day {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 2px 0;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.st2wr-day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.st2wr-letter {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.st2wr-day.is-today .st2wr-letter {
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2wr-ring {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.st2wr-ring svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  transform: rotate(-90deg);
+}
+
+.st2wr-track,
+.st2wr-fill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.st2wr-track {
+  stroke: var(--line);
+}
+
+.st2wr-fill {
+  stroke: var(--green);
+  stroke-linecap: round;
+}
+
+.st2wr-day[data-stage='over'] .st2wr-fill {
+  stroke: var(--danger);
+}
+
+.st2wr-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.st2wr-day.is-on .st2wr-ring {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--green-action);
+}
+
+@media (hover: hover) {
+  .st2wr-day:hover:not(:disabled) {
+    background: var(--surface);
+  }
+}
+
+.st2wr-day:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

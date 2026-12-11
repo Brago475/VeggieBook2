@@ -18,14 +18,16 @@ import { CalorieCard } from './CalorieCard'
 import { MealSheet } from './MealSheet'
 import { MyDay } from './MyDay'
 import { TodayLabel } from './TodayLabel'
+import { WeekRings } from './WeekRings'
 import { WeighInReminder } from './WeighInReminder'
 import '../../styles/home/home.css'
 
-// One day on the Home Page: the weigh-in reminder when due, today's plan
-// banner, the calorie card, the Today so far row, a row per meal, then My
-// day (the Activity and My Journal tiles, a Now card for an activity in
-// progress, and the day's activity list). Meal rows and the journal open
-// sheets; the Activity tile opens Activity.
+// One day on the Home Page: the day bar and the week rings under it, the
+// weigh-in reminder when due, today's plan banner, the calorie card, the
+// Today so far row, a row per meal, then My day (the Activity and My
+// Journal tiles, a Now card for an activity in progress, and the day's
+// activity list). Meal rows and the journal open sheets; the Activity tile
+// opens Activity.
 
 type Props = {
   date: string
@@ -95,6 +97,12 @@ export function Today({
     setOpen(next)
   }
 
+  function changeDay(next: string) {
+    setNotice(null)
+    setOpen(null)
+    onDateChange(next)
+  }
+
   const close = () => setOpen(null)
   const dateText = longDate(date, t.locale)
   const totals = day?.totals ?? NO_AMOUNTS
@@ -131,14 +139,8 @@ export function Today({
 
   return (
     <div className="st2-today st2h-today">
-      <DayNav
-        date={date}
-        onChange={(d) => {
-          setNotice(null)
-          setOpen(null)
-          onDateChange(d)
-        }}
-      />
+      <DayNav date={date} onChange={changeDay} />
+      <WeekRings date={date} goal={goal} dayKcal={eaten} onChange={changeDay} />
 
       {weighInDue && <WeighInReminder onWeighIn={onWeighIn} />}
       {planBanner}
