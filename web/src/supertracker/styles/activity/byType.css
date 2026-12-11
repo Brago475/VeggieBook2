@@ -1,0 +1,61 @@
+/* SuperTracker2 This week by activity on the Activity screen. Uses only the
+   VeggieBook tokens; icon colors come from tones.css. */
+
+.st2bt-total {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.st2bt-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2bt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.st2bt-row:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.st2a-icon.st2bt-icon {
+  flex-basis: 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.st2bt-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.st2bt-note {
+  flex: 0 0 auto;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.st2bt-min {
+  flex: 0 0 56px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text);
+}

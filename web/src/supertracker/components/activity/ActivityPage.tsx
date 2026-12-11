@@ -11,6 +11,7 @@ import {
 import { useActivityDay } from '../../hooks/activity/useActivityDay'
 import { useMyActivities } from '../../hooks/activity/useMyActivities'
 import { useNow } from '../../hooks/activity/useNow'
+import { useWeekByType } from '../../hooks/activity/useWeekByType'
 import { useShellBar, type ShellBar } from '../../hooks/shell/useShellBar'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
 import { ST_TRACKER } from '../../strings/common/tracker'
@@ -22,18 +23,20 @@ import { ActivityIcon } from './ActivityIcon'
 import { AddActivityPage } from './AddActivityPage'
 import { LogSheet, targetOf, targetOfEntry, type LogTarget } from './LogSheet'
 import { TodayList } from './TodayList'
+import { WeekByType } from './WeekByType'
 import '../../styles/activity/activity.css'
 import '../../styles/activity/week.css'
 import '../../styles/activity/tones.css'
 
 // The Activity screen: the week's counted minutes (its dates, a thin bar
-// and a button per day), the logs of the day shown (Start, Finish, Edit,
-// Delete), and My activities as tiles in their type's color that open the
-// log sheet for that day. Tapping a day in the week shows that day's logs;
-// it starts on the day picked on Home. The starters always show first; Edit
-// arranges or removes the account's own activities only. Everything shown
-// comes from the account's own logs and list. In the app frame the top bar
-// holds Back and the title; on the website they show at the top.
+// and a button per day), the week by activity type, the logs of the day
+// shown (Start, Finish, Edit, Delete), and My activities as tiles in their
+// type's color that open the log sheet for that day. Tapping a day in the
+// week shows that day's logs; it starts on the day picked on Home. The
+// starters always show first; Edit arranges or removes the account's own
+// activities only. Everything shown comes from the account's own logs and
+// list. In the app frame the top bar holds Back and the title; on the
+// website they show at the top.
 
 type Props = {
   date: string
@@ -85,6 +88,7 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
   }
   const other = useActivityDay(shown)
   const shownDay = shown === date ? day : other.day
+  const types = useWeekByType(date, day)
 
   const bar: ShellBar = adding
     ? { title: a.addAnActivity, onBack: () => setAdding(false) }
@@ -231,6 +235,8 @@ export function ActivityPage({ date, day, error, onReload, onBack }: Props) {
               })}
             </ul>
           </section>
+
+          <WeekByType types={types} />
 
           {actionError !== null && (
             <p className="st2-error" role="alert">
