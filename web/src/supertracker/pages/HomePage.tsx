@@ -9,12 +9,13 @@ import { AddVegetables } from '../components/food/AddVegetables'
 import { EditEntry } from '../components/food/EditEntry'
 import { Today } from '../components/home/Today'
 import { PlanBanner } from '../components/plan/PlanBanner'
-import { PlanDayView } from '../components/plan/PlanDayView'
+import { PlanCopy } from '../components/plan/PlanCopy'
 import type { TodayData } from '../hooks/home/useToday'
 import { partOfDayAt, timedMinutes } from '../utils/activityText'
 
-// App Home Page: the day, or the plan view for a day after today, and the
-// screens it opens (Add food, Edit food, quick vegetables, Activity).
+// App Home Page: every day, past, today or planned, in the same layout,
+// and the screens it opens (Add food, Edit food, quick vegetables,
+// Activity). A plan day shows the plan's food and adds Copy this plan.
 // Finish on Home's Now card ends the activity with its timed minutes.
 
 type Props = {
@@ -95,30 +96,11 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
     )
   }
 
-  if (planning) {
-    return (
-      <PlanDayView
-        date={date}
-        plan={plan}
-        day={planDay.day}
-        error={planDay.error}
-        onDateChange={setDate}
-        onRetry={() => void planDay.reload()}
-        onAddFood={(meal) => setScreen({ kind: 'food', meal })}
-        onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
-        onRemove={(id) => void planDay.remove(id)}
-        onEdit={(entry) => setScreen({ kind: 'edit', entry })}
-        onCopy={async (toDate) => {
-          const res = await copyPlan(date, toDate)
-          if (toDate === today) await todayPlan.reload()
-          return res.copied
-        }}
-      />
-    )
-  }
+  // The day shown: the plan on a day after today, else the log.
+  const shown = planning ? planDay : day
 
   const banner =
-    date === today && todayPlan.day ? (
+    !planning && date === today && todayPlan.day ? (
       <PlanBanner
         day={todayPlan.day}
         onLog={async (meal) => {
@@ -129,22 +111,36 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
       />
     ) : null
 
+  const footer = planning ? (
+    <PlanCopy
+      date={date}
+      hasFood={(planDay.day?.entries.length ?? 0) > 0}
+      onCopy={async (toDate) => {
+        const res = await copyPlan(date, toDate)
+        if (toDate === today) await todayPlan.reload()
+        return res.copied
+      }}
+    />
+  ) : null
+
   return (
     <Today
       date={date}
       plan={plan}
-      day={day.day}
-      error={day.error}
+      day={shown.day}
+      error={shown.error}
       activity={activity.day}
       activityError={activity.error}
       weighInDue={weighInDue}
+      planning={planning}
       planBanner={banner}
+      planFooter={footer}
       onDateChange={setDate}
-      onRetry={() => void day.reload()}
-      onChanged={() => void day.reload()}
+      onRetry={() => void shown.reload()}
+      onChanged={() => void shown.reload()}
       onAddFood={(meal) => setScreen({ kind: 'food', meal })}
       onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
-      onRemove={(id) => void day.remove(id)}
+      onRemove={(id) => void shown.remove(id)}
       onEdit={(entry) => setScreen({ kind: 'edit', entry })}
       onOpenActivity={() => setScreen({ kind: 'activity' })}
       onFinishActivity={(e) => void finishRunning(e)}

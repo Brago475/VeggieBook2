@@ -7,23 +7,26 @@ import { percent, stage } from '../../utils/stages'
 import { MacroTiles } from './MacroTiles'
 
 // Calories left as a half gauge colored by stage, eaten and goal with a
-// status pill, and the protein, carbs and fat tiles.
+// status pill, and the protein, carbs and fat tiles. A plan day passes its
+// own words for "left" and "eaten".
 
 const ARC = 'M 20 120 A 100 100 0 0 1 220 120'
 
 type Props = {
   plan: Plan
   totals: Amounts
+  leftLabel?: string
+  eatenLabel?: string
 }
 
-export function CalorieCard({ plan, totals }: Props) {
+export function CalorieCard({ plan, totals, leftLabel, eatenLabel }: Props) {
   const t = useStrings(ST_TRACKER)
   const goal = plan.calories
   const eaten = totals.kcal
   const left = goal - eaten
   const pct = percent(eaten, goal)
   const st = stage(eaten, goal)
-  const label = left >= 0 ? t.caloriesLeft : t.caloriesOver
+  const label = left >= 0 ? (leftLabel ?? t.caloriesLeft) : t.caloriesOver
   const status =
     st === 'over'
       ? t.statusOver
@@ -52,7 +55,7 @@ export function CalorieCard({ plan, totals }: Props) {
 
       <div className="st2h-cal-ends">
         <span>
-          <strong>{count(eaten)}</strong> {t.eaten}
+          <strong>{count(eaten)}</strong> {eatenLabel ?? t.eaten}
         </span>
         <span className="st2h-cal-status">{status}</span>
         <span>

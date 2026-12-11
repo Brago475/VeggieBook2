@@ -1,0 +1,62 @@
+/* SuperTracker2 Copy this plan row on a future day, shaped like the Home
+   rows. Uses only the VeggieBook tokens. */
+
+.st2pv-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 6px 6px 16px;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.st2pv-copy:has(.st2-input:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.st2pv-copy .st2-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.st2pv-copy-btn {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--surface);
+  background: var(--green-action);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.st2pv-copy-btn:disabled {
+  color: var(--text-muted);
+  background: var(--page);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .st2pv-copy-btn:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+}
+
+.st2pv-copy-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

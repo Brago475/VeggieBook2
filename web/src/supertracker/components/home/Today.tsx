@@ -6,6 +6,7 @@ import { copyMeal, MEALS, NO_AMOUNTS, type Day, type DayEntry, type Meal } from 
 import type { Plan } from '../../api/common/superTrackerApi'
 import { useJournalDay } from '../../hooks/journal/useJournalDay'
 import { ST_LABEL } from '../../strings/home/label'
+import { ST_PLAN_DAY } from '../../strings/plan/planDay'
 import { ST_TRACKER } from '../../strings/common/tracker'
 import { addDays, longDate, todayKey } from '../../utils/dates'
 import { count } from '../../utils/format'
@@ -22,12 +23,13 @@ import { WeekRings } from './WeekRings'
 import { WeighInReminder } from './WeighInReminder'
 import '../../styles/home/home.css'
 
-// One day on the Home Page: the day bar and the week rings under it, the
-// weigh-in reminder when due, today's plan banner, the calorie card, the
-// Today so far row, a row per meal, then My day (the Activity and My
-// Journal tiles, a Now card for an activity in progress, and the day's
-// activity list). Meal rows and the journal open sheets; the Activity tile
-// opens Activity.
+// One day on the Home Page, the same layout for past days, today and plan
+// days: the day bar and week rings, the weigh-in reminder when due,
+// today's plan banner, the calorie card, the so far row, a row per meal,
+// then My day (the Activity and My Journal tiles, a Now card for an
+// activity in progress, and the day's activities). A plan day (planning)
+// uses plan words, leaves out Copy meal and Save as combo, shows today's
+// activities in My day, and adds planFooter (Copy this plan) at the end.
 
 type Props = {
   date: string
@@ -37,7 +39,9 @@ type Props = {
   activity: ActivityDay | null
   activityError: string | null
   weighInDue: boolean
+  planning?: boolean
   planBanner?: ReactNode
+  planFooter?: ReactNode
   onDateChange: (date: string) => void
   onRetry: () => void
   onChanged: () => void
@@ -60,7 +64,9 @@ export function Today({
   activity,
   activityError,
   weighInDue,
+  planning = false,
   planBanner,
+  planFooter,
   onDateChange,
   onRetry,
   onChanged,
@@ -73,6 +79,7 @@ export function Today({
 }: Props) {
   const t = useStrings(ST_TRACKER)
   const l = useStrings(ST_LABEL)
+  const pd = useStrings(ST_PLAN_DAY)
   const journal = useJournalDay(date)
   const [open, setOpen] = useState<Open>(null)
   const [copying, setCopying] = useState<Meal | null>(null)
@@ -104,6 +111,7 @@ export function Today({
   }
 
   const close = () => setOpen(null)
+  const today = todayKey()
   const dateText = longDate(date, t.locale)
   const totals = day?.totals ?? NO_AMOUNTS
   const entries = day?.entries ?? []
@@ -115,6 +123,7 @@ export function Today({
   const eaten = totals.kcal
   const kcalLeft = goal - eaten
   const soFarPct = percent(eaten, goal)
+  const eatenWord = planning ? pd.planned : t.eaten
 
   function mealRow(key: string, title: string, list: DayEntry[], next: Open) {
     const kcal = kcalOf(list)
@@ -142,7 +151,7 @@ export function Today({
       <DayNav date={date} onChange={changeDay} />
       <WeekRings date={date} goal={goal} dayKcal={eaten} onChange={changeDay} />
 
-      {weighInDue && <WeighInReminder onWeighIn={onWeighIn} />}
+      {weighInDue && !planning && <WeighInReminder onWeighIn={onWeighIn} />}
       {planBanner}
 
       {error !== null ? (
@@ -154,12 +163,17 @@ export function Today({
         </section>
       ) : (
         <>
-          <CalorieCard plan={plan} totals={totals} />
+          <CalorieCard
+            plan={plan}
+            totals={totals}
+            leftLabel={planning ? pd.leftInPlan : undefined}
+            eatenLabel={planning ? pd.planned : undefined}
+          />
 
           <ul className="st2h-rows">
             <DayRow
-              title={l.title}
-              sub={`${count(eaten)} ${t.eaten}, ${count(Math.abs(kcalLeft))} ${kcalLeft >= 0 ? t.leftWord : t.overWord}`}
+              title={planning ? pd.soFar : l.title}
+              sub={`${count(eaten)} ${eatenWord}, ${count(Math.abs(kcalLeft))} ${kcalLeft >= 0 ? t.leftWord : t.overWord}`}
               pct={soFarPct}
               stage={stage(eaten, goal)}
               center={`${soFarPct}%`}
@@ -177,8 +191,8 @@ export function Today({
           </ul>
 
           <MyDay
-            date={date}
-            today={todayKey()}
+            date={planning ? today : date}
+            today={today}
             activity={activity}
             activityError={activityError}
             journal={journal.entry}
@@ -186,6 +200,8 @@ export function Today({
             onOpenJournal={() => show({ kind: 'journal' })}
             onFinish={onFinishActivity}
           />
+
+          {planFooter}
         </>
       )}
 
@@ -211,11 +227,15 @@ export function Today({
             close()
             onAddFood(openMeal)
           }}
-          onCopy={() => void copy(openMeal)}
+          onCopy={planning ? undefined : () => void copy(openMeal)}
           copying={copying === openMeal}
-          onSaveCombo={async (name) => {
-            await saveComboFromMeal(date, openMeal, name)
-          }}
+          onSaveCombo={
+            planning
+              ? undefined
+              : async (name) => {
+                  await saveComboFromMeal(date, openMeal, name)
+                }
+          }
           onRemove={onRemove}
           onEdit={editAndClose}
         />
