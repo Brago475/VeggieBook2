@@ -6,8 +6,9 @@ import { usePlanDay } from '../plan/usePlanDay'
 import { useDay } from './useDay'
 
 // The chosen day and everything Home shows for it. Days after today are
-// plans: food goes to the plan (PLAN_TARGET) instead of the log. Shared by
-// the app and the website so both read the same data.
+// plans: food goes to the plan (PLAN_TARGET) instead of the log. Activity
+// always loads for the chosen day. Shared by the app and the website so both
+// read the same data.
 
 export function useToday() {
   const [date, setDate] = useState(() => todayKey())
@@ -15,7 +16,7 @@ export function useToday() {
   const planning = date > today
 
   const day = useDay(planning ? today : date)
-  const activity = useActivityDay(planning ? today : date)
+  const activity = useActivityDay(date)
   const planDay = usePlanDay(planning ? date : null)
   const todayPlan = usePlanDay(today)
 

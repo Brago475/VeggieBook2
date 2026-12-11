@@ -12,7 +12,8 @@ import '../../styles/today/moveDay.css'
 
 // The day's activities as a timeline by part of the day. Status colors:
 // running green, not started amber, done blue. A running activity shows its
-// timer, Finish and progress toward its goal minutes.
+// timer, Finish and progress toward its goal minutes. Without onStart, not
+// started cards show no Start button.
 
 type Slot = PartOfDay | 'anytime'
 
@@ -22,7 +23,7 @@ type Props = {
   entries: ActivityEntry[]
   now: number
   onOpen: (e: ActivityEntry) => void
-  onStart: (e: ActivityEntry) => void
+  onStart?: (e: ActivityEntry) => void
   onFinish: (e: ActivityEntry) => void
 }
 
@@ -151,12 +152,14 @@ export function MoveDayTimeline({ entries, now, onOpen, onStart, onFinish }: Pro
       <div className="stw-tl-card">
         {open}
         {e.status === 'planned' ? (
-          <button type="button" className="stw-tl-btn is-start" onClick={() => onStart(e)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5.5v13l10-6.5z" />
-            </svg>
-            {a.start}
-          </button>
+          onStart && (
+            <button type="button" className="stw-tl-btn is-start" onClick={() => onStart(e)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l10-6.5z" />
+              </svg>
+              {a.start}
+            </button>
+          )
         ) : (
           <strong className="stw-tl-min">
             {count(e.minutes)} {a.min}

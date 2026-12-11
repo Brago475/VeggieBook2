@@ -1,4 +1,5 @@
 // SuperTracker2 Home Page: the My day tiles and the day's activity list.
+// The heading over the day's activities is in strings/activity/dayTitle.ts.
 // English only for now: es repeats en until the Spanish version is written.
 
 const en = {
@@ -6,8 +7,6 @@ const en = {
   openActivity: 'Open Activity',
   editJournal: 'Write in My Journal',
   noNote: 'No note yet. Tap the pencil to add one.',
-  todaysActivity: "Today's activity",
-  dayActivity: 'Activity this day',
   noActivity: 'No activity yet.',
   seeAll: 'See all activity',
 }

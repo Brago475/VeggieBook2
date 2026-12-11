@@ -16,7 +16,8 @@ import { partOfDayAt, timedMinutes } from '../utils/activityText'
 // App Home Page: every day, past, today or planned, in the same layout,
 // and the screens it opens (Add food, Edit food, quick vegetables,
 // Activity). A plan day shows the plan's food and adds Copy this plan.
-// Finish on Home's Now card ends the activity with its timed minutes.
+// Activity shows the chosen day. Finish on a running activity ends it with
+// its timed minutes.
 
 type Props = {
   plan: Plan
@@ -85,7 +86,7 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
   if (screen.kind === 'activity') {
     return (
       <ActivityPage
-        date={planning ? today : date}
+        date={date}
         day={activity.day}
         error={activity.error}
         weighInDue={weighInDue}

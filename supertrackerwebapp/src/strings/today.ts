@@ -1,4 +1,5 @@
-// Desktop Today page text. English only for now.
+// Desktop Today page text. English only for now. The heading over the day's
+// activities comes from the app's strings/activity/dayTitle.ts.
 
 export const TODAY = {
   addFood: 'Add food',
@@ -25,8 +26,6 @@ export const TODAY = {
   activeDays: 'Active days',
   minutes: 'Minutes',
   toGo: 'To go',
-  todaysActivity: "Today's activity",
-  dayActivity: "This day's activity",
   now: 'Now',
   noActivity: 'No activity logged yet.',
   afterPlans: 'After your plans today',

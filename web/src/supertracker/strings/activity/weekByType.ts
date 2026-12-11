@@ -7,6 +7,7 @@ const en = {
   times: 'times',
   inProgress: 'In progress',
   planned: 'Planned',
+  realMinutes: 'Real minutes. The Move total counts vigorous minutes twice.',
 }
 
 export const ST_WEEK_BY_TYPE = { en, es: en }

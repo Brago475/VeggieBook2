@@ -146,7 +146,7 @@
    st2-dot is also the day dot on Goals (goals.css), so these rules apply
    only inside the activity rows and the status buttons. */
 
-:is(.st2t-line, .st2d-row-line, .st2l-seg) > .st2-dot {
+:is(.st2t-line, .st2l-seg) > .st2-dot {
   box-sizing: border-box;
   display: inline-block;
   flex: 0 0 8px;

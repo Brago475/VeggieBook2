@@ -14,7 +14,9 @@ import { LogSheet, targetOf, targetOfEntry, type LogTarget } from '@web/supertra
 import { useMyActivities } from '@web/supertracker/hooks/activity/useMyActivities'
 import { useNow } from '@web/supertracker/hooks/activity/useNow'
 import { ST_ACTIVITY } from '@web/supertracker/strings/activity/activity'
+import { ST_DAY_TITLE } from '@web/supertracker/strings/activity/dayTitle'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
+import { activityDayTitle } from '@web/supertracker/utils/activityDayTitle'
 import { byStatus, partOfDayAt, timedMinutes } from '@web/supertracker/utils/activityText'
 import { longDate, weekdayLetter } from '@web/supertracker/utils/dates'
 import { count } from '@web/supertracker/utils/format'
@@ -30,9 +32,10 @@ import '../../styles/today/move.css'
 import '../../styles/today/cards.css'
 
 // Move column: the week's counted minutes, minutes by day, three week
-// stats, the day's activities as a timeline, Add an activity, what the day's
-// plans add, and the week by activity type. Logging, editing, Start and
-// Finish all happen here.
+// stats, the day's activities as a timeline under a heading that names the
+// day (Start on today only), Add an activity, what the day's plans add, and
+// the week by activity type. Logging, editing, Start and Finish all happen
+// here.
 
 type Props = {
   date: string
@@ -48,6 +51,7 @@ const BAR_FULL_MINUTES = 60
 
 export function MoveColumn({ date, today, activity, error, onReload }: Props) {
   const a = useStrings(ST_ACTIVITY)
+  const dt = useStrings(ST_DAY_TITLE)
   const t = useStrings(ST_TRACKER)
   const my = useMyActivities()
   const types = useActivityTypes(date, activity)
@@ -60,7 +64,6 @@ export function MoveColumn({ date, today, activity, error, onReload }: Props) {
   const goal = week?.goal ?? 150
   const entries = byStatus(activity?.entries ?? [])
   const now = useNow(entries.some((e) => e.status === 'active'))
-  const isToday = date === today
 
   const activeDays = (week?.days ?? []).filter((d) => d.countedMinutes > 0).length
   const toGo = Math.max(0, goal - counted)
@@ -172,7 +175,7 @@ export function MoveColumn({ date, today, activity, error, onReload }: Props) {
           </dl>
 
           <p className="stw-lane-head">
-            <span>{isToday ? TODAY.todaysActivity : TODAY.dayActivity}</span>
+            <span>{activityDayTitle(date, t.locale, dt)}</span>
             {entries.length > 0 && (
               <span className="stw-lane-note">
                 {entries.filter((e) => e.status === 'done').length} {a.of} {entries.length} {a.doneCount}
@@ -191,7 +194,7 @@ export function MoveColumn({ date, today, activity, error, onReload }: Props) {
               entries={entries}
               now={now}
               onOpen={(e) => setSheet({ target: targetOfEntry(e), entry: e })}
-              onStart={(e) => void run(() => startActivity(e.id))}
+              onStart={date === today ? (e) => void run(() => startActivity(e.id)) : undefined}
               onFinish={finish}
             />
           ) : (

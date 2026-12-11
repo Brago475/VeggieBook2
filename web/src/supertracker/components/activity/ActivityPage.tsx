@@ -13,8 +13,9 @@ import { useNow } from '../../hooks/activity/useNow'
 import { useWeekByType } from '../../hooks/activity/useWeekByType'
 import { useShellBar, type ShellBar } from '../../hooks/shell/useShellBar'
 import { ST_ACTIVITY } from '../../strings/activity/activity'
-import { ST_MOVE } from '../../strings/activity/move'
+import { ST_DAY_TITLE } from '../../strings/activity/dayTitle'
 import { ST_TRACKER } from '../../strings/common/tracker'
+import { activityDayTitle } from '../../utils/activityDayTitle'
 import { byStatus, clock, elapsedSeconds, partOfDayAt, timedMinutes, variantLabel } from '../../utils/activityText'
 import { count } from '../../utils/format'
 import { WeighInReminder } from '../home/WeighInReminder'
@@ -30,12 +31,13 @@ import '../../styles/activity/tones.css'
 
 // The Activity screen, as on the website Today: the weekly weigh-in
 // reminder when due, the Move card (tap a day to show its activities), the
-// activities of the day shown (a Now card while one is in progress, Start,
-// Finish, Add an activity), the week by activity type, and My activities as
-// tiles in their type's color that open the log sheet for that day. It
-// starts on the day picked on Home. The starters always show first; Edit
-// arranges or removes the account's own activities only. In the app frame
-// the top bar holds Back and the title; on the website they show at the top.
+// activities of the day shown under a heading that names the day (timeline,
+// Start on today only, Finish, Add an activity), the week by activity type,
+// and My activities as tiles in their type's color that open the log sheet
+// for that day. It starts on the day picked on Home. The starters always
+// show first; Edit arranges or removes the account's own activities only.
+// In the app frame the top bar holds Back and the title; on the website they
+// show at the top.
 
 type Props = {
   date: string
@@ -73,7 +75,7 @@ function todayIso(): string {
 
 export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, onReload, onBack }: Props) {
   const a = useStrings(ST_ACTIVITY)
-  const mv = useStrings(ST_MOVE)
+  const dt = useStrings(ST_DAY_TITLE)
   const t = useStrings(ST_TRACKER)
   const my = useMyActivities()
   const [adding, setAdding] = useState(false)
@@ -108,7 +110,7 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
     localDate(iso).toLocaleDateString(t.locale, { weekday: 'long', month: 'short', day: 'numeric' })
   const today = todayIso()
   const isToday = shown === today
-  const listTitle = isToday ? mv.todaysActivity : full(shown)
+  const listTitle = activityDayTitle(shown, t.locale, dt)
   const dateText = isToday ? `${a.today}, ${full(shown)}` : full(shown)
 
   function reloadAll() {
@@ -197,7 +199,7 @@ export function ActivityPage({ date, day, error, weighInDue = false, onWeighIn, 
             now={now}
             locale={t.locale}
             onOpen={(e) => setSheet({ target: targetOfEntry(e), entry: e })}
-            onStart={(e) => void run(() => startActivity(e.id))}
+            onStart={isToday ? (e) => void run(() => startActivity(e.id)) : undefined}
             onFinish={(e) =>
               void run(() =>
                 finishActivity(

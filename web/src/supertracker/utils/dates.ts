@@ -31,6 +31,11 @@ export function shortDate(key: string, locale: string): string {
   return toDate(key).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
 }
 
+// "Mon, Dec 14"
+export function weekdayDate(key: string, locale: string): string {
+  return toDate(key).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
 // "M", "T", "W"
 export function weekdayLetter(key: string, locale: string): string {
   return toDate(key).toLocaleDateString(locale, { weekday: 'narrow' })
