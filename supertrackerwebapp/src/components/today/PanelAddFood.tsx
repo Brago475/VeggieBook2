@@ -43,9 +43,9 @@ export function PanelAddFood({ onSearch, onMeal }: Props) {
           <p className="stw-head">
             <span>{TODAY.recent}</span>
           </p>
-          <div className="stw-chips">
+          <div className="stw-recents">
             {recent.map((food) => (
-              <button key={food.id} type="button" className="stw-chip" title={food.name} onClick={onSearch}>
+              <button key={food.id} type="button" className="stw-recent" title={food.name} onClick={onSearch}>
                 + {food.name.split(',')[0]}
               </button>
             ))}

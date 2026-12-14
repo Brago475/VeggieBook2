@@ -353,13 +353,15 @@
   stroke-linecap: round;
 }
 
-.stw-chips {
+/* Recent foods (named apart from the Move column's stw-chip tags) */
+
+.stw-recents {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.stw-chip {
+.stw-recent {
   max-width: 100%;
   overflow: hidden;
   padding: 5px 10px;
@@ -375,7 +377,7 @@
   cursor: pointer;
 }
 
-.stw-chip:hover {
+.stw-recent:hover {
   background: rgba(255, 255, 255, 0.22);
 }
 
