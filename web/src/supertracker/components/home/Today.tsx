@@ -26,9 +26,9 @@ import '../../styles/home/home.css'
 // One day on the Home Page, the same layout for past days, today and plan
 // days: the day bar and week rings, the weigh-in reminder when due,
 // today's plan banner, the calorie card, the so far row, a row per meal,
-// then My day (the Activity and My Journal tiles, a Now card for an
-// activity in progress, and the day's activities). A plan day (planning)
-// uses plan words, leaves out Copy meal and Save as combo, shows today's
+// then My day (the Activity and My Journal tiles and the day's activities,
+// with Start only when the page is on today). A plan day (planning) uses
+// plan words, leaves out Copy meal and Save as combo, shows today's
 // activities in My day, and adds planFooter (Copy this plan) at the end.
 
 type Props = {
@@ -50,6 +50,7 @@ type Props = {
   onRemove: (id: number) => void
   onEdit: (entry: DayEntry) => void
   onOpenActivity: () => void
+  onStartActivity?: (entry: ActivityEntry) => void
   onFinishActivity: (entry: ActivityEntry) => void
   onWeighIn: () => void
 }
@@ -74,6 +75,7 @@ export function Today({
   onRemove,
   onEdit,
   onOpenActivity,
+  onStartActivity,
   onFinishActivity,
   onWeighIn,
 }: Props) {
@@ -112,6 +114,7 @@ export function Today({
 
   const close = () => setOpen(null)
   const today = todayKey()
+  const isToday = !planning && date === today
   const dateText = longDate(date, t.locale)
   const totals = day?.totals ?? NO_AMOUNTS
   const entries = day?.entries ?? []
@@ -198,6 +201,7 @@ export function Today({
             journal={journal.entry}
             onOpenActivity={onOpenActivity}
             onOpenJournal={() => show({ kind: 'journal' })}
+            onStart={isToday ? onStartActivity : undefined}
             onFinish={onFinishActivity}
           />
 

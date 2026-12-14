@@ -21,8 +21,9 @@ import '../../styles/home/myday.css'
 // (the week's counted minutes and an orange bar per day, Sunday first; the
 // arrow opens Activity) beside the My Journal tile (the note and feelings;
 // the pencil opens the journal), then the day's activity timeline under a
-// heading that names the day (Finish on a running one; a card opens
-// Activity) and See all activity.
+// heading that names the day (Start on a not started one when onStart is
+// given, Finish on a running one; a card opens Activity) and See all
+// activity.
 
 type JournalNote = { note: string; tags: readonly string[] } | null
 
@@ -34,13 +35,14 @@ type Props = {
   journal: JournalNote
   onOpenActivity: () => void
   onOpenJournal: () => void
+  onStart?: (entry: ActivityEntry) => void
   onFinish: (entry: ActivityEntry) => void
 }
 
 const BAR_MAX = 30
 const BAR_FULL_MINUTES = 60
 
-export function MyDay({ date, activity, activityError, journal, onOpenActivity, onOpenJournal, onFinish }: Props) {
+export function MyDay({ date, activity, activityError, journal, onOpenActivity, onOpenJournal, onStart, onFinish }: Props) {
   const d = useStrings(ST_MY_DAY)
   const a = useStrings(ST_ACTIVITY)
   const dt = useStrings(ST_DAY_TITLE)
@@ -143,6 +145,7 @@ export function MyDay({ date, activity, activityError, journal, onOpenActivity, 
             now={now}
             locale={t.locale}
             onOpen={() => onOpenActivity()}
+            onStart={onStart}
             onFinish={onFinish}
           />
           <button type="button" className="st2d-see" onClick={onOpenActivity}>
