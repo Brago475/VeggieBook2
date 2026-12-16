@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { Plan, Profile } from '../api/common/superTrackerApi'
 import { FoodLookup } from '../components/food/FoodLookup'
@@ -12,11 +12,13 @@ import { TabBar, type Tab } from '../components/shell/TabBar'
 import { useGoals } from '../hooks/goals/useGoals'
 import { useToday } from '../hooks/home/useToday'
 import { useWeighIns } from '../hooks/progress/useWeighIns'
+import { ShellBarContext } from '../hooks/shell/useShellBar'
 import { ST_GOALS } from '../strings/goals/goals'
 import { ST_TRACKER } from '../strings/common/tracker'
 import { dayLabel } from '../utils/dates'
 import { goalTitle } from '../utils/goalText'
 import { HomePage } from './HomePage'
+import { LookupPage } from './LookupPage'
 import '../styles/home/today.css'
 import '../styles/common/tools.css'
 import '../styles/food/combos.css'
@@ -35,6 +37,8 @@ import '../styles/plan/planner.css'
 // The app and the website pass the tab in from the address. The website
 // also treats Reports as a tab. Changing the tab closes any open full screen.
 // editInFrame: the frame's top bar holds My plan's Edit (the app).
+// Look up: the app (inside the frame) uses LookupPage; the website keeps
+// Food-A-Pedia until its own Look up is built.
 
 export type TrackerTab = Tab | 'reports'
 
@@ -63,6 +67,7 @@ export function TrackerHome({
 }: Props) {
   const t = useStrings(ST_TRACKER)
   const g = useStrings(ST_GOALS)
+  const { inFrame } = useContext(ShellBarContext)
   const [ownTab, setOwnTab] = useState<Tab>('today')
   const tab: TrackerTab = tabProp ?? ownTab
   const [screen, setScreen] = useState<Screen>({ kind: 'none' })
@@ -149,7 +154,19 @@ export function TrackerHome({
           onWeighIn={() => changeTab('progress')}
         />
       ) : tab === 'lookup' ? (
-        <FoodLookup date={day.date} dayName={dayName} target={day.target} onAdded={day.reloadFood} />
+        inFrame ? (
+          <LookupPage
+            date={day.date}
+            today={day.today}
+            dayName={dayName}
+            plan={plan}
+            totals={day.totals}
+            target={day.target}
+            onAdded={day.reloadFood}
+          />
+        ) : (
+          <FoodLookup date={day.date} dayName={dayName} target={day.target} onAdded={day.reloadFood} />
+        )
       ) : tab === 'recipes' ? (
         <RecipeBrowser
           date={day.date}

@@ -1,0 +1,509 @@
+/* SuperTracker2 app Look up: top bar search and meal menu, option buttons,
+   food cards, search chips, today's plate and its summary. Cards reuse the
+   activity timeline classes (dayTimeline.css). */
+
+.st2lu,
+.st2lu-groups {
+  --lu-veg: #4f8a32;
+  --lu-veg-tint: #e9f3e3;
+  --lu-fruit: #c4473a;
+  --lu-fruit-tint: #fbe9e6;
+  --lu-dairy: #3b78c2;
+  --lu-dairy-tint: #e7f0fa;
+  --lu-protein: #5a3d91;
+  --lu-protein-tint: #eee9f6;
+  --lu-grains: #bf6a2a;
+  --lu-grains-tint: #fbeee2;
+}
+
+.st2lu {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.st2lu-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Top bar search */
+
+.st2lu-bar {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 48px;
+  padding: 0 4px 0 14px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.st2lu-bar:focus-within {
+  border-color: var(--green-light);
+}
+
+.st2lu-bar > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.st2lu-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.st2lu-input::placeholder {
+  color: var(--text-muted);
+}
+
+.st2lu-meal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: #ffffff;
+  background: var(--green-action);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.st2lu-meal svg {
+  width: 14px;
+  height: 14px;
+}
+
+.st2lu-menu {
+  position: absolute;
+  top: 56px;
+  right: 0;
+  z-index: 40;
+  display: grid;
+  width: min(260px, 80vw);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 31, 4, 0.16);
+}
+
+.st2lu-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.st2lu-menu-item.is-on {
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--green-tint);
+}
+
+.st2lu-menu-item svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Option buttons */
+
+.st2lu-opts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2lu-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.st2lu-opt-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: 8px;
+}
+
+.st2lu-opt-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.st2lu-opt-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 420px) {
+  .st2lu-opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Food cards */
+
+.st2lu-cards {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2lu-cards .st2tl-chip {
+  color: var(--text-muted);
+}
+
+.st2lu-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: #ffffff;
+  background: var(--text-muted);
+  border-radius: 10px;
+}
+
+.st2lu-tile svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.st2lu-tile.is-vegetables {
+  background: var(--lu-veg);
+}
+
+.st2lu-tile.is-fruits {
+  background: var(--lu-fruit);
+}
+
+.st2lu-tile.is-dairy {
+  background: var(--lu-dairy);
+}
+
+.st2lu-tile.is-protein {
+  background: var(--lu-protein);
+}
+
+.st2lu-tile.is-grains {
+  background: var(--lu-grains);
+}
+
+.st2lu-cards .st2lu-tag.is-vegetables {
+  color: var(--lu-veg);
+  background: var(--lu-veg-tint);
+}
+
+.st2lu-cards .st2lu-tag.is-fruits {
+  color: var(--lu-fruit);
+  background: var(--lu-fruit-tint);
+}
+
+.st2lu-cards .st2lu-tag.is-dairy {
+  color: var(--lu-dairy);
+  background: var(--lu-dairy-tint);
+}
+
+.st2lu-cards .st2lu-tag.is-protein {
+  color: var(--lu-protein);
+  background: var(--lu-protein-tint);
+}
+
+.st2lu-cards .st2lu-tag.is-grains {
+  color: var(--lu-grains);
+  background: var(--lu-grains-tint);
+}
+
+.st2lu-add svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.st2tl-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Past meals */
+
+.st2lu-past {
+  flex: 1 1 auto;
+}
+
+.st2lu-past-foods {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Search chips in one scrolling row */
+
+.st2lu-chips {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.st2lu-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.st2lu-chips .st2-chip {
+  flex: none;
+}
+
+/* Today's plate */
+
+.st2lu-plate {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.st2lu-plate-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.st2lu-plate-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st2lu-plate-head span {
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
+
+.st2lu-plate-btn {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.st2lu-plate-btn svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.st2lu-rim {
+  fill: var(--page);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.st2lu-inner {
+  fill: var(--surface);
+}
+
+.st2lu-q.is-vegetables {
+  fill: var(--lu-veg);
+}
+
+.st2lu-q.is-fruits {
+  fill: var(--lu-fruit);
+}
+
+.st2lu-q.is-dairy {
+  fill: var(--lu-dairy);
+}
+
+.st2lu-q.is-protein {
+  fill: var(--lu-protein);
+}
+
+.st2lu-q.is-wholeGrains {
+  fill: var(--lu-grains);
+}
+
+.st2lu-qname {
+  font-size: 12.5px;
+  font-weight: var(--weight-bold);
+  fill: #ffffff;
+}
+
+.st2lu-qamt {
+  font-size: 10.5px;
+  fill: #ffffff;
+}
+
+/* Plate summary sheet */
+
+.st2lu-groups {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st2lu-group.is-vegetables {
+  --lu-c: var(--lu-veg);
+}
+
+.st2lu-group.is-fruits {
+  --lu-c: var(--lu-fruit);
+}
+
+.st2lu-group.is-dairy {
+  --lu-c: var(--lu-dairy);
+}
+
+.st2lu-group.is-protein {
+  --lu-c: var(--lu-protein);
+}
+
+.st2lu-group.is-wholeGrains {
+  --lu-c: var(--lu-grains);
+}
+
+.st2lu-group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.st2lu-group-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--weight-bold);
+}
+
+.st2lu-group-name i {
+  width: 10px;
+  height: 10px;
+  background: var(--lu-c);
+  border-radius: 50%;
+}
+
+.st2lu-group-text {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.st2lu-group.is-met .st2lu-group-text {
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+}
+
+.st2lu-track {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--page);
+  border-radius: 3px;
+}
+
+.st2lu-track span {
+  display: block;
+  height: 100%;
+  background: var(--lu-c);
+  border-radius: 3px;
+}
+
+/* Focus */
+
+.st2lu-meal:focus-visible,
+.st2lu-menu-item:focus-visible,
+.st2lu-opt:focus-visible,
+.st2lu-plate-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .st2lu-opt:hover {
+    border-color: var(--green-light);
+  }
+
+  .st2lu-menu-item:not(.is-on):hover {
+    background: var(--page);
+  }
+}

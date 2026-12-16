@@ -55,6 +55,14 @@ body:has(.st2-app) {
   color: var(--text);
 }
 
+/* Holds a page's own top bar content (Look up's search bar). */
+.st2-app-slot {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
 .st2-app-action {
   flex: 0 0 auto;
   height: 36px;
