@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { Plan, Profile } from '../api/common/superTrackerApi'
+import type { Meal } from '../api/food/foodLogApi'
 import { FoodLookup } from '../components/food/FoodLookup'
 import { AddGoal } from '../components/goals/AddGoal'
 import { GoalDetail } from '../components/goals/GoalDetail'
@@ -37,8 +38,9 @@ import '../styles/plan/planner.css'
 // The app and the website pass the tab in from the address. The website
 // also treats Reports as a tab. Changing the tab closes any open full screen.
 // editInFrame: the frame's top bar holds My plan's Edit (the app).
-// Look up: the app (inside the frame) uses LookupPage; the website keeps
-// Food-A-Pedia until its own Look up is built.
+// Look up: the app (inside the frame) uses LookupPage, and Home's Add food
+// opens it on the meal tapped (lookupMeal, cleared on leaving Look up); the
+// website keeps Food-A-Pedia and its own Add food until its Look up is built.
 
 export type TrackerTab = Tab | 'reports'
 
@@ -72,11 +74,14 @@ export function TrackerHome({
   const tab: TrackerTab = tabProp ?? ownTab
   const [screen, setScreen] = useState<Screen>({ kind: 'none' })
   const [screenTab, setScreenTab] = useState<TrackerTab>(tab)
+  const [lookupMeal, setLookupMeal] = useState<Meal | null>(null)
 
-  // A new tab closes any open full screen.
+  // A new tab closes any open full screen. Leaving Look up drops the meal
+  // that Home's Add food passed in.
   if (screenTab !== tab) {
     setScreenTab(tab)
     setScreen({ kind: 'none' })
+    if (tab !== 'lookup') setLookupMeal(null)
   }
 
   const day = useToday()
@@ -94,6 +99,11 @@ export function TrackerHome({
   function openReports() {
     if (onTabChange) onTabChange('reports')
     else setScreen({ kind: 'reports' })
+  }
+
+  function addFromHome(meal: Meal) {
+    setLookupMeal(meal)
+    changeTab('lookup')
   }
 
   useEffect(() => {
@@ -152,6 +162,7 @@ export function TrackerHome({
           dayName={dayName}
           weighInDue={weighInDue}
           onWeighIn={() => changeTab('progress')}
+          onAddFood={inFrame ? addFromHome : undefined}
         />
       ) : tab === 'lookup' ? (
         inFrame ? (
@@ -162,6 +173,7 @@ export function TrackerHome({
             plan={plan}
             totals={day.totals}
             target={day.target}
+            initialMeal={lookupMeal}
             onAdded={day.reloadFood}
           />
         ) : (

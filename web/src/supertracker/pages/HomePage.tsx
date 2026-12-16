@@ -18,7 +18,8 @@ import { partOfDayAt, timedMinutes } from '../utils/activityText'
 // Activity). A plan day shows the plan's food and adds Copy this plan.
 // Activity shows the chosen day. Start on a not started activity (today
 // only) begins it; Finish on a running activity ends it with its timed
-// minutes.
+// minutes. onAddFood (the app) sends Add food to Look up with the meal;
+// without it (the website) Add food opens here.
 
 type Props = {
   plan: Plan
@@ -26,6 +27,7 @@ type Props = {
   dayName: string
   weighInDue: boolean
   onWeighIn: () => void
+  onAddFood?: (meal: Meal) => void
 }
 
 type Screen =
@@ -35,7 +37,7 @@ type Screen =
   | { kind: 'edit'; entry: DayEntry }
   | { kind: 'activity' }
 
-export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) {
+export function HomePage({ plan, data, dayName, weighInDue, onWeighIn, onAddFood }: Props) {
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
   const close = () => setScreen({ kind: 'home' })
   const { date, setDate, today, planning, target, day, activity, planDay, todayPlan, totals, reloadFood } = data
@@ -148,7 +150,7 @@ export function HomePage({ plan, data, dayName, weighInDue, onWeighIn }: Props) 
       onDateChange={setDate}
       onRetry={() => void shown.reload()}
       onChanged={() => void shown.reload()}
-      onAddFood={(meal) => setScreen({ kind: 'food', meal })}
+      onAddFood={(meal) => (onAddFood ? onAddFood(meal) : setScreen({ kind: 'food', meal }))}
       onQuickVegetables={() => setScreen({ kind: 'vegetables' })}
       onRemove={(id) => void shown.remove(id)}
       onEdit={(entry) => setScreen({ kind: 'edit', entry })}

@@ -26,7 +26,8 @@ import '../styles/lookup/lookupHome.css'
 // option buttons, Recent with quick Add, and today's plate. Typing shows
 // search results. A food, an option or the plate's summary opens over the
 // page. Food goes to the chosen meal on the day being viewed, in the log or
-// the plan (target). Past meals is log only.
+// the plan (target). The meal starts on initialMeal (Home's Add food) or
+// the time of day. Past meals is log only.
 
 type Props = {
   date: string
@@ -35,6 +36,7 @@ type Props = {
   plan: Plan
   totals: DayTotals | null
   target: FoodTarget
+  initialMeal?: Meal | null
   onAdded: () => void
 }
 
@@ -45,13 +47,13 @@ type Screen =
 
 const RECENT_MAX = 6
 
-export function LookupPage({ date, today, dayName, plan, totals, target, onAdded }: Props) {
+export function LookupPage({ date, today, dayName, plan, totals, target, initialMeal, onAdded }: Props) {
   const t = useStrings(ST_TRACKER)
   const h = useStrings(ST_LOOKUP_HOME)
 
   const [query, setQuery] = useState('')
   const [chip, setChip] = useState('all')
-  const [meal, setMeal] = useState<Meal>(() => mealNow())
+  const [meal, setMeal] = useState<Meal>(() => initialMeal ?? mealNow())
   const [screen, setScreen] = useState<Screen>({ kind: 'home' })
   const [busyId, setBusyId] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
