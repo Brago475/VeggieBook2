@@ -4,14 +4,16 @@ import type { Plan } from '@web/supertracker/api/common/superTrackerApi'
 import { NO_AMOUNTS, type Amounts } from '@web/supertracker/api/food/foodLogApi'
 import { ST_LOOKUP_HOME } from '@web/supertracker/strings/lookup/lookupHome'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
+import { LOOKUP } from '../../strings/lookup'
 import { plateGroups } from '../../utils/plateGroups'
-import { GroupCards } from './GroupCards'
+import { MacroRow } from './MacroRow'
 import { Plate3D } from './plate/Plate3D'
+import { PlateArt } from './plate/PlateArt'
 import type { PlateKey } from './plate/plateShape'
 import '../../styles/lookup/platePanel.css'
 
-// Right side of Look up: today's plate in 3D against the plan, filling the
-// free height, and a card per group.
+// Right side of Look up: calories and macros against the plan, then today's
+// plate in 3D over a faint food background, with a short hint under it.
 
 type Props = {
   plan: Plan
@@ -42,8 +44,14 @@ export function PlatePanel({ plan, totals, isToday }: Props) {
           {met} {t.of} {groups.length} {h.onTrack}
         </span>
       </header>
-      <Plate3D groups={groups} selected={selected} onSelect={setSelected} />
-      <GroupCards groups={groups} />
+
+      <MacroRow plan={plan} totals={amounts} />
+
+      <div className="stw-lu-plate-area">
+        <PlateArt />
+        <Plate3D groups={groups} selected={selected} onSelect={setSelected} />
+        <p className="stw-lu-plate-hint">{LOOKUP.plateHint}</p>
+      </div>
     </section>
   )
 }

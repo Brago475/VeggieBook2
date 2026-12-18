@@ -1,12 +1,13 @@
-/* Plate side of the desktop Look up page: header, 3D plate, group cards
-   and the macro tiles. */
+/* Plate side of the desktop Look up page: header, the macros row, then the
+   plate over a faint food background that starts under the macros and
+   runs to the panel's edges, with the hint in a small white box. */
 
 .stw-lu-plate {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 20px 22px;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -14,6 +15,7 @@
 
 .stw-lu-plate-head {
   display: flex;
+  flex: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -42,102 +44,108 @@
   padding: 4px 10px;
   font-size: 13px;
   font-weight: var(--weight-bold);
-  color: var(--green-action);
-  background: var(--green-tint);
+  color: #ffffff;
+  background: var(--green-action);
   border-radius: 8px;
 }
 
-/* Group cards */
+/* Macros row */
 
-.stw-lu-groups {
+.stw-lu-macros {
   display: grid;
   flex: none;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
-  padding: 0;
+  padding: 12px 14px;
   list-style: none;
-}
-
-.stw-lu-group {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 8px;
-  min-width: 0;
-  min-height: 104px;
-  padding: 12px 12px 11px;
-  color: #ffffff;
-  background: var(--tone);
+  background: #ffffff;
+  border: 1px solid #e3e7e1;
   border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0, 31, 4, 0.05);
 }
 
-.stw-lu-group-top {
+.stw-lu-macro {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
-.stw-lu-group-name {
-  overflow: hidden;
+.stw-lu-macro-name {
   font-size: 12px;
-  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+.stw-lu-macro-num {
+  overflow: hidden;
+  font-size: 13px;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--text-muted);
 }
 
-.stw-lu-group-icon {
+.stw-lu-macro-num strong {
+  font-size: 18px;
+  color: var(--text);
+}
+
+.stw-lu-macro-bar {
+  height: 4px;
+  overflow: hidden;
+  background: #eef0ed;
+  border-radius: 2px;
+}
+
+.stw-lu-macro-bar i {
+  display: block;
+  width: calc(var(--pct, 0) * 1%);
+  height: 100%;
+  background: var(--tone);
+  border-radius: 2px;
+}
+
+.stw-lu-macro.is-over .stw-lu-macro-bar i {
+  background: var(--danger);
+}
+
+.stw-lu-macro.is-over .stw-lu-macro-num strong {
+  color: var(--danger);
+}
+
+/* Plate area with the food background */
+
+.stw-lu-plate-area {
+  position: relative;
   display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 7px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 -22px -20px;
+  padding: 0 22px 16px;
 }
 
-.stw-lu-group-icon svg {
-  width: 13px;
-  height: 13px;
+.stw-plate-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.stw-lu-group.is-done .stw-lu-group-icon {
-  color: var(--tone);
-  background: #ffffff;
-  border-radius: 50%;
-}
-
-.stw-lu-group.is-done .stw-lu-group-icon svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.stw-lu-group-amt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.stw-lu-group-amt strong {
-  font-size: 28px;
-  line-height: 1;
-}
-
-.stw-lu-group-amt span {
+.stw-lu-plate-hint {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin: 0;
+  padding: 7px 14px;
   font-size: 12px;
   font-weight: var(--weight-bold);
-  opacity: 0.85;
-}
-
-.stw-lu-group-foot {
-  padding-top: 7px;
-  font-size: 11px;
-  font-weight: var(--weight-bold);
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  text-align: center;
+  color: #3d413e;
+  background: #ffffff;
+  border: 1px solid #e3e7e1;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 31, 4, 0.05);
 }

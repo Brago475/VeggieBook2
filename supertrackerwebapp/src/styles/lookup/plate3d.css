@@ -1,12 +1,16 @@
 /* 3D plate on the website Look up page. Layers sit in one 3D space; only
    the section tops take clicks. The stage takes the free height and the
-   plate is scaled to fit it (useStageFit). */
+   plate is scaled to fit it (useStageFit). stw-plate-spin turns the plate
+   slowly around its center; stw-plate-unspin turns each value card back so
+   it keeps facing the viewer. Both stop while the stage is hovered or held
+   (dragged, or a section selected). */
 
 .stw-plate3d {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 8px;
   min-height: 0;
 }
 
@@ -48,7 +52,43 @@
 }
 
 .stw-plate-body.is-anim {
-  transition: transform 0.5s ease;
+  transition: transform 0.7s ease;
+}
+
+/* Slow turn around the plate's center (128, 165 of the 310 by 300 drawing) */
+
+.stw-plate-spin {
+  position: absolute;
+  inset: 0;
+  transform-origin: 41.3% 55%;
+  transform-style: preserve-3d;
+  animation: stw-plate-spin 60s linear infinite;
+}
+
+.stw-plate-unspin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: stw-plate-spin 60s linear infinite reverse;
+}
+
+.stw-plate-stage:hover .stw-plate-spin,
+.stw-plate-stage:hover .stw-plate-unspin,
+.stw-plate-stage.is-held .stw-plate-spin,
+.stw-plate-stage.is-held .stw-plate-unspin {
+  animation-play-state: paused;
+}
+
+@keyframes stw-plate-spin {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
 }
 
 .stw-plate-layer {
@@ -134,49 +174,16 @@
   color: var(--text);
 }
 
-/* View buttons */
-
-.stw-plate-tools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.stw-plate-view {
-  height: 32px;
-  padding: 0 11px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: var(--weight-bold);
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  cursor: pointer;
-}
-
-.stw-plate-view.is-on {
-  color: #ffffff;
-  background: var(--green-action);
-  border-color: var(--green-action);
-}
-
-.stw-plate-view:focus-visible {
-  outline: 2px solid var(--green-action);
-  outline-offset: 2px;
-}
-
-.stw-plate-hint {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stw-plate-body.is-anim,
   .stw-plate-layer,
   .stw-plate-top,
   .stw-plate-card-wrap {
     transition: none;
+  }
+
+  .stw-plate-spin,
+  .stw-plate-unspin {
+    animation: none;
   }
 }

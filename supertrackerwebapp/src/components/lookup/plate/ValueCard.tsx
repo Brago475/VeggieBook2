@@ -3,7 +3,8 @@ import { LOOKUP } from '../../../strings/lookup'
 import { CARD_SPOTS, PLATE_SCALE, PLATE_TONES, formatAmount, type PlateGroup } from './plateShape'
 
 // Card above a raised section: group name and amount. Turned against the
-// plate's tilt so it always faces the viewer.
+// plate's tilt, and against its slow turn (stw-plate-unspin), so it always
+// faces the viewer.
 
 type Props = {
   group: PlateGroup
@@ -19,13 +20,15 @@ export function ValueCard({ group, z, rx, rz, shown }: Props) {
 
   return (
     <div className="stw-plate-pin" style={{ left: spot.x * PLATE_SCALE, top: spot.y * PLATE_SCALE }} aria-hidden="true">
-      <div
-        className="stw-plate-card-wrap"
-        style={{ transform: `translateZ(${z}px) rotateZ(${-rz}deg) rotateX(${-rx}deg)`, opacity: shown ? 1 : 0 }}
-      >
-        <div className="stw-plate-card" style={{ '--tone': PLATE_TONES[group.key].fill } as CSSProperties}>
-          <strong>{group.name}</strong>
-          <span>{amount}</span>
+      <div className="stw-plate-unspin">
+        <div
+          className="stw-plate-card-wrap"
+          style={{ transform: `translateZ(${z}px) rotateZ(${-rz}deg) rotateX(${-rx}deg)`, opacity: shown ? 1 : 0 }}
+        >
+          <div className="stw-plate-card" style={{ '--tone': PLATE_TONES[group.key].fill } as CSSProperties}>
+            <strong>{group.name}</strong>
+            <span>{amount}</span>
+          </div>
         </div>
       </div>
     </div>
