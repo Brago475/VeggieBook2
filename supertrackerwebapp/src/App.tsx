@@ -17,9 +17,10 @@ import './styles/screens.css'
 // shared VB2 sign-in pages. Signed-in pages show the shared SuperTracker2
 // screens inside SiteShell; the address picks the section. The + button
 // opens Look up, the same as in the app; the weigh-in reminder opens
-// Progress. Wide screens get the desktop Today and Look up pages; 900px and
-// below keep the shared screens. A recipe opened from Look up shows in
-// Recipes (recipeId); picking a section from the menu clears it.
+// Progress. Wide screens get the desktop Today page; Look up uses the
+// website page at every width, in one column at 900px and below (phone).
+// A recipe opened from Look up shows in Recipes (recipeId); picking a
+// section from the menu clears it.
 
 export function App() {
   const { auth, signIn, register, signOut } = useAuth()
@@ -81,7 +82,7 @@ export function App() {
   }
 
   const deskToday = wide && current === 'today'
-  const deskLookup = wide && current === 'lookup'
+  const lookup = current === 'lookup'
   const shared = (
     <SuperTrackerWelcome
       tab={current}
@@ -103,8 +104,8 @@ export function App() {
   let page = shared
   if (deskToday) {
     page = <TodayDesk onLookup={() => go('lookup')} onWeighIn={() => go('progress')} fallback={shared} />
-  } else if (deskLookup) {
-    page = <LookupDesk onRecipe={(recipe) => openRecipe(recipe.id)} fallback={shared} />
+  } else if (lookup) {
+    page = <LookupDesk phone={!wide} onRecipe={(recipe) => openRecipe(recipe.id)} fallback={shared} />
   }
 
   return (
@@ -114,7 +115,7 @@ export function App() {
       onTab={go}
       onAdd={() => go('lookup')}
       onSignOut={handleSignOut}
-      bare={deskToday || deskLookup}
+      bare={deskToday || (lookup && wide)}
     >
       {page}
     </SiteShell>

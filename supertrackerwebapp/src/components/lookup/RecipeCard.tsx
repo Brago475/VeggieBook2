@@ -13,9 +13,9 @@ import { RecipeStats } from './RecipeStats'
 import '../../styles/lookup/recipeCard.css'
 
 // VeggieBook recipe card at the bottom of the Add food panel: the recipe's
-// photo with its title, dots and arrows to move between recipes, and Open.
-// Hover shows the numbers per serving; a click flips the card to the
-// ingredients and an Add button.
+// photo with its title, dots and arrows to move between recipes. Hover
+// shows the numbers per serving; a click flips the card to the ingredients,
+// an Add button and Open full recipe.
 
 type Props = {
   plan: Plan
@@ -132,12 +132,6 @@ export function RecipeCard({ plan, totals, mealName, onOpen, onAdd }: Props) {
               disabled={picks.length < 2}
               onClick={() => go(1)}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
-            <button type="button" className="stw-rc-open" tabIndex={frontTab} onClick={() => onOpen(recipe)}>
-              {LOOKUP.open}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 6l6 6-6 6" />
               </svg>

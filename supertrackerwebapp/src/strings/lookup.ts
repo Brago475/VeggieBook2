@@ -9,6 +9,7 @@ export const LOOKUP = {
   macroCarbs: 'Carbs',
   macroSatFat: 'Sat. fat',
   plateHint: 'It turns on its own. Drag to look around, click a section to lift it.',
+  plateHintPhone: 'It turns on its own. Drag to turn it, tap a section to lift it.',
   stageLabel: "Today's plate. Drag or use the arrow keys to turn it.",
   showFoods: (name: string) => `Show ${name} foods`,
   amount: (eaten: string, goal: string, unit: string) => (unit ? `${eaten} of ${goal} ${unit}` : `${eaten} of ${goal}`),

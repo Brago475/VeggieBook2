@@ -15,8 +15,9 @@ import '../../styles/lookup/platePanel.css'
 // Right side of Look up: calories and macros against the plan, then today's
 // plate in 3D over a faint food background, with a short hint under it.
 // While a pop-up is open (pop), the plate shrinks to a preview at the bottom
-// and the pop-up drops in above it. The last pop-up stays a moment after
-// closing so it can slide out.
+// and the pop-up drops in above it; the last pop-up stays a moment after
+// closing so it can slide out. On the phone layout (phone) it is a card of
+// fixed height with no macros (they sit under the search) and no pop-up.
 
 const LEAVE_MS = 250
 
@@ -25,9 +26,10 @@ type Props = {
   totals: Amounts | null
   isToday: boolean
   pop: ReactNode
+  phone?: boolean
 }
 
-export function PlatePanel({ plan, totals, isToday, pop }: Props) {
+export function PlatePanel({ plan, totals, isToday, pop, phone = false }: Props) {
   const t = useStrings(ST_TRACKER)
   const h = useStrings(ST_LOOKUP_HOME)
   const [selected, setSelected] = useState<PlateKey | null>(null)
@@ -58,7 +60,7 @@ export function PlatePanel({ plan, totals, isToday, pop }: Props) {
   const shown = pop ?? last
 
   return (
-    <section className="stw-lu-plate st2">
+    <section className={phone ? 'stw-lu-plate st2 is-phone' : 'stw-lu-plate st2'}>
       <header className="stw-lu-plate-head">
         <div className="stw-lu-plate-title">
           <h2>{isToday ? h.plateToday : h.plateDay}</h2>
@@ -69,15 +71,17 @@ export function PlatePanel({ plan, totals, isToday, pop }: Props) {
         </span>
       </header>
 
-      <MacroRow plan={plan} totals={amounts} />
+      {!phone && <MacroRow plan={plan} totals={amounts} />}
 
       <div className={open ? 'stw-lu-plate-area is-pop' : 'stw-lu-plate-area'}>
         <PlateArt />
-        {shown !== null && <div className={!open && leaving ? 'stw-pop-wrap is-leaving' : 'stw-pop-wrap'}>{shown}</div>}
+        {!phone && shown !== null && (
+          <div className={!open && leaving ? 'stw-pop-wrap is-leaving' : 'stw-pop-wrap'}>{shown}</div>
+        )}
         <div className="stw-lu-plate-move">
           <Plate3D groups={groups} selected={selected} onSelect={setSelected} />
         </div>
-        <p className="stw-lu-plate-hint">{LOOKUP.plateHint}</p>
+        <p className="stw-lu-plate-hint">{phone ? LOOKUP.plateHintPhone : LOOKUP.plateHint}</p>
       </div>
     </section>
   )

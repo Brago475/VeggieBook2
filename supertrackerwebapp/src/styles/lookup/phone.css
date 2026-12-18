@@ -1,0 +1,327 @@
+/* Look up on the phone layout (900px and below): one column of cards, the
+   macros under the search, the plate as a card of fixed height (drag turns
+   it; the page scrolls everywhere else), the recipe card last, and every
+   pop-up as a bottom sheet over a dimmed page. */
+
+.stw-lu-phone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 24px;
+  text-align: left;
+}
+
+.stw-lu-phone > section {
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.stw-lu-phone .stw-lu-add {
+  overflow: visible;
+  padding: 14px;
+  border-radius: 18px;
+}
+
+.stw-lu-phone .stw-lu-title {
+  font-size: 18px;
+}
+
+.stw-lu-phone .stw-lu-foods {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stw-lu-phone .stw-lu-macros {
+  gap: 10px;
+  padding: 10px 12px;
+  box-shadow: none;
+}
+
+.stw-lu-phone .stw-lu-macro-name,
+.stw-lu-phone .stw-lu-macro-num {
+  font-size: 11px;
+}
+
+.stw-lu-phone .stw-lu-macro-num strong {
+  font-size: 16px;
+}
+
+.stw-lu-phone .stw-lu-meal {
+  height: 36px;
+  font-size: 13px;
+}
+
+.stw-lu-phone .stw-lu-opt {
+  gap: 7px;
+  height: 38px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.stw-lu-phone .stw-lu-opt-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.stw-lu-phone .stw-lu-tabnote {
+  font-size: 11px;
+}
+
+/* Plate card */
+
+.stw-lu-plate.is-phone {
+  flex: none;
+  gap: 8px;
+  padding: 14px 14px 0;
+  border-radius: 18px;
+}
+
+.stw-lu-plate.is-phone .stw-lu-plate-title h2 {
+  font-size: 17px;
+}
+
+.stw-lu-plate.is-phone .stw-lu-badge {
+  font-size: 12px;
+}
+
+.stw-lu-plate.is-phone .stw-lu-plate-area {
+  flex: none;
+  height: 340px;
+  margin: 0 -14px;
+  padding: 0 14px 12px;
+}
+
+.stw-lu-plate.is-phone .stw-plate-stage {
+  min-height: 0;
+}
+
+.stw-lu-plate.is-phone .stw-lu-plate-hint {
+  max-width: calc(100% - 8px);
+  box-sizing: border-box;
+  font-size: 11px;
+}
+
+/* Recipe card: smaller title, low on the card beside the arrows */
+
+.stw-lu-phone .stw-rc {
+  flex: none;
+  height: 300px;
+  min-height: 0;
+}
+
+.stw-lu-phone .stw-rc-title {
+  right: 100px;
+  bottom: 16px;
+  left: 16px;
+  gap: 6px;
+}
+
+.stw-lu-phone .stw-rc-title strong {
+  font-size: 21px;
+}
+
+.stw-lu-phone .stw-rc-kicker {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+}
+
+.stw-lu-phone .stw-rc-kicker i {
+  width: 30px;
+}
+
+.stw-lu-phone .stw-rc-meta {
+  font-size: 13px;
+}
+
+.stw-lu-phone .stw-rc-nav {
+  right: 14px;
+  bottom: 14px;
+}
+
+.stw-lu-phone .stw-rc-info strong {
+  font-size: 15px;
+}
+
+.stw-lu-phone .stw-rc-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stw-lu-phone .stw-rc-back-top {
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+
+.stw-lu-phone .stw-rc-back-photo {
+  width: 84px;
+  height: 84px;
+}
+
+.stw-lu-phone .stw-rc-ing {
+  columns: 1;
+}
+
+/* Bottom sheet */
+
+.stw-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.stw-sheet-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 30, 7, 0.38);
+  animation: stw-sheet-fade 0.3s ease both;
+}
+
+.stw-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  max-height: 90dvh;
+  animation: stw-sheet-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.stw-sheet-layer.is-leaving {
+  pointer-events: none;
+}
+
+.stw-sheet-layer.is-leaving .stw-sheet-dim {
+  animation: stw-sheet-fade-out 0.26s ease both;
+}
+
+.stw-sheet-layer.is-leaving .stw-sheet {
+  animation: stw-sheet-down 0.26s ease both;
+}
+
+@keyframes stw-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stw-sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes stw-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes stw-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.stw-sheet-handle {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  z-index: 2;
+  width: 40px;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+
+.stw-sheet > .stw-pop {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.97);
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 31, 4, 0.18);
+  animation: none;
+}
+
+.stw-sheet > .stw-pop.is-list {
+  height: 82vh;
+  height: 82dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stw-sheet .stw-pop-head {
+  padding-top: 20px;
+  border-radius: 20px 20px 0 0;
+}
+
+.stw-sheet .stw-lp-head {
+  padding-top: 20px;
+}
+
+.stw-sheet .stw-pop-foot,
+.stw-sheet .stw-cmp-foot {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  border-radius: 0;
+}
+
+.stw-sheet .stw-pop-quick {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stw-sheet .stw-pop-field {
+  align-items: flex-start;
+}
+
+.stw-sheet .stw-pop-label {
+  padding-top: 9px;
+}
+
+.stw-sheet .stw-pop-meals .stw-pop-btn {
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+.stw-sheet .stw-lp-recipes,
+.stw-sheet .stw-cmp-results {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stw-sheet .stw-mf-grid.is-food,
+.stw-sheet .stw-mf-grid.is-three,
+.stw-sheet .stw-mf-grid.is-five {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stw-sheet .stw-mf-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.stw-sheet .stw-pm-body {
+  padding-left: 12px;
+}
+
+.stw-sheet .stw-cb-card {
+  flex-basis: 86%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stw-sheet .stw-cb-photo {
+  min-height: 110px;
+}
+
+.stw-sheet .stw-cmp-table tbody th {
+  width: 30%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stw-sheet-dim,
+  .stw-sheet,
+  .stw-sheet-layer.is-leaving .stw-sheet-dim,
+  .stw-sheet-layer.is-leaving .stw-sheet {
+    animation: none;
+  }
+}

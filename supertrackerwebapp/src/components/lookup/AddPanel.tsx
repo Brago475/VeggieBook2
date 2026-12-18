@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import type { Plan } from '@web/supertracker/api/common/superTrackerApi'
 import { MEALS, type Amounts, type Meal } from '@web/supertracker/api/food/foodLogApi'
@@ -19,7 +19,9 @@ import '../../styles/lookup/addPanel.css'
 // Add food panel (T5): day arrows, search, meal buttons, the options in a
 // 3 by 2 stack, Recent or Favorites in two columns, and the VeggieBook
 // recipe card filling the rest. Typing two letters shows search results
-// instead. Plans go up to 14 days ahead; Past meals is log only.
+// instead. Plans go up to 14 days ahead; Past meals is log only. On the
+// phone layout (phone), the macros sit under the search, and the plate and
+// the recipe card follow the panel as their own cards.
 
 type Props = {
   date: string
@@ -33,6 +35,7 @@ type Props = {
   onMeal: (meal: Meal) => void
   onDateChange: (date: string) => void
   onOpen: (screen: LookupScreen) => void
+  phone?: { macros: ReactNode; plate: ReactNode }
 }
 
 type ListTab = 'recent' | 'favorites'
@@ -40,7 +43,7 @@ type ListTab = 'recent' | 'favorites'
 const FOOD_ROWS = 10
 
 export function AddPanel(props: Props) {
-  const { date, today, planning, plan, totals, meal, lists, adds, onMeal, onDateChange, onOpen } = props
+  const { date, today, planning, plan, totals, meal, lists, adds, onMeal, onDateChange, onOpen, phone } = props
   const t = useStrings(ST_TRACKER)
   const h = useStrings(ST_LOOKUP_HOME)
   const [query, setQuery] = useState('')
@@ -52,7 +55,17 @@ export function AddPanel(props: Props) {
   const mealName = t.meals[meal].toLowerCase()
   const openFood = (id: number) => onOpen({ kind: 'food', id, from: 'home' })
 
-  return (
+  const recipe = (
+    <RecipeCard
+      plan={plan}
+      totals={totals}
+      mealName={mealName}
+      onOpen={(r) => onOpen({ kind: 'recipe', recipe: r })}
+      onAdd={adds.addRecipe}
+    />
+  )
+
+  const panel = (
     <section className="stw-lu-add st2">
       <header className="stw-lu-top">
         <h2 className="stw-lu-title">{LOOKUP.addFood}</h2>
@@ -93,6 +106,8 @@ export function AddPanel(props: Props) {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+
+      {phone?.macros}
 
       <div className="stw-lu-meals" role="group" aria-label={t.meal}>
         {MEALS.map((m) => (
@@ -155,13 +170,17 @@ export function AddPanel(props: Props) {
         </>
       )}
 
-      <RecipeCard
-        plan={plan}
-        totals={totals}
-        mealName={mealName}
-        onOpen={(recipe) => onOpen({ kind: 'recipe', recipe })}
-        onAdd={adds.addRecipe}
-      />
+      {!phone && recipe}
     </section>
+  )
+
+  if (!phone) return panel
+
+  return (
+    <>
+      {panel}
+      {phone.plate}
+      {recipe}
+    </>
   )
 }

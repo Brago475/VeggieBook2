@@ -1,8 +1,8 @@
 /* VeggieBook recipe card in the Add food panel. The front is the recipe
    photo with its title; hover shows the numbers per serving in a see-through
-   dark green panel along the bottom, with the arrows and Open in its last
-   row; a click flips the card to the ingredients. The card fills the
-   panel's free height. */
+   dark green panel along the bottom, with the arrows in its last row; a
+   click flips the card to the ingredients and Open full recipe. The card
+   fills the panel's free height. */
 
 .stw-rc {
   display: flex;
@@ -107,7 +107,6 @@
 .stw-rc-badge svg,
 .stw-rc-meta svg,
 .stw-rc-arrow svg,
-.stw-rc-open svg,
 .stw-rc-back-btn svg,
 .stw-rc-add svg,
 .stw-rc-full svg {
@@ -126,7 +125,7 @@
 
 .stw-rc-title {
   position: absolute;
-  right: 200px;
+  right: 108px;
   bottom: 16px;
   left: 18px;
   display: flex;
@@ -170,7 +169,7 @@
 }
 
 /* Hover: see-through dark green panel along the bottom. Its last row holds
-   the tip on the left; the arrows and Open sit over it on the right. */
+   the tip on the left; the arrows sit over it on the right. */
 
 .stw-rc-info {
   position: absolute;
@@ -200,7 +199,7 @@
   display: flex;
   align-items: center;
   min-height: 40px;
-  padding-right: 200px;
+  padding-right: 96px;
   font-size: 12px;
   color: #cfe8c6;
 }
@@ -252,7 +251,7 @@
   }
 }
 
-/* Arrows and Open */
+/* Arrows */
 
 .stw-rc-nav {
   position: absolute;
@@ -285,27 +284,6 @@
 .stw-rc-arrow svg {
   width: 16px;
   height: 16px;
-}
-
-.stw-rc-open {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 40px;
-  padding: 0 16px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: var(--weight-bold);
-  color: var(--green-action);
-  background: #ffffff;
-  border: 0;
-  border-radius: 20px;
-  cursor: pointer;
-}
-
-.stw-rc-open svg {
-  width: 15px;
-  height: 15px;
 }
 
 .stw-rc-nav button:focus-visible {
