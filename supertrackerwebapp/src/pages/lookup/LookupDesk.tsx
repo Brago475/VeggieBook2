@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import { NO_AMOUNTS, type Meal } from '@web/supertracker/api/food/foodLogApi'
+import type { Recipe } from '@web/supertracker/api/recipes/recipesApi'
 import { useSuperTracker } from '@web/supertracker/hooks/common/useSuperTracker'
 import { useFoodLists } from '@web/supertracker/hooks/food/useFoodLists'
 import { useToday } from '@web/supertracker/hooks/home/useToday'
@@ -21,17 +22,18 @@ import '@web/supertracker/styles/lookup/lookupHome.css'
 import '../../styles/today/page.css'
 import '../../styles/lookup/page.css'
 
-// Desktop Look up (wider than 900px): the green Add food panel and today's
-// plate side by side. A food or an option opens in the left column. Food
-// goes to the chosen meal on the day shown, in the log or the plan, the same
-// as the app (useToday). Until the account has a plan, the shared screens
-// show instead (fallback).
+// Desktop Look up (wider than 900px): the Add food panel and today's plate
+// side by side. A food or an option opens in the left column; a recipe
+// opens in the Recipes section (onRecipe). Food goes to the chosen meal on
+// the day shown, in the log or the plan, the same as the app (useToday).
+// Until the account has a plan, the shared screens show instead (fallback).
 
 type Props = {
+  onRecipe: (recipe: Recipe) => void
   fallback: ReactNode
 }
 
-export function LookupDesk({ fallback }: Props) {
+export function LookupDesk({ onRecipe, fallback }: Props) {
   const t = useStrings(ST_TRACKER)
   const { state } = useSuperTracker()
   const data = useToday()
@@ -53,13 +55,17 @@ export function LookupDesk({ fallback }: Props) {
 
   function open(next: LookupScreen) {
     adds.clear()
+    if (next.kind === 'recipe') {
+      onRecipe(next.recipe)
+      return
+    }
     setScreen(next)
   }
 
   return (
     <div className="stw-lu-fit">
       <div className="stw-lu">
-        {screen.kind === 'home' ? (
+        {screen.kind === 'home' || screen.kind === 'recipe' ? (
           <AddPanel
             date={data.date}
             today={data.today}

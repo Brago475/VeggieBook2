@@ -12,14 +12,14 @@ import { AddStatus } from './AddStatus'
 import { FoodRows } from './FoodRows'
 import { OPTION_ORDER, type LookupScreen } from './lookupScreen'
 import { OptionIcon } from './OptionIcon'
-import { RecipeSlides } from './RecipeSlides'
+import { RecipeCard } from './RecipeCard'
 import { SearchList } from './SearchList'
 import '../../styles/lookup/addPanel.css'
 
 // Add food panel (T5): day arrows, search, meal buttons, the options in a
 // 3 by 2 stack, Recent or Favorites in two columns, and the VeggieBook
-// recipes at the bottom. Typing two letters shows search results instead.
-// Plans go up to 14 days ahead; Past meals is log only.
+// recipe card filling the rest. Typing two letters shows search results
+// instead. Plans go up to 14 days ahead; Past meals is log only.
 
 type Props = {
   date: string
@@ -155,8 +155,13 @@ export function AddPanel(props: Props) {
         </>
       )}
 
-      <div className="stw-lu-push" />
-      <RecipeSlides plan={plan} totals={totals} onOpen={(recipe) => onOpen({ kind: 'recipe', recipe })} />
+      <RecipeCard
+        plan={plan}
+        totals={totals}
+        mealName={mealName}
+        onOpen={(recipe) => onOpen({ kind: 'recipe', recipe })}
+        onAdd={adds.addRecipe}
+      />
     </section>
   )
 }

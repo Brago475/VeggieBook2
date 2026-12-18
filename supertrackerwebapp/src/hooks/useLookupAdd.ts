@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import { getFood, type FoodHit, type Meal } from '@web/supertracker/api/food/foodLogApi'
 import type { FoodTarget } from '@web/supertracker/api/food/foodTarget'
+import type { Recipe } from '@web/supertracker/api/recipes/recipesApi'
 import { ST_LOOKUP_HOME } from '@web/supertracker/strings/lookup/lookupHome'
+import { ST_RECIPES } from '@web/supertracker/strings/recipes/recipes'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
 
 // Quick Add on Look up and the message after each add. Same steps as the
-// app's Look up page.
+// app's Look up page. addRecipe adds one serving of a VeggieBook recipe.
 
 type Options = {
   date: string
@@ -19,6 +21,7 @@ type Options = {
 export function useLookupAdd({ date, dayName, meal, target, onAdded }: Options) {
   const t = useStrings(ST_TRACKER)
   const h = useStrings(ST_LOOKUP_HOME)
+  const r = useStrings(ST_RECIPES)
   const [busyId, setBusyId] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -50,5 +53,17 @@ export function useLookupAdd({ date, dayName, meal, target, onAdded }: Options) 
     }
   }
 
-  return { busyId, notice, error, added, clear, quickAdd }
+  async function addRecipe(recipe: Recipe): Promise<boolean> {
+    clear()
+    try {
+      await target.addRecipe(date, { recipeId: recipe.id, servings: 1, meal })
+      added(`${r.added}: ${recipe.title}, 1 ${r.serving} (${t.meals[meal]}, ${dayName})`)
+      return true
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '')
+      return false
+    }
+  }
+
+  return { busyId, notice, error, added, clear, quickAdd, addRecipe }
 }

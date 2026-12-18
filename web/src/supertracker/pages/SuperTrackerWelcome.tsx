@@ -18,17 +18,18 @@ import '../styles/supertracker.css'
 // In the app (onExit given) it runs in its own frame (AppShell): mini menu
 // top bar and bottom bar, no VeggieBook masthead. My plan's Edit sits in the
 // app's top bar. The website hides the tab bar and uses the full page
-// width (site).
+// width (site). openRecipeId opens Recipes on one recipe (website).
 
 type Props = {
   tab?: TrackerTab
   onTabChange?: (tab: TrackerTab) => void
   hideTabBar?: boolean
   site?: boolean
+  openRecipeId?: number | null
   onExit?: () => void
 }
 
-export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site = false, onExit }: Props) {
+export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site = false, openRecipeId = null, onExit }: Props) {
   const t = useStrings(ST_SETUP)
   const p = useStrings(ST_PLAN)
   const { state, reload, save, refresh } = useSuperTracker()
@@ -83,6 +84,7 @@ export function SuperTrackerWelcome({ tab, onTabChange, hideTabBar = false, site
           onTabChange={onTabChange}
           hideTabBar={inApp || hideTabBar}
           editInFrame={inApp}
+          openRecipeId={openRecipeId}
         />
       )
     }

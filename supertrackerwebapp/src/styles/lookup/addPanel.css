@@ -1,6 +1,6 @@
 /* Add food panel on the desktop Look up page (T5): white panel, soft gray
    controls, the chosen meal in solid green. Option squares and food tiles
-   use the plate's group colors. The recipes band is in recipeSlides.css. */
+   use the plate's group colors. The recipe card is in recipeCard.css. */
 
 .stw-lu-add {
   display: flex;
@@ -12,10 +12,6 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
-}
-
-.stw-lu-push {
-  flex: 1 1 auto;
 }
 
 .stw-lu-top {
@@ -390,12 +386,6 @@
   to {
     opacity: 0.45;
   }
-}
-
-/* Recipes band on the white panel: deep green, as in T5 */
-
-.stw-lu-add .stw-rs {
-  background: var(--green-deep);
 }
 
 @media (hover: hover) {

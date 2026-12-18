@@ -15,7 +15,8 @@ import '../../styles/recipes/recipes.css'
 // day is short on vegetables, recipes that help most (and fit the calories
 // left) come first. Search and vegetable chips filter the full list.
 // Recipes go to the log or the plan (target). The frame's top bar shows
-// the title.
+// the title. initialRecipeId opens that recipe once the list has loaded
+// (the website's Look up sends people here).
 
 type Props = {
   date: string
@@ -23,19 +24,28 @@ type Props = {
   plan: Plan
   totals: DayTotals | null
   target?: FoodTarget
+  initialRecipeId?: number | null
   onAdded: () => void
 }
 
 const SUGGESTIONS = 3
 const MIN_VEG_PER_SERVING = 0.5
 
-export function RecipeBrowser({ date, dayName, plan, totals, target = LOG_TARGET, onAdded }: Props) {
+export function RecipeBrowser({ date, dayName, plan, totals, target = LOG_TARGET, initialRecipeId = null, onAdded }: Props) {
   const r = useStrings(ST_RECIPES)
   const { list, error, reload } = useRecipes()
 
   const [query, setQuery] = useState('')
   const [vegetable, setVegetable] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
+  const [initialDone, setInitialDone] = useState(initialRecipeId === null)
+
+  // Opens the asked-for recipe once, on the first render that has the list.
+  if (!initialDone && list) {
+    setInitialDone(true)
+    const found = list.recipes.find((x) => x.id === initialRecipeId)
+    if (found) setOpen(found)
+  }
 
   const vegLeft = plan.servings.vegetables.min - (totals?.vegetables ?? 0)
   const calLeft = plan.calories - (totals?.kcal ?? 0)

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '@web/hooks/useAuth'
 import { AuthForm } from '@web/pages/AuthForm'
 import { CreateAccount } from '@web/pages/CreateAccount'
@@ -9,7 +9,7 @@ import { usePath } from './hooks/usePath'
 import { useWide } from './hooks/useWide'
 import { LookupDesk } from './pages/lookup/LookupDesk'
 import { TodayDesk } from './pages/today/TodayDesk'
-import { AUTH_PATHS, TAB_PATHS, authFromPath, tabFromPath } from './routes'
+import { AUTH_PATHS, TAB_PATHS, authFromPath, tabFromPath, type SiteTab } from './routes'
 import { SITE } from './strings/site'
 import './styles/screens.css'
 
@@ -18,12 +18,14 @@ import './styles/screens.css'
 // screens inside SiteShell; the address picks the section. The + button
 // opens Look up, the same as in the app; the weigh-in reminder opens
 // Progress. Wide screens get the desktop Today and Look up pages; 900px and
-// below keep the shared screens.
+// below keep the shared screens. A recipe opened from Look up shows in
+// Recipes (recipeId); picking a section from the menu clears it.
 
 export function App() {
   const { auth, signIn, register, signOut } = useAuth()
   const { path, navigate } = usePath()
   const wide = useWide()
+  const [recipeId, setRecipeId] = useState<number | null>(null)
   const tab = tabFromPath(path)
   const authPage = authFromPath(path)
   const signedIn = auth.status === 'signedIn'
@@ -67,10 +69,28 @@ export function App() {
   }
 
   const current = tab ?? 'today'
-  const go = (next: typeof current) => navigate(TAB_PATHS[next])
+
+  function go(next: SiteTab) {
+    setRecipeId(null)
+    navigate(TAB_PATHS[next])
+  }
+
+  function openRecipe(id: number) {
+    setRecipeId(id)
+    navigate(TAB_PATHS.recipes)
+  }
+
   const deskToday = wide && current === 'today'
   const deskLookup = wide && current === 'lookup'
-  const shared = <SuperTrackerWelcome tab={current} onTabChange={go} hideTabBar site />
+  const shared = (
+    <SuperTrackerWelcome
+      tab={current}
+      onTabChange={go}
+      hideTabBar
+      site
+      openRecipeId={current === 'recipes' ? recipeId : null}
+    />
+  )
 
   async function handleSignOut() {
     try {
@@ -84,7 +104,7 @@ export function App() {
   if (deskToday) {
     page = <TodayDesk onLookup={() => go('lookup')} onWeighIn={() => go('progress')} fallback={shared} />
   } else if (deskLookup) {
-    page = <LookupDesk fallback={shared} />
+    page = <LookupDesk onRecipe={(recipe) => openRecipe(recipe.id)} fallback={shared} />
   }
 
   return (

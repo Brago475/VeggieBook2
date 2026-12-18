@@ -41,6 +41,7 @@ import '../styles/plan/planner.css'
 // Look up: the app (inside the frame) uses LookupPage, and Home's Add food
 // opens it on the meal tapped (lookupMeal, cleared on leaving Look up); the
 // website keeps Food-A-Pedia and its own Add food until its Look up is built.
+// openRecipeId: the website's Look up opens Recipes on one recipe.
 
 export type TrackerTab = Tab | 'reports'
 
@@ -53,6 +54,7 @@ type Props = {
   onTabChange?: (tab: TrackerTab) => void
   hideTabBar?: boolean
   editInFrame?: boolean
+  openRecipeId?: number | null
 }
 
 type Screen = { kind: 'none' } | { kind: 'addGoal' } | { kind: 'goal'; id: number } | { kind: 'reports' }
@@ -66,6 +68,7 @@ export function TrackerHome({
   onTabChange,
   hideTabBar = false,
   editInFrame = false,
+  openRecipeId = null,
 }: Props) {
   const t = useStrings(ST_TRACKER)
   const g = useStrings(ST_GOALS)
@@ -181,11 +184,13 @@ export function TrackerHome({
         )
       ) : tab === 'recipes' ? (
         <RecipeBrowser
+          key={openRecipeId ?? 'list'}
           date={day.date}
           dayName={dayName}
           plan={plan}
           totals={day.totals}
           target={day.target}
+          initialRecipeId={openRecipeId}
           onAdded={day.reloadFood}
         />
       ) : tab === 'progress' ? (

@@ -1,0 +1,500 @@
+/* VeggieBook recipe card in the Add food panel. The front is the recipe
+   photo with its title; hover shows the numbers per serving in a see-through
+   dark green panel along the bottom, with the arrows and Open in its last
+   row; a click flips the card to the ingredients. The card fills the
+   panel's free height. */
+
+.stw-rc {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 260px;
+  perspective: 1600px;
+}
+
+.stw-rc-in {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 18px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+  cursor: pointer;
+}
+
+.stw-rc-in.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.stw-rc-in:focus {
+  outline: none;
+}
+
+.stw-rc-in:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 3px;
+}
+
+.stw-rc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Front */
+
+.stw-rc-front {
+  color: #ffffff;
+  background: var(--green-deep);
+}
+
+.stw-rc-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stw-rc-photo.is-placeholder {
+  object-fit: contain;
+}
+
+.stw-rc-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0, transparent 30%, transparent 45%, rgba(8, 30, 7, 0.85) 100%);
+}
+
+.stw-rc-dots {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 5px;
+}
+
+.stw-rc-dots i {
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  transition: width 0.25s ease;
+}
+
+.stw-rc-dots i.is-on {
+  width: 16px;
+  background: #ffffff;
+}
+
+.stw-rc-badge {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.stw-rc-badge svg,
+.stw-rc-meta svg,
+.stw-rc-arrow svg,
+.stw-rc-open svg,
+.stw-rc-back-btn svg,
+.stw-rc-add svg,
+.stw-rc-full svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stw-rc-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.stw-rc-title {
+  position: absolute;
+  right: 200px;
+  bottom: 16px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.2s ease;
+}
+
+.stw-rc-title strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.stw-rc-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.stw-rc-kicker i {
+  width: 44px;
+  height: 2px;
+  background: #ffffff;
+  opacity: 0.85;
+}
+
+.stw-rc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.stw-rc-meta svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Hover: see-through dark green panel along the bottom. Its last row holds
+   the tip on the left; the arrows and Open sit over it on the right. */
+
+.stw-rc-info {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 10px;
+  background: rgba(8, 30, 7, 0.82);
+  border-radius: 14px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  pointer-events: none;
+}
+
+.stw-rc-info strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.stw-rc-tip {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-right: 200px;
+  font-size: 12px;
+  color: #cfe8c6;
+}
+
+.stw-rc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stw-rc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+
+.stw-rc-stat span {
+  font-size: 11px;
+  color: #cfe8c6;
+}
+
+.stw-rc-stat strong {
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .stw-rc-front:hover .stw-rc-info {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stw-rc-front:hover .stw-rc-title {
+    opacity: 0;
+  }
+
+  .stw-rc-arrow:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.32);
+  }
+
+  .stw-rc-full:hover {
+    background: #dcecd3;
+  }
+}
+
+/* Arrows and Open */
+
+.stw-rc-nav {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stw-rc-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.stw-rc-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stw-rc-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stw-rc-open {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: #ffffff;
+  border: 0;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.stw-rc-open svg {
+  width: 15px;
+  height: 15px;
+}
+
+.stw-rc-nav button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Back */
+
+.stw-rc-back {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transform: rotateY(180deg);
+  cursor: default;
+}
+
+.stw-rc-back-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+}
+
+.stw-rc-back-top {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.stw-rc-back-photo {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.stw-rc-back-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stw-rc-back-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stw-rc-back-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #3f8f24;
+}
+
+.stw-rc-back-kicker i {
+  width: 26px;
+  height: 2px;
+  background: #3f8f24;
+}
+
+.stw-rc-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.stw-rc-back-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.stw-rc-back-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.stw-rc-back .stw-rc-stat {
+  background: #f2f5f0;
+}
+
+.stw-rc-back .stw-rc-stat span {
+  color: var(--text-muted);
+}
+
+.stw-rc-back .stw-rc-stat strong {
+  font-size: 14px;
+}
+
+.stw-rc-ing-h {
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+}
+
+.stw-rc-ing {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0 16px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+  column-gap: 20px;
+  columns: 2;
+  cursor: text;
+}
+
+.stw-rc-ing li {
+  margin-bottom: 2px;
+  break-inside: avoid;
+}
+
+.stw-rc-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.stw-rc-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.stw-rc-add,
+.stw-rc-full {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.stw-rc-add {
+  color: #ffffff;
+  background: var(--green-action);
+}
+
+.stw-rc-add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.stw-rc-full {
+  color: var(--green-action);
+  background: #e8f3e2;
+}
+
+.stw-rc-add svg,
+.stw-rc-full svg {
+  width: 13px;
+  height: 13px;
+}
+
+.stw-rc-back button:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stw-rc-in,
+  .stw-rc-info,
+  .stw-rc-title,
+  .stw-rc-dots i {
+    transition: none;
+  }
+}
