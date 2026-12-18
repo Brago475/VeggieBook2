@@ -3,6 +3,7 @@
 export const LOOKUP = {
   addFood: 'Add food',
   searchTo: (meal: string) => `Search a food to add to ${meal}`,
+  tapToAdd: (meal: string) => `Tap + to add to ${meal}`,
   of: 'of',
   goalReached: 'Goal reached',
   toGo: (left: string, unit: string) => `${left} ${unit} to go`,

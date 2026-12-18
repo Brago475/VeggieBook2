@@ -6,9 +6,9 @@ import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
 import { toneOf } from '@web/supertracker/utils/foodCategories'
 import { count } from '@web/supertracker/utils/format'
 
-// Foods in the green panel, two per row: a tile in the food group's plate
-// color, name and calories. The row opens the food; + adds one portion to
-// the chosen meal.
+// Foods in the Add food panel, two per row: a tile in the food group's plate
+// color, name, portion and calories. The row opens the food; + adds one
+// portion to the chosen meal.
 
 type Props = {
   items: FoodHit[]
@@ -25,6 +25,9 @@ export function FoodRows({ items, busyId, onOpen, onAdd }: Props) {
     <ul className="stw-lu-foods">
       {items.map((f) => {
         const tone = toneOf(f.category)
+        const detail = [f.portion ? `1 ${f.portion}` : null, f.kcal !== null ? `${count(f.kcal)} ${t.cal}` : null]
+          .filter(Boolean)
+          .join(', ')
         return (
           <li key={f.id} className="stw-lu-food">
             <button type="button" className="stw-lu-food-open" onClick={() => onOpen(f.id)}>
@@ -33,11 +36,7 @@ export function FoodRows({ items, busyId, onOpen, onAdd }: Props) {
               </span>
               <span className="stw-lu-food-text">
                 <strong>{f.name}</strong>
-                {f.kcal !== null && (
-                  <span>
-                    {count(f.kcal)} {t.cal}
-                  </span>
-                )}
+                {detail !== '' && <span>{detail}</span>}
               </span>
             </button>
             <button

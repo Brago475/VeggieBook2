@@ -16,10 +16,10 @@ import { RecipeSlides } from './RecipeSlides'
 import { SearchList } from './SearchList'
 import '../../styles/lookup/addPanel.css'
 
-// Green Add food panel (H3): day arrows, search, meal buttons, the options,
-// Recent or Favorites in two columns, and the VeggieBook recipes slideshow
-// at the bottom. Typing two letters shows search results instead. Plans go
-// up to 14 days ahead; Past meals is log only.
+// Add food panel (T5): day arrows, search, meal buttons, the options in a
+// 3 by 2 stack, Recent or Favorites in two columns, and the VeggieBook
+// recipes at the bottom. Typing two letters shows search results instead.
+// Plans go up to 14 days ahead; Past meals is log only.
 
 type Props = {
   date: string
@@ -37,7 +37,7 @@ type Props = {
 
 type ListTab = 'recent' | 'favorites'
 
-const FOOD_ROWS = 6
+const FOOD_ROWS = 10
 
 export function AddPanel(props: Props) {
   const { date, today, planning, plan, totals, meal, lists, adds, onMeal, onDateChange, onOpen } = props
@@ -49,12 +49,13 @@ export function AddPanel(props: Props) {
   const lastDay = addDays(today, 14)
   const options = OPTION_ORDER.filter((o) => !(planning && o === 'past'))
   const items = (tab === 'recent' ? lists.recent : lists.favorites).slice(0, FOOD_ROWS)
+  const mealName = t.meals[meal].toLowerCase()
   const openFood = (id: number) => onOpen({ kind: 'food', id, from: 'home' })
 
   return (
     <section className="stw-lu-add st2">
       <header className="stw-lu-top">
-        <h2 className="stw-lu-kicker">{LOOKUP.addFood}</h2>
+        <h2 className="stw-lu-title">{LOOKUP.addFood}</h2>
         <div className="stw-lu-day">
           <button type="button" className="stw-lu-arrow" aria-label={t.prevDay} onClick={() => onDateChange(addDays(date, -1))}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -87,7 +88,7 @@ export function AddPanel(props: Props) {
           type="search"
           autoComplete="off"
           value={query}
-          placeholder={LOOKUP.searchTo(t.meals[meal].toLowerCase())}
+          placeholder={LOOKUP.searchTo(mealName)}
           aria-label={t.searchLabel}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -102,9 +103,6 @@ export function AddPanel(props: Props) {
             aria-pressed={m === meal}
             onClick={() => onMeal(m)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
             {t.meals[m]}
           </button>
         ))}
@@ -120,26 +118,31 @@ export function AddPanel(props: Props) {
             {options.map((o) => (
               <li key={o}>
                 <button type="button" className={`stw-lu-opt is-${o}`} onClick={() => onOpen({ kind: o })}>
-                  <OptionIcon option={o} />
-                  <span>{h.options[o]}</span>
+                  <span className="stw-lu-opt-icon" aria-hidden="true">
+                    <OptionIcon option={o} />
+                  </span>
+                  <span className="stw-lu-opt-name">{h.options[o]}</span>
                 </button>
               </li>
             ))}
           </ul>
 
-          <div className="stw-lu-tabs" role="tablist">
-            {(['recent', 'favorites'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={tab === k}
-                className={tab === k ? 'stw-lu-tab is-on' : 'stw-lu-tab'}
-                onClick={() => setTab(k)}
-              >
-                {k === 'recent' ? t.recent : h.options.favorites}
-              </button>
-            ))}
+          <div className="stw-lu-tabs">
+            <div role="tablist" className="stw-lu-tablist">
+              {(['recent', 'favorites'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === k}
+                  className={tab === k ? 'stw-lu-tab is-on' : 'stw-lu-tab'}
+                  onClick={() => setTab(k)}
+                >
+                  {k === 'recent' ? t.recent : h.options.favorites}
+                </button>
+              ))}
+            </div>
+            <span className="stw-lu-tabnote">{LOOKUP.tapToAdd(mealName)}</span>
           </div>
 
           {lists.error !== null ? (
