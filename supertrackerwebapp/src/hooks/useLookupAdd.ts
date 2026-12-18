@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import { getFood, type FoodHit, type Meal } from '@web/supertracker/api/food/foodLogApi'
 import type { FoodTarget } from '@web/supertracker/api/food/foodTarget'
@@ -6,9 +6,11 @@ import type { Recipe } from '@web/supertracker/api/recipes/recipesApi'
 import { ST_LOOKUP_HOME } from '@web/supertracker/strings/lookup/lookupHome'
 import { ST_RECIPES } from '@web/supertracker/strings/recipes/recipes'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
+import { portionAmount } from '../utils/portionText'
 
 // Quick Add on Look up and the message after each add. Same steps as the
 // app's Look up page. addRecipe adds one serving of a VeggieBook recipe.
+// dismiss hides the message only; clear hides the message and the error.
 
 type Options = {
   date: string
@@ -32,6 +34,8 @@ export function useLookupAdd({ date, dayName, meal, target, onAdded }: Options) 
     onAdded()
   }
 
+  const dismiss = useCallback(() => setNotice(null), [])
+
   function clear() {
     setNotice(null)
     setError(null)
@@ -45,7 +49,7 @@ export function useLookupAdd({ date, dayName, meal, target, onAdded }: Options) 
       const portion = food.portions.find((p) => p.isDefault) ?? food.portions[0]
       if (!portion) throw new Error(h.noPortion)
       await target.addFood(date, { foodId: food.id, portionId: portion.id, quantity: 1, meal })
-      added(`${t.added}: ${food.name}, 1 ${portion.description} (${t.meals[meal]}, ${dayName})`)
+      added(`${t.added}: ${food.name}, ${portionAmount(1, portion.description)} (${t.meals[meal]}, ${dayName})`)
     } catch (err) {
       setError(err instanceof Error ? err.message : '')
     } finally {
@@ -65,5 +69,5 @@ export function useLookupAdd({ date, dayName, meal, target, onAdded }: Options) 
     }
   }
 
-  return { busyId, notice, error, added, clear, quickAdd, addRecipe }
+  return { busyId, notice, error, added, dismiss, clear, quickAdd, addRecipe }
 }

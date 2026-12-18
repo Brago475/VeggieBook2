@@ -108,7 +108,7 @@ export function AddPanel(props: Props) {
         ))}
       </div>
 
-      <AddStatus notice={adds.notice} error={adds.error} />
+      <AddStatus notice={adds.notice} error={adds.error} onDismiss={adds.dismiss} />
 
       {searching ? (
         <SearchList query={query} busyId={adds.busyId} onOpen={openFood} onAdd={(hit) => void adds.quickAdd(hit)} />

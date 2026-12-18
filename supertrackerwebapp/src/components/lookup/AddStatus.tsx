@@ -1,17 +1,58 @@
-// Message after an add, or the error.
+import { useEffect } from 'react'
+import { LOOKUP } from '../../strings/lookup'
+import '../../styles/lookup/addStatus.css'
+
+// After an add: a small alert at the bottom of the screen with a green tag
+// ("Added"), the food and amount, and the meal and day under it. It hides
+// after SHOW_MS or with X. Errors stay in the panel.
+
+const SHOW_MS = 4500
 
 type Props = {
   notice: string | null
   error: string | null
+  onDismiss: () => void
 }
 
-export function AddStatus({ notice, error }: Props) {
+function parts(notice: string): { tag: string | null; text: string; where: string | null } {
+  const colon = notice.indexOf(': ')
+  const tag = colon > 0 && colon < 20 ? notice.slice(0, colon) : null
+  const body = tag ? notice.slice(colon + 2) : notice
+  const where = /^(.*)\s\(([^()]*)\)$/.exec(body)
+  return { tag, text: where ? where[1] : body, where: where ? where[2] : null }
+}
+
+export function AddStatus({ notice, error, onDismiss }: Props) {
+  useEffect(() => {
+    if (notice === null) return
+    const timer = window.setTimeout(onDismiss, SHOW_MS)
+    return () => window.clearTimeout(timer)
+  }, [notice, onDismiss])
+
+  const p = notice !== null ? parts(notice) : null
+
   return (
     <>
-      {notice !== null && (
-        <p className="stw-lu-msg" role="status">
-          {notice}
-        </p>
+      {p && (
+        <div className="stw-toast" role="status">
+          {p.tag && (
+            <span className="stw-toast-tag">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              {p.tag}
+            </span>
+          )}
+          <span className="stw-toast-text">
+            <strong>{p.text}</strong>
+            {p.where && <span>{p.where}</span>}
+          </span>
+          <button type="button" className="stw-toast-x" aria-label={LOOKUP.close} onClick={onDismiss}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
       )}
       {error !== null && (
         <p className="stw-lu-msg is-error" role="alert">

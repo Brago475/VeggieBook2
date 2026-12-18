@@ -1,0 +1,105 @@
+/* Alert after an add: a white bar at the bottom center of the screen with a
+   green tag, the food in bold and the meal and day under it. */
+
+.stw-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 10px 10px 10px;
+  color: var(--text);
+  background: #ffffff;
+  border: 1px solid #e3e7e1;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 31, 4, 0.16);
+  transform: translateX(-50%);
+  animation: stw-toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes stw-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+.stw-toast-tag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: #ffffff;
+  background: var(--green-action);
+  border-radius: 9px;
+}
+
+.stw-toast-tag svg,
+.stw-toast-x svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stw-toast-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stw-toast-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stw-toast-text span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stw-toast-x {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--text-muted);
+  background: #f2f5f0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.stw-toast-x:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .stw-toast-x:hover {
+    color: var(--text);
+    background: #e7ede3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stw-toast {
+    animation: none;
+  }
+}

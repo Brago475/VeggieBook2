@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import type { Plan } from '@web/supertracker/api/common/superTrackerApi'
 import { NO_AMOUNTS, type Amounts } from '@web/supertracker/api/food/foodLogApi'
@@ -14,24 +14,48 @@ import '../../styles/lookup/platePanel.css'
 
 // Right side of Look up: calories and macros against the plan, then today's
 // plate in 3D over a faint food background, with a short hint under it.
+// While a pop-up is open (pop), the plate shrinks to a preview at the bottom
+// and the pop-up drops in above it. The last pop-up stays a moment after
+// closing so it can slide out.
+
+const LEAVE_MS = 250
 
 type Props = {
   plan: Plan
   totals: Amounts | null
   isToday: boolean
+  pop: ReactNode
 }
 
-export function PlatePanel({ plan, totals, isToday }: Props) {
+export function PlatePanel({ plan, totals, isToday, pop }: Props) {
   const t = useStrings(ST_TRACKER)
   const h = useStrings(ST_LOOKUP_HOME)
   const [selected, setSelected] = useState<PlateKey | null>(null)
+  const [last, setLast] = useState<ReactNode>(null)
+  const [leaving, setLeaving] = useState(false)
   const amounts = totals ?? NO_AMOUNTS
+  const open = pop !== null
+
+  useEffect(() => {
+    if (pop !== null) {
+      setLast(pop)
+      setLeaving(false)
+      return
+    }
+    setLeaving(true)
+    const timer = window.setTimeout(() => {
+      setLast(null)
+      setLeaving(false)
+    }, LEAVE_MS)
+    return () => window.clearTimeout(timer)
+  }, [pop])
 
   const groups = plateGroups(plan, amounts, {
     names: { fruit: t.fruits, grain: t.wholeGrains, veg: t.vegetables, prot: t.protein, dairy: t.dairy },
     units: { fruit: h.cups, grain: h.ozEq, veg: h.cups, prot: h.g, dairy: h.cups },
   })
   const met = groups.filter((g) => g.goal > 0 && g.eaten >= g.goal).length
+  const shown = pop ?? last
 
   return (
     <section className="stw-lu-plate st2">
@@ -47,9 +71,12 @@ export function PlatePanel({ plan, totals, isToday }: Props) {
 
       <MacroRow plan={plan} totals={amounts} />
 
-      <div className="stw-lu-plate-area">
+      <div className={open ? 'stw-lu-plate-area is-pop' : 'stw-lu-plate-area'}>
         <PlateArt />
-        <Plate3D groups={groups} selected={selected} onSelect={setSelected} />
+        {shown !== null && <div className={!open && leaving ? 'stw-pop-wrap is-leaving' : 'stw-pop-wrap'}>{shown}</div>}
+        <div className="stw-lu-plate-move">
+          <Plate3D groups={groups} selected={selected} onSelect={setSelected} />
+        </div>
         <p className="stw-lu-plate-hint">{LOOKUP.plateHint}</p>
       </div>
     </section>

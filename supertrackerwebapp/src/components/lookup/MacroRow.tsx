@@ -3,6 +3,7 @@ import type { Plan } from '@web/supertracker/api/common/superTrackerApi'
 import type { Amounts } from '@web/supertracker/api/food/foodLogApi'
 import { count } from '@web/supertracker/utils/format'
 import { LOOKUP } from '../../strings/lookup'
+import { MACRO_COLORS } from '../../utils/macroColors'
 
 // Calories, protein, carbs and saturated fat against the plan, with a thin
 // bar each. Protein counts toward its minimum; the others are limits and
@@ -15,10 +16,10 @@ type Props = {
 
 export function MacroRow({ plan, totals }: Props) {
   const items = [
-    { key: 'kcal', label: LOOKUP.macroCal, have: totals.kcal, goal: plan.calories, unit: '', tone: '#157018', limit: true },
-    { key: 'protein', label: LOOKUP.macroProtein, have: totals.proteinG, goal: plan.proteinGrams.min, unit: 'g', tone: '#5b3f95', limit: false },
-    { key: 'carbs', label: LOOKUP.macroCarbs, have: totals.carbsG, goal: plan.carbsGrams.max, unit: 'g', tone: '#c8650c', limit: true },
-    { key: 'satfat', label: LOOKUP.macroSatFat, have: totals.satFatG, goal: plan.limits.saturatedFatG, unit: 'g', tone: '#6d6e71', limit: true },
+    { key: 'kcal', label: LOOKUP.macroCal, have: totals.kcal, goal: plan.calories, unit: '', tone: MACRO_COLORS.kcal, limit: true },
+    { key: 'protein', label: LOOKUP.macroProtein, have: totals.proteinG, goal: plan.proteinGrams.min, unit: 'g', tone: MACRO_COLORS.protein, limit: false },
+    { key: 'carbs', label: LOOKUP.macroCarbs, have: totals.carbsG, goal: plan.carbsGrams.max, unit: 'g', tone: MACRO_COLORS.carbs, limit: true },
+    { key: 'satfat', label: LOOKUP.macroSatFat, have: totals.satFatG, goal: plan.limits.saturatedFatG, unit: 'g', tone: MACRO_COLORS.satFat, limit: true },
   ]
 
   return (
