@@ -7,6 +7,7 @@ import { SuperTrackerWelcome } from '@web/supertracker/pages/SuperTrackerWelcome
 import { SiteShell } from './components/SiteShell'
 import { usePath } from './hooks/usePath'
 import { useWide } from './hooks/useWide'
+import { LookupDesk } from './pages/lookup/LookupDesk'
 import { TodayDesk } from './pages/today/TodayDesk'
 import { AUTH_PATHS, TAB_PATHS, authFromPath, tabFromPath } from './routes'
 import { SITE } from './strings/site'
@@ -16,8 +17,8 @@ import './styles/screens.css'
 // shared VB2 sign-in pages. Signed-in pages show the shared SuperTracker2
 // screens inside SiteShell; the address picks the section. The + button
 // opens Look up, the same as in the app; the weigh-in reminder opens
-// Progress. Wide screens get the desktop Today page; 900px and below keep
-// the shared screens.
+// Progress. Wide screens get the desktop Today and Look up pages; 900px and
+// below keep the shared screens.
 
 export function App() {
   const { auth, signIn, register, signOut } = useAuth()
@@ -68,6 +69,7 @@ export function App() {
   const current = tab ?? 'today'
   const go = (next: typeof current) => navigate(TAB_PATHS[next])
   const deskToday = wide && current === 'today'
+  const deskLookup = wide && current === 'lookup'
   const shared = <SuperTrackerWelcome tab={current} onTabChange={go} hideTabBar site />
 
   async function handleSignOut() {
@@ -78,6 +80,13 @@ export function App() {
     }
   }
 
+  let page = shared
+  if (deskToday) {
+    page = <TodayDesk onLookup={() => go('lookup')} onWeighIn={() => go('progress')} fallback={shared} />
+  } else if (deskLookup) {
+    page = <LookupDesk fallback={shared} />
+  }
+
   return (
     <SiteShell
       name={auth.displayName ?? auth.email}
@@ -85,13 +94,9 @@ export function App() {
       onTab={go}
       onAdd={() => go('lookup')}
       onSignOut={handleSignOut}
-      bare={deskToday}
+      bare={deskToday || deskLookup}
     >
-      {deskToday ? (
-        <TodayDesk onLookup={() => go('lookup')} onWeighIn={() => go('progress')} fallback={shared} />
-      ) : (
-        shared
-      )}
+      {page}
     </SiteShell>
   )
 }

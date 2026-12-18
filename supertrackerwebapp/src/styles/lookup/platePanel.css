@@ -1,0 +1,143 @@
+/* Plate side of the desktop Look up page: header, 3D plate, group cards
+   and the macro tiles. */
+
+.stw-lu-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.stw-lu-plate-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stw-lu-plate-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stw-lu-plate-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.stw-lu-plate-title span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.stw-lu-badge {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: 8px;
+}
+
+/* Group cards */
+
+.stw-lu-groups {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stw-lu-group {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px 12px 11px;
+  color: #ffffff;
+  background: var(--tone);
+  border-radius: 14px;
+}
+
+.stw-lu-group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stw-lu-group-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stw-lu-group-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 7px;
+}
+
+.stw-lu-group-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.stw-lu-group.is-done .stw-lu-group-icon {
+  color: var(--tone);
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.stw-lu-group.is-done .stw-lu-group-icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stw-lu-group-amt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.stw-lu-group-amt strong {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.stw-lu-group-amt span {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  opacity: 0.85;
+}
+
+.stw-lu-group-foot {
+  padding-top: 7px;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
