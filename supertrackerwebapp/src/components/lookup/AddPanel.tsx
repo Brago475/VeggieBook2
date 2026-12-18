@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useStrings } from '@web/i18n/useStrings'
 import type { Plan } from '@web/supertracker/api/common/superTrackerApi'
 import { MEALS, type Amounts, type Meal } from '@web/supertracker/api/food/foodLogApi'
-import { MacroTiles } from '@web/supertracker/components/home/MacroTiles'
 import type { useFoodLists } from '@web/supertracker/hooks/food/useFoodLists'
 import { ST_LOOKUP_HOME } from '@web/supertracker/strings/lookup/lookupHome'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
@@ -13,13 +12,14 @@ import { AddStatus } from './AddStatus'
 import { FoodRows } from './FoodRows'
 import { OPTION_ORDER, type LookupScreen } from './lookupScreen'
 import { OptionIcon } from './OptionIcon'
+import { RecipeSlides } from './RecipeSlides'
 import { SearchList } from './SearchList'
 import '../../styles/lookup/addPanel.css'
 
-// Green Add food panel: day arrows, search, meal buttons, the options,
-// Recent or Favorites, and the day's macros at the bottom. Typing two
-// letters shows search results instead. Plans go up to 14 days ahead; Past
-// meals is log only.
+// Green Add food panel (H3): day arrows, search, meal buttons, the options,
+// Recent or Favorites in two columns, and the VeggieBook recipes slideshow
+// at the bottom. Typing two letters shows search results instead. Plans go
+// up to 14 days ahead; Past meals is log only.
 
 type Props = {
   date: string
@@ -37,6 +37,8 @@ type Props = {
 
 type ListTab = 'recent' | 'favorites'
 
+const FOOD_ROWS = 6
+
 export function AddPanel(props: Props) {
   const { date, today, planning, plan, totals, meal, lists, adds, onMeal, onDateChange, onOpen } = props
   const t = useStrings(ST_TRACKER)
@@ -46,7 +48,7 @@ export function AddPanel(props: Props) {
   const searching = query.trim().length >= 2
   const lastDay = addDays(today, 14)
   const options = OPTION_ORDER.filter((o) => !(planning && o === 'past'))
-  const items = tab === 'recent' ? lists.recent : lists.favorites
+  const items = (tab === 'recent' ? lists.recent : lists.favorites).slice(0, FOOD_ROWS)
   const openFood = (id: number) => onOpen({ kind: 'food', id, from: 'home' })
 
   return (
@@ -117,7 +119,7 @@ export function AddPanel(props: Props) {
           <ul className="stw-lu-opts">
             {options.map((o) => (
               <li key={o}>
-                <button type="button" className="stw-lu-opt" onClick={() => onOpen({ kind: o })}>
+                <button type="button" className={`stw-lu-opt is-${o}`} onClick={() => onOpen({ kind: o })}>
                   <OptionIcon option={o} />
                   <span>{h.options[o]}</span>
                 </button>
@@ -151,9 +153,7 @@ export function AddPanel(props: Props) {
       )}
 
       <div className="stw-lu-push" />
-      <div className="stw-lu-macros">
-        <MacroTiles plan={plan} totals={totals} />
-      </div>
+      <RecipeSlides plan={plan} totals={totals} onOpen={(recipe) => onOpen({ kind: 'recipe', recipe })} />
     </section>
   )
 }

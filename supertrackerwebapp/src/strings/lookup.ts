@@ -12,4 +12,10 @@ export const LOOKUP = {
   stageLabel: "Today's plate. Drag or use the arrow keys to turn it.",
   showFoods: (name: string) => `Show ${name} foods`,
   amount: (eaten: string, goal: string, unit: string) => (unit ? `${eaten} of ${goal} ${unit}` : `${eaten} of ${goal}`),
+  recipesTitle: 'VeggieBook recipes',
+  recipesCount: (from: number, to: number, total: number) => `${from}-${to} of ${total}`,
+  prevRecipes: 'Previous recipes',
+  nextRecipes: 'Next recipes',
+  openRecipe: 'Open recipe',
+  recipeMeta: (cal: string, serves: string) => (serves ? `${cal} cal, serves ${serves}` : `${cal} cal`),
 }

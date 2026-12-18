@@ -6,9 +6,9 @@ import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
 import { toneOf } from '@web/supertracker/utils/foodCategories'
 import { count } from '@web/supertracker/utils/format'
 
-// Foods in the green panel: a tile in the food group's plate color, name,
-// portion and calories. The row opens the food; + adds one portion to the
-// chosen meal.
+// Foods in the green panel, two per row: a tile in the food group's plate
+// color, name and calories. The row opens the food; + adds one portion to
+// the chosen meal.
 
 type Props = {
   items: FoodHit[]
@@ -33,13 +33,12 @@ export function FoodRows({ items, busyId, onOpen, onAdd }: Props) {
               </span>
               <span className="stw-lu-food-text">
                 <strong>{f.name}</strong>
-                {f.portion && <span>1 {f.portion}</span>}
+                {f.kcal !== null && (
+                  <span>
+                    {count(f.kcal)} {t.cal}
+                  </span>
+                )}
               </span>
-              {f.kcal !== null && (
-                <span className="stw-lu-food-cal">
-                  {count(f.kcal)} <span>{t.cal}</span>
-                </span>
-              )}
             </button>
             <button
               type="button"

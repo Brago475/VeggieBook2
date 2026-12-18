@@ -11,6 +11,7 @@ import { FoodScreen } from '@web/supertracker/components/lookup/FoodScreen'
 import { PastMeals } from '@web/supertracker/components/lookup/PastMeals'
 import { SubScreen } from '@web/supertracker/components/lookup/SubScreen'
 import { RecipeBrowser } from '@web/supertracker/components/recipes/RecipeBrowser'
+import { RecipeDetail } from '@web/supertracker/components/recipes/RecipeDetail'
 import type { useFoodLists } from '@web/supertracker/hooks/food/useFoodLists'
 import { ST_LOOKUP_HOME } from '@web/supertracker/strings/lookup/lookupHome'
 import { ST_TRACKER } from '@web/supertracker/strings/common/tracker'
@@ -18,8 +19,8 @@ import type { useLookupAdd } from '../../hooks/useLookupAdd'
 import { AddStatus } from './AddStatus'
 import type { LookupScreen } from './lookupScreen'
 
-// A food or an option opened from the green panel, shown in the left column
-// with a back button. Uses the app's Look up screens.
+// A food, a recipe or an option opened from the green panel, shown in the
+// left column with a back button. Uses the app's Look up screens.
 
 type Props = {
   screen: Exclude<LookupScreen, { kind: 'home' }>
@@ -61,6 +62,24 @@ export function LookupSub(props: Props) {
           }}
           onBack={back}
         />
+      </section>
+    )
+  }
+
+  if (screen.kind === 'recipe') {
+    return (
+      <section className="stw-lu-sub st2">
+        <div className="st2-addfood">
+          <RecipeDetail
+            key={screen.recipe.id}
+            recipe={screen.recipe}
+            date={date}
+            dayName={dayName}
+            target={target}
+            onAdded={onAdded}
+            onBack={() => onScreen({ kind: 'home' })}
+          />
+        </div>
       </section>
     )
   }
