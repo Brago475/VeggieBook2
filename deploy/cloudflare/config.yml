@@ -9,4 +9,6 @@ ingress:
     service: http://localhost:8080
   - hostname: admin.veggiebook2.com
     service: http://localhost:8081
+  - hostname: supertracker2.veggiebook2.com
+    service: http://localhost:8082
   - service: http_status:404
