@@ -1,0 +1,121 @@
+/* Alert after an add: a white bar at the bottom center of the screen with a
+   green tag, the food in bold and the meal and day under it. Errors show in
+   the panel as a red line. */
+
+.st2-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px;
+  color: var(--text);
+  background: #ffffff;
+  border: 1px solid #e3e7e1;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 31, 4, 0.16);
+  transform: translateX(-50%);
+  animation: st2-toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes st2-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+.st2-toast-tag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: #ffffff;
+  background: var(--green-action);
+  border-radius: 9px;
+}
+
+.st2-toast-tag svg,
+.st2-toast-x svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.st2-toast-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st2-toast-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.st2-toast-text span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.st2-toast-x {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--text-muted);
+  background: #f2f5f0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.st2-toast-x:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 2px;
+}
+
+.st2-lu-msg {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: var(--green-tint);
+  border-radius: 10px;
+}
+
+.st2-lu-msg.is-error {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+
+@media (hover: hover) {
+  .st2-toast-x:hover {
+    color: var(--text);
+    background: #e7ede3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st2-toast {
+    animation: none;
+  }
+}

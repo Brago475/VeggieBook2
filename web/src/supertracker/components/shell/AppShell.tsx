@@ -13,9 +13,7 @@ import '../../styles/shell/app-shell.css'
 // top bar with the shared mini menu, the section name (Home Page for today)
 // and an optional action button, and the shared bottom bar once tracking has
 // started. No sidebar; that is website only. A full screen (useShellBar) can
-// take over the top bar with a back button, its own title and action. On
-// Look up the title gives way to a slot that the page fills with its search
-// bar.
+// take over the top bar with a back button, its own title and action.
 
 export type ShellAction = {
   label: string
@@ -34,13 +32,11 @@ type Props = {
 export function AppShell({ tab, onTab, onAdd, onExit, action, children }: Props) {
   const s = useStrings(ST_SHELL)
   const [bar, setBar] = useState<ShellBar | null>(null)
-  const [slot, setSlot] = useState<HTMLDivElement | null>(null)
-  const context = useMemo(() => ({ inFrame: true, set: setBar, slot }), [slot])
+  const context = useMemo(() => ({ inFrame: true, set: setBar, slot: null }), [])
 
   const sectionTitle = tab === 'today' ? s.homePage : tab ? s[tab] : s.appName
   const title = bar ? bar.title : sectionTitle
   const shownAction = bar ? (bar.action ?? null) : action
-  const slotted = !bar && tab === 'lookup'
 
   return (
     <ShellBarContext.Provider value={context}>
@@ -54,14 +50,7 @@ export function AppShell({ tab, onTab, onAdd, onExit, action, children }: Props)
           ) : (
             <MiniMenu tab={tab} onTab={onTab} onBack={onExit} />
           )}
-          {slotted ? (
-            <>
-              <h1 className="visually-hidden">{title}</h1>
-              <div className="st2-app-slot" ref={setSlot} />
-            </>
-          ) : (
-            <h1 className="st2-app-title">{title}</h1>
-          )}
+          <h1 className="st2-app-title">{title}</h1>
           {shownAction && (
             <button type="button" className="st2-app-action" onClick={shownAction.onClick}>
               {shownAction.label}

@@ -1,0 +1,478 @@
+/* VeggieBook recipe card in the Add food panel. The front is the recipe
+   photo with its title; hover shows the numbers per serving in a see-through
+   dark green panel along the bottom, with the arrows in its last row; a
+   click flips the card to the ingredients and Open full recipe. The card
+   fills the panel's free height. */
+
+.st2-rc {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 260px;
+  perspective: 1600px;
+}
+
+.st2-rc-in {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 18px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+  cursor: pointer;
+}
+
+.st2-rc-in.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.st2-rc-in:focus {
+  outline: none;
+}
+
+.st2-rc-in:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 3px;
+}
+
+.st2-rc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Front */
+
+.st2-rc-front {
+  color: #ffffff;
+  background: var(--green-deep);
+}
+
+.st2-rc-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.st2-rc-photo.is-placeholder {
+  object-fit: contain;
+}
+
+.st2-rc-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0, transparent 30%, transparent 45%, rgba(8, 30, 7, 0.85) 100%);
+}
+
+.st2-rc-dots {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 5px;
+}
+
+.st2-rc-dots i {
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  transition: width 0.25s ease;
+}
+
+.st2-rc-dots i.is-on {
+  width: 16px;
+  background: #ffffff;
+}
+
+.st2-rc-badge {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  color: var(--green-action);
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.st2-rc-badge svg,
+.st2-rc-meta svg,
+.st2-rc-arrow svg,
+.st2-rc-back-btn svg,
+.st2-rc-add svg,
+.st2-rc-full svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.st2-rc-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.st2-rc-title {
+  position: absolute;
+  right: 108px;
+  bottom: 16px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.2s ease;
+}
+
+.st2-rc-title strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.st2-rc-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.st2-rc-kicker i {
+  width: 44px;
+  height: 2px;
+  background: #ffffff;
+  opacity: 0.85;
+}
+
+.st2-rc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.st2-rc-meta svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Hover: see-through dark green panel along the bottom. Its last row holds
+   the tip on the left; the arrows sit over it on the right. */
+
+.st2-rc-info {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 10px;
+  background: rgba(8, 30, 7, 0.82);
+  border-radius: 14px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  pointer-events: none;
+}
+
+.st2-rc-info strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.st2-rc-tip {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-right: 96px;
+  font-size: 12px;
+  color: #cfe8c6;
+}
+
+.st2-rc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.st2-rc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+
+.st2-rc-stat span {
+  font-size: 11px;
+  color: #cfe8c6;
+}
+
+.st2-rc-stat strong {
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .st2-rc-front:hover .st2-rc-info {
+    opacity: 1;
+    transform: none;
+  }
+
+  .st2-rc-front:hover .st2-rc-title {
+    opacity: 0;
+  }
+
+  .st2-rc-arrow:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.32);
+  }
+
+  .st2-rc-full:hover {
+    background: #dcecd3;
+  }
+}
+
+/* Arrows */
+
+.st2-rc-nav {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st2-rc-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.st2-rc-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.st2-rc-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.st2-rc-nav button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Back */
+
+.st2-rc-back {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transform: rotateY(180deg);
+  cursor: default;
+}
+
+.st2-rc-back-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+}
+
+.st2-rc-back-top {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.st2-rc-back-photo {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.st2-rc-back-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.st2-rc-back-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.st2-rc-back-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #3f8f24;
+}
+
+.st2-rc-back-kicker i {
+  width: 26px;
+  height: 2px;
+  background: #3f8f24;
+}
+
+.st2-rc-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.st2-rc-back-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.st2-rc-back-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.st2-rc-back .st2-rc-stat {
+  background: #f2f5f0;
+}
+
+.st2-rc-back .st2-rc-stat span {
+  color: var(--text-muted);
+}
+
+.st2-rc-back .st2-rc-stat strong {
+  font-size: 14px;
+}
+
+.st2-rc-ing-h {
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+}
+
+.st2-rc-ing {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0 16px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+  column-gap: 20px;
+  columns: 2;
+  cursor: text;
+}
+
+.st2-rc-ing li {
+  margin-bottom: 2px;
+  break-inside: avoid;
+}
+
+.st2-rc-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.st2-rc-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.st2-rc-add,
+.st2-rc-full {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.st2-rc-add {
+  color: #ffffff;
+  background: var(--green-action);
+}
+
+.st2-rc-add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.st2-rc-full {
+  color: var(--green-action);
+  background: #e8f3e2;
+}
+
+.st2-rc-add svg,
+.st2-rc-full svg {
+  width: 13px;
+  height: 13px;
+}
+
+.st2-rc-back button:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st2-rc-in,
+  .st2-rc-info,
+  .st2-rc-title,
+  .st2-rc-dots i {
+    transition: none;
+  }
+}

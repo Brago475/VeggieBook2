@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { useStrings } from '../../i18n/useStrings'
 import type { Plan, Profile } from '../api/common/superTrackerApi'
 import type { Meal } from '../api/food/foodLogApi'
-import { FoodLookup } from '../components/food/FoodLookup'
+import type { Recipe } from '../api/recipes/recipesApi'
 import { AddGoal } from '../components/goals/AddGoal'
 import { GoalDetail } from '../components/goals/GoalDetail'
 import { MyPlan } from '../components/plan/MyPlan'
@@ -38,10 +38,11 @@ import '../styles/plan/planner.css'
 // The app and the website pass the tab in from the address. The website
 // also treats Reports as a tab. Changing the tab closes any open full screen.
 // editInFrame: the frame's top bar holds My plan's Edit (the app).
-// Look up: the app (inside the frame) uses LookupPage, and Home's Add food
-// opens it on the meal tapped (lookupMeal, cleared on leaving Look up); the
-// website keeps Food-A-Pedia and its own Add food until its Look up is built.
-// openRecipeId: the website's Look up opens Recipes on one recipe.
+// Look up uses LookupPage in the app and on the website at 900px and below;
+// in the app, Home's Add food opens it on the meal tapped (lookupMeal,
+// cleared on leaving Look up). A recipe opened from Look up shows in
+// Recipes (ownRecipeId, cleared on leaving Recipes); the website's desktop
+// Look up passes its recipe in as openRecipeId.
 
 export type TrackerTab = Tab | 'reports'
 
@@ -78,13 +79,16 @@ export function TrackerHome({
   const [screen, setScreen] = useState<Screen>({ kind: 'none' })
   const [screenTab, setScreenTab] = useState<TrackerTab>(tab)
   const [lookupMeal, setLookupMeal] = useState<Meal | null>(null)
+  const [ownRecipeId, setOwnRecipeId] = useState<number | null>(null)
 
   // A new tab closes any open full screen. Leaving Look up drops the meal
-  // that Home's Add food passed in.
+  // that Home's Add food passed in; leaving Recipes drops the recipe that
+  // Look up opened.
   if (screenTab !== tab) {
     setScreenTab(tab)
     setScreen({ kind: 'none' })
     if (tab !== 'lookup') setLookupMeal(null)
+    if (tab !== 'recipes') setOwnRecipeId(null)
   }
 
   const day = useToday()
@@ -93,6 +97,7 @@ export function TrackerHome({
   const close = () => setScreen({ kind: 'none' })
   const dayName = dayLabel(day.date, t.locale, { today: t.today, yesterday: t.yesterday }).toLowerCase()
   const reloadGoals = goals.reload
+  const recipeId = openRecipeId ?? ownRecipeId
 
   function changeTab(next: Tab) {
     if (onTabChange) onTabChange(next)
@@ -107,6 +112,11 @@ export function TrackerHome({
   function addFromHome(meal: Meal) {
     setLookupMeal(meal)
     changeTab('lookup')
+  }
+
+  function openRecipe(recipe: Recipe) {
+    setOwnRecipeId(recipe.id)
+    changeTab('recipes')
   }
 
   useEffect(() => {
@@ -168,29 +178,16 @@ export function TrackerHome({
           onAddFood={inFrame ? addFromHome : undefined}
         />
       ) : tab === 'lookup' ? (
-        inFrame ? (
-          <LookupPage
-            date={day.date}
-            today={day.today}
-            dayName={dayName}
-            plan={plan}
-            totals={day.totals}
-            target={day.target}
-            initialMeal={lookupMeal}
-            onAdded={day.reloadFood}
-          />
-        ) : (
-          <FoodLookup date={day.date} dayName={dayName} target={day.target} onAdded={day.reloadFood} />
-        )
+        <LookupPage plan={plan} data={day} dayName={dayName} initialMeal={lookupMeal} onRecipe={openRecipe} />
       ) : tab === 'recipes' ? (
         <RecipeBrowser
-          key={openRecipeId ?? 'list'}
+          key={recipeId ?? 'list'}
           date={day.date}
           dayName={dayName}
           plan={plan}
           totals={day.totals}
           target={day.target}
-          initialRecipeId={openRecipeId}
+          initialRecipeId={recipeId}
           onAdded={day.reloadFood}
         />
       ) : tab === 'progress' ? (

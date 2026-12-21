@@ -1,0 +1,189 @@
+/* 3D plate on the website Look up page. Layers sit in one 3D space; only
+   the section tops take clicks. The stage takes the free height and the
+   plate is scaled to fit it (useStageFit). st2-plate-spin turns the plate
+   slowly around its center; st2-plate-unspin turns each value card back so
+   it keeps facing the viewer. Both stop while the stage is hovered or held
+   (dragged, or a section selected). */
+
+.st2-plate3d {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.st2-plate-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  overflow: hidden;
+  perspective: 1400px;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.st2-plate-stage:active {
+  cursor: grabbing;
+}
+
+.st2-plate-stage:focus {
+  outline: none;
+}
+
+.st2-plate-stage:focus-visible {
+  outline: 2px solid var(--green-action);
+  outline-offset: 2px;
+}
+
+.st2-plate-body {
+  position: relative;
+  flex: none;
+  width: 420px;
+  height: 406px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.st2-plate-body.is-anim {
+  transition: transform 0.7s ease;
+}
+
+/* Slow turn around the plate's center (128, 165 of the 310 by 300 drawing) */
+
+.st2-plate-spin {
+  position: absolute;
+  inset: 0;
+  transform-origin: 41.3% 55%;
+  transform-style: preserve-3d;
+  animation: st2-plate-spin 60s linear infinite;
+}
+
+.st2-plate-unspin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: st2-plate-spin 60s linear infinite reverse;
+}
+
+.st2-plate-stage:hover .st2-plate-spin,
+.st2-plate-stage:hover .st2-plate-unspin,
+.st2-plate-stage.is-held .st2-plate-spin,
+.st2-plate-stage.is-held .st2-plate-unspin {
+  animation-play-state: paused;
+}
+
+@keyframes st2-plate-spin {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+.st2-plate-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.st2-plate-top {
+  transition:
+    transform 0.35s ease,
+    opacity 0.3s ease;
+}
+
+.st2-plate-raise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(2px);
+  transform-style: preserve-3d;
+}
+
+.st2-plate-svg {
+  display: block;
+  width: 420px;
+  height: 406px;
+  overflow: visible;
+}
+
+.st2-plate-hit {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+.st2-plate-hit:focus {
+  outline: none;
+}
+
+.st2-plate-hit:focus-visible {
+  outline: 2px solid var(--green-action);
+}
+
+/* Value cards */
+
+.st2-plate-pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.st2-plate-card-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transition: opacity 0.3s ease;
+}
+
+.st2-plate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 9px;
+  white-space: nowrap;
+  background: #ffffff;
+  border-top: 3px solid var(--tone);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 31, 4, 0.18);
+  transform: translate(-50%, -100%);
+}
+
+.st2-plate-card strong {
+  font-size: 11px;
+  color: var(--tone);
+}
+
+.st2-plate-card span {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st2-plate-body.is-anim,
+  .st2-plate-layer,
+  .st2-plate-top,
+  .st2-plate-card-wrap {
+    transition: none;
+  }
+
+  .st2-plate-spin,
+  .st2-plate-unspin {
+    animation: none;
+  }
+}
