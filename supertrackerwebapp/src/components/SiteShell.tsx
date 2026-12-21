@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { BottomBar } from '@web/supertracker/components/shell/BottomBar'
 import { MiniMenu } from '@web/supertracker/components/shell/MiniMenu'
+import { PreviewBar } from '@web/supertracker/components/shell/PreviewBar'
 import { useLayoutSwitch } from '../hooks/useLayoutSwitch'
 import { VB2_URL, type SiteTab } from '../routes'
 import { SITE } from '../strings/site'
@@ -20,6 +21,7 @@ import '../styles/motion.css'
 // both are shared with the app (web/src/supertracker/shell).
 // Crossing 900px plays the layout switch (styles/motion.css).
 // bare: the page carries its own title, so wide screens hide the top bar.
+// The shared preview notice sits above the page at every width.
 
 const STORAGE_KEY = 'st2-site-sidebar'
 const LOGO = '/supertracker/supertracker2-icon-192.png'
@@ -127,6 +129,7 @@ export function SiteShell({ name, tab, onTab, onAdd, onSignOut, bare = false, ch
       </aside>
 
       <div className="site-body">
+        <PreviewBar />
         <header className="site-topbar">
           <MiniMenu tab={tab} onTab={onTab} backHref={VB2_URL} onSignOut={onSignOut} />
           <div className="site-topbar-text">

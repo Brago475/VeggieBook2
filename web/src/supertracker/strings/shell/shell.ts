@@ -18,6 +18,8 @@ const en = {
   back: 'Back to VeggieBook2',
   goBack: 'Back',
   signOut: 'Sign out',
+  preview: 'Preview: still being worked on',
+  hidePreview: 'Hide notice',
 }
 
 export const ST_SHELL = { en, es: en }

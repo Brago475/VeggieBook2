@@ -1,0 +1,50 @@
+/* Preview notice: one thin green line above the top bar. */
+
+.st2-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px 4px 14px;
+  font-size: 13px;
+  color: var(--green-action);
+  background: #e9f2e6;
+  border-bottom: 1px solid var(--line);
+}
+
+.st2-preview-icon {
+  flex: 0 0 auto;
+}
+
+.st2-preview-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.st2-preview-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.st2-preview-close:hover {
+  background: rgba(21, 112, 24, 0.1);
+}
+
+.st2-preview-close:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}

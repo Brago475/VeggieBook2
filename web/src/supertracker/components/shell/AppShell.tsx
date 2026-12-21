@@ -3,17 +3,19 @@ import { useStrings } from '../../../i18n/useStrings'
 import { ShellBarContext, type ShellBar } from '../../hooks/shell/useShellBar'
 import { BottomBar } from './BottomBar'
 import { MiniMenu } from './MiniMenu'
+import { PreviewBar } from './PreviewBar'
 import { ShellIcon } from './icons'
 import { ST_SHELL } from '../../strings/shell/shell'
 import type { TrackerTab } from '../../pages/TrackerHome'
 import '../../styles/shell/app-shell.css'
 
-// SuperTracker2's frame inside the VeggieBook2 app: a top bar with the
-// shared mini menu, the section name (Home Page for today) and an optional
-// action button, and the shared bottom bar once tracking has started. No
-// sidebar; that is website only. A full screen (useShellBar) can take over
-// the top bar with a back button, its own title and action. On Look up the
-// title gives way to a slot that the page fills with its search bar.
+// SuperTracker2's frame inside the VeggieBook2 app: the preview notice, a
+// top bar with the shared mini menu, the section name (Home Page for today)
+// and an optional action button, and the shared bottom bar once tracking has
+// started. No sidebar; that is website only. A full screen (useShellBar) can
+// take over the top bar with a back button, its own title and action. On
+// Look up the title gives way to a slot that the page fills with its search
+// bar.
 
 export type ShellAction = {
   label: string
@@ -43,6 +45,7 @@ export function AppShell({ tab, onTab, onAdd, onExit, action, children }: Props)
   return (
     <ShellBarContext.Provider value={context}>
       <div className="st2-app">
+        <PreviewBar />
         <header className="st2-app-top">
           {bar ? (
             <button type="button" className="site-mini-button" aria-label={s.goBack} onClick={bar.onBack}>
