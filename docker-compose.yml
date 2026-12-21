@@ -5,7 +5,8 @@
 #
 # All ports bind to 127.0.0.1. ufw does not filter Docker published ports, so
 # the bind address keeps the LAN out. cloudflared on the host reaches web on
-# localhost:8080 and admin on localhost:8081 (see /etc/cloudflared/config.yml).
+# localhost:8080, admin on localhost:8081 and the SuperTracker2 website on
+# localhost:8082 (see /etc/cloudflared/config.yml).
 # The API trusts Cloudflare's CF-Connecting-IP for sign-in rate limits, which is
 # only safe while the tunnel is the sole way in.
 
@@ -43,6 +44,22 @@ services:
       # read-only mount fails.
       - ./images:/srv/images:ro
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  supertracker:
+    # Built from the repo root so the shared web/src code is available;
+    # supertrackerwebapp/Dockerfile.dockerignore limits what it can see.
+    build:
+      context: .
+      dockerfile: supertrackerwebapp/Dockerfile
+    container_name: veggiebook-supertracker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:80"
+    depends_on:
+      - api
+    volumes:
+      - ./images:/srv/images:ro
+      - ./deploy/nginx-supertracker.conf:/etc/nginx/conf.d/default.conf:ro
 
   admin:
     build:
