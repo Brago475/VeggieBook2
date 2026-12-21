@@ -3,9 +3,15 @@
 # Dockerfile.dockerignore limits what the build can see.
 
 FROM node:22-alpine AS build
-WORKDIR /repo/supertrackerwebapp
 
-# package files first so npm ci is cached and only reruns when deps change.
+# The shared code in web/src imports packages listed in web/package.json
+# (icon sets), so both package lists are installed, the same layout as a
+# local checkout. Package files first so npm ci is cached.
+WORKDIR /repo/web
+COPY web/package*.json ./
+RUN npm ci
+
+WORKDIR /repo/supertrackerwebapp
 COPY supertrackerwebapp/package*.json ./
 RUN npm ci
 

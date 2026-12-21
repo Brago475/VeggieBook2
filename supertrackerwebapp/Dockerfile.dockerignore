@@ -2,5 +2,7 @@
 !supertrackerwebapp
 !web/src
 !web/public
+!web/package.json
+!web/package-lock.json
 supertrackerwebapp/node_modules
 supertrackerwebapp/dist
